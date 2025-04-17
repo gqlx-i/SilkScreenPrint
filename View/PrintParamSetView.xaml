@@ -1,0 +1,166 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.PrintParamSetView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:ha="https://handyorg.github.io/handycontrol"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.DataContext>
+        <vm:PrintParamSetViewModel/>
+    </UserControl.DataContext>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="70"/>
+        </Grid.RowDefinitions>
+        <ItemsControl ItemsSource="{Binding PrintParamSetList}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <GroupBox Header="{Binding Side}" HeaderStringFormat="印刷头{0}" Style="{StaticResource GroupBoxTab}" Margin="10,2">
+                        <UniformGrid Columns="8">
+                            <TextBlock VerticalAlignment="Center" Text="印刷压力:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding PrintPressure}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="印刷速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="刮刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding ScraperTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="刮刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding ScraperBottomHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="刮刀印刷延迟:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding ScraperPrintDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="印刷起始位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding StartPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="印刷结束位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="回墨速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="墨刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding InkBladeTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="墨刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding InkBladeBottomHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="墨刀回墨延迟:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding InkBladeReturnDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="印刷高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding PrintHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台A" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkPrintHeightList[0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台B:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkPrintHeightList[1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台C:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkPrintHeightList[2]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台D:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkPrintHeightList[3]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台E:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkPrintHeightList[4]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台F:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkPrintHeightList[5]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网图像检测高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkImageDetectionHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网待机高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkReadyHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="丝网测高高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SilkHeightDetectPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="更换刮刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding ReplaceScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="更换墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding ReplaceInkBladePos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="台面零点高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding TableZeroHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Text="印刷升降高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding PrintLiftHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </UniformGrid>
+                    </GroupBox>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="保存参数" Command="{Binding SaveParamCommand}" Margin="10, 5" Width="100" Height="40"/>
+            <Button Content="退出" Command="{Binding ExitCommand}" Margin="10, 5" Width="100" Height="40"/>
+        </StackPanel>
+        <!--<TabControl ItemsSource="{Binding PrintParamSetList}" Style="{StaticResource BaseStyle}">
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+                    <ItemsControl>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Grid/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <UniformGrid Columns="8">
+                                    <TextBlock VerticalAlignment="Center" Text="印刷压力:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="印刷速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="刮刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="刮刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="刮刀印刷延迟:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="印刷起始位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="印刷结束位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="回墨速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="墨刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="墨刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="墨刀回墨延迟:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="印刷高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网印刷高度A:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网印刷高度B:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网印刷高度C:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网印刷高度D:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网印刷高度E:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网印刷高度F:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网图像检测高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网待机高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="丝网测高高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="更换刮刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="更换墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="台面零点高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                    <TextBlock VerticalAlignment="Center" Text="印刷升降高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                                    <TextBox VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                                </UniformGrid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DataTemplate>
+            </TabControl.ContentTemplate>
+        </TabControl>-->
+    </Grid>
+</UserControl>

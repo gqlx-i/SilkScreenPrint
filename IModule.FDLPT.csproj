@@ -1,0 +1,108 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <BaseOutputPath>..\MasterPublish</BaseOutputPath>
+    <DebugType>portable</DebugType>
+    <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
+    <GenerateDocumentationFile>False</GenerateDocumentationFile>
+    <Platforms>AnyCPU;x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputType>Library</OutputType>
+	<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Assets\Fonts\**" />
+    <EmbeddedResource Remove="Assets\Fonts\**" />
+    <None Remove="Assets\Fonts\**" />
+    <Page Remove="Assets\Fonts\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="MotionControl\IAxis.cs" />
+    <Compile Remove="ViewModel\AxisControlViewModel - 复制.cs" />
+    <Compile Remove="ViewModel\NewAxisPositionViewModel - 复制.cs" />
+    <Compile Remove="View\HelperWindow - 复制.xaml.cs" />
+    <Compile Remove="View\NewAxisPositionView - 复制.xaml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\Image\Nife.png" />
+    <None Remove="Resources\Image\UnprintCell_120.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="View\HelperWindow - 复制.xaml" />
+    <Page Remove="View\NewAxisPositionView - 复制.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Assets\Langs\Resource.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resource.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Assets\Langs\Resource.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resource.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+	  <PackageReference Include="HandyControl" Version="3.4.0" />
+	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.1.0" />
+	<PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc5.4" />
+	<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+	<PackageReference Include="MVTec.HalconDotNet-Windows" Version="22050.0.0" />
+	<PackageReference Include="OPCFoundation.NetStandard.Opc.Ua" Version="1.5.375.457" />
+	<PackageReference Include="SqlSugarCoreNoDrive" Version="5.1.4.188-preview11" />
+    <PackageReference Include="System.ComponentModel.Composition" Version="7.0.0" />
+    <PackageReference Include="System.Reactive" Version="6.0.1" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Master.Controls">
+      <HintPath>..\..\CTY2408001-VS自动锁螺丝工作站\VisionGuideScrewV2\MasterPublish\x64\Debug\net6.0-windows\Master.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="MasterConnect">
+      <HintPath>..\..\CTY2408001-VS自动锁螺丝工作站\VisionGuideScrewV2\MasterPublish\x64\Debug\net6.0-windows\MasterConnect.dll</HintPath>
+    </Reference>
+    <Reference Include="MasterServices">
+      <HintPath>..\..\CTY2408001-VS自动锁螺丝工作站\VisionGuideScrewV2\MasterPublish\x64\Debug\net6.0-windows\MasterServices.dll</HintPath>
+    </Reference>
+    <Reference Include="MasterSolutionWPF">
+      <HintPath>..\..\CTY2408001-VS自动锁螺丝工作站\VisionGuideScrewV2\MasterPublish\x64\Debug\net6.0-windows\MasterSolutionWPF.dll</HintPath>
+    </Reference>
+    <Reference Include="MasterUtils">
+      <HintPath>..\..\CTY2408001-VS自动锁螺丝工作站\VisionGuideScrewV2\MasterPublish\x64\Debug\net6.0-windows\MasterUtils.dll</HintPath>
+    </Reference>
+    <Reference Include="MasterUtils.Log">
+      <HintPath>..\..\CTY2408001-VS自动锁螺丝工作站\VisionGuideScrewV2\MasterPublish\x64\Debug\net6.0-windows\MasterUtils.Log.dll</HintPath>
+    </Reference>
+    <Reference Include="MvCamCtrl.Net">
+      <HintPath>C:\Users\Lenovo\Desktop\IVChargingV2\MasterPublish\Libs\MvCamCtrl.Net.dll</HintPath>
+    </Reference>
+    <Reference Include="MVSDK_Net">
+      <HintPath>Ref\DaHua\MVSDK_Net.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Image\Nife.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="Properties\DesignTimeResources.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+      <ContainsDesignTimeResources>true</ContainsDesignTimeResources>
+    </Page>
+  </ItemGroup>
+</Project>

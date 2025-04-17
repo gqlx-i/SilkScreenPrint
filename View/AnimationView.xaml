@@ -1,0 +1,124 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.AnimationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:ani="clr-namespace:IModule.FDLPT.Animaton"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="810">
+    <UserControl.DataContext>
+        <vm:AnimationViewModel/>
+    </UserControl.DataContext>
+    <Grid Margin="-60,0,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="4*"/>
+        </Grid.ColumnDefinitions>
+        <!--出片皮带-->
+        <StackPanel Grid.Column="0" Height="100" Orientation="Horizontal" HorizontalAlignment="Right">
+            <ItemsControl Grid.Column="2" Height="100" ItemsSource="{Binding OutBeltProductInfo}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ani:Belt Margin="2" Width="70" Pos="{Binding Pos}" InfoL="{Binding ProductLeft}" InfoR="{Binding ProductRight}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <!--转台-->
+        <Ellipse Grid.Column="1" Width="420" Height="420" Fill="White"/>
+        <!--台面-->
+        <Grid Grid.Column="1" Height="300" Width="300" Margin="0,-100,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <ani:Table Grid.Row="0" Grid.Column="0" Pos="{Binding TableProductInfo[8].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[8].ProductLeft}" InfoR="{Binding TableProductInfo[8].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <RotateTransform Angle="-60" CenterX="100" CenterY="112"/>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[6].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[6].ProductLeft}" InfoR="{Binding TableProductInfo[6].ProductRight}"/>
+            <ani:Table Grid.Row="0" Grid.Column="2" Pos="{Binding TableProductInfo[4].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[4].ProductLeft}" InfoR="{Binding TableProductInfo[4].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <RotateTransform Angle="60" CenterX="0" CenterY="110"/>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+
+            <ani:Table Grid.Row="2" Grid.Column="0" Pos="{Binding TableProductInfo[10].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[10].ProductLeft}" InfoR="{Binding TableProductInfo[10].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <RotateTransform Angle="-120" CenterX="41" CenterY="71"/>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+            <ani:Table Grid.Row="2" Grid.Column="1" Pos="{Binding TableProductInfo[0].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[0].ProductLeft}" InfoR="{Binding TableProductInfo[0].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <TransformGroup>
+                        <RotateTransform Angle="180" CenterX="50" CenterY="50"/>
+                        <TranslateTransform Y="100"/>
+                    </TransformGroup>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+            <ani:Table Grid.Row="2" Grid.Column="2" Pos="{Binding TableProductInfo[2].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[2].ProductLeft}" InfoR="{Binding TableProductInfo[2].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <RotateTransform Angle="120" CenterX="58" CenterY="71"/>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+
+            <Grid.RenderTransform>
+                <RotateTransform Angle="{Binding Value}" CenterX="150" CenterY="200"/>
+            </Grid.RenderTransform>
+        </Grid>
+        <!--中心-->
+        <Button Grid.Row="1" Grid.Column="1" Command="{Binding OpenPrintParameterWindowCommand}" Width="120" Height="100" Background="Transparent" BorderThickness="0">
+            <Button.Content>
+                <Viewbox>
+                    <!--<Path 
+                          Data="M351.84 695.328h320.352v-40.736H351.84v40.736z m-6.72-448.256l-176.832 285.248h697.44l-180.192-285.248H345.12z m391.136-81.344H295.776L31.456 573.12v203.616c0 44.992 35.872 81.536 80.096 81.536h800.896c44.224 0 80.064-36.544 80.064-81.536V573.12L736.256 165.728z m34.624 408.288l-82.112 163.072-343.936-0.8-88.16-162.784-163.616-0.928L319.808 207.008h392.416l224.288 365.568-165.632 1.44zM311.776 613.888h400.448V573.12H311.776v40.768z"
+                          Fill="#1296db">
+                    </Path>-->
+                    <Image>
+                        <Image.Source>
+                            <BitmapImage UriSource="pack://application:,,,/IModule.FDLPT;component/Resources/Image/Nife.png" 
+                                CacheOption="OnLoad"
+                                CreateOptions="IgnoreImageCache"/>
+                        </Image.Source>
+                    </Image>
+                </Viewbox>
+            </Button.Content>
+        </Button>
+        <!--进片皮带-->
+        <ItemsControl Grid.Column="2" Height="100" ItemsSource="{Binding InBeltProductInfo}"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ani:Belt Margin="2" Width="70" Pos="{Binding Pos}" InfoL="{Binding ProductLeft}" InfoR="{Binding ProductRight}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Slider x:Name="slider" Width="100" Value="{Binding Value}" Maximum="360" Minimum="0" Height="20" Background="Black" Grid.Column="3" VerticalAlignment="Bottom"/>
+    </Grid>
+</UserControl>

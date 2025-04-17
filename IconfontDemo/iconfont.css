@@ -1,0 +1,1240 @@
+@font-face {
+    font-family: "MasterIconFornt"; /* Project id 2997731 */
+    src: url('iconfont.woff2?t=1651036354254') format('woff2'), url('iconfont.woff?t=1651036354254') format('woff'), url('iconfont.ttf?t=1651036354254') format('truetype');
+}
+
+.MasterIconFornt {
+    font-family: "MasterIconFornt" !important;
+    font-size: 16px;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-shanchudefuben:before {
+    content: "\e802";
+}
+
+.icon-shezhi3:before {
+    content: "\e803";
+}
+
+.icon-sousuo2:before {
+    content: "\e804";
+}
+
+.icon-cengji:before {
+    content: "\e805";
+}
+
+.icon-tuichu1:before {
+    content: "\e807";
+}
+
+.icon-xiaoxidefuben:before {
+    content: "\e808";
+}
+
+.icon-pinglun:before {
+    content: "\e809";
+}
+
+.icon-banji:before {
+    content: "\e80a";
+}
+
+.icon-zhibo:before {
+    content: "\e80b";
+}
+
+.icon-yinliangdefuben:before {
+    content: "\e80c";
+}
+
+.icon-shencha:before {
+    content: "\e80e";
+}
+
+.icon-buju:before {
+    content: "\e80f";
+}
+
+.icon-jianqie:before {
+    content: "\e810";
+}
+
+.icon-sousuoliebiao:before {
+    content: "\e811";
+}
+
+.icon-diannao:before {
+    content: "\e812";
+}
+
+.icon-wenjianjia:before {
+    content: "\e813";
+}
+
+.icon-ka:before {
+    content: "\e814";
+}
+
+.icon-shouqi:before {
+    content: "\e815";
+}
+
+.icon-yinliang:before {
+    content: "\e816";
+}
+
+.icon-gou:before {
+    content: "\e817";
+}
+
+.icon-bianji:before {
+    content: "\e818";
+}
+
+.icon-fujian:before {
+    content: "\e819";
+}
+
+.icon-guanji:before {
+    content: "\e81a";
+}
+
+.icon-gonggao:before {
+    content: "\e81b";
+}
+
+.icon-liebiao:before {
+    content: "\e81c";
+}
+
+.icon-gongju:before {
+    content: "\e81d";
+}
+
+.icon-shangchuan1:before {
+    content: "\e81e";
+}
+
+.icon-wangluo:before {
+    content: "\e81f";
+}
+
+.icon-shanchu:before {
+    content: "\e820";
+}
+
+.icon-xiaochengxu:before {
+    content: "\e821";
+}
+
+.icon-shenhe:before {
+    content: "\e822";
+}
+
+.icon-zhiban:before {
+    content: "\e824";
+}
+
+.icon-bianji1:before {
+    content: "\e827";
+}
+
+.icon-yingyongbeifen:before {
+    content: "\e828";
+}
+
+.icon-xunke:before {
+    content: "\e829";
+}
+
+.icon-shuju:before {
+    content: "\e82a";
+}
+
+.icon-liebiao1:before {
+    content: "\e82b";
+}
+
+.icon-quanping:before {
+    content: "\e82c";
+}
+
+.icon-wangye:before {
+    content: "\e82d";
+}
+
+.icon-xuexiao:before {
+    content: "\e82e";
+}
+
+.icon-wenjianbao:before {
+    content: "\e82f";
+}
+
+.icon-yingyong1:before {
+    content: "\e830";
+}
+
+.icon-yuyin1:before {
+    content: "\e831";
+}
+
+.icon-suoxiao:before {
+    content: "\e832";
+}
+
+.icon-xuexiao1:before {
+    content: "\e833";
+}
+
+.icon-xuexiao2:before {
+    content: "\e834";
+}
+
+.icon-dingwei:before {
+    content: "\e835";
+}
+
+.icon-jiantou12:before {
+    content: "\e836";
+}
+
+.icon-jiantou4:before {
+    content: "\e837";
+}
+
+.icon-jiantou3:before {
+    content: "\e838";
+}
+
+.icon-lianjie1:before {
+    content: "\e839";
+}
+
+.icon-saoyisao:before {
+    content: "\e83a";
+}
+
+.icon-sousuo:before {
+    content: "\e83b";
+}
+
+.icon-jiantou41:before {
+    content: "\e83c";
+}
+
+.icon-jiantou31:before {
+    content: "\e83d";
+}
+
+.icon-yinliang1:before {
+    content: "\e83e";
+}
+
+.icon-gengduo1:before {
+    content: "\e83f";
+}
+
+.icon-renliangshibie:before {
+    content: "\e840";
+}
+
+.icon-renliangshibie1:before {
+    content: "\e841";
+}
+
+.icon-shuju1:before {
+    content: "\e842";
+}
+
+.icon-jiantou2:before {
+    content: "\e843";
+}
+
+.icon-chakan:before {
+    content: "\e844";
+}
+
+.icon-chakan1:before {
+    content: "\e845";
+}
+
+.icon-shaixuan:before {
+    content: "\e846";
+}
+
+.icon-suo:before {
+    content: "\e847";
+}
+
+.icon-suo1:before {
+    content: "\e848";
+}
+
+.icon-yinle:before {
+    content: "\e849";
+}
+
+.icon-jiantou5:before {
+    content: "\e84a";
+}
+
+.icon-wenjian:before {
+    content: "\e84b";
+}
+
+.icon-wenjian1:before {
+    content: "\e84c";
+}
+
+.icon-jiantou6:before {
+    content: "\e84d";
+}
+
+.icon-zhuye2:before {
+    content: "\e84e";
+}
+
+.icon-shezhi4:before {
+    content: "\e86c";
+}
+
+.icon-xiangzi:before {
+    content: "\e86d";
+}
+
+.icon-bianji2:before {
+    content: "\e86e";
+}
+
+.icon-xiazai1:before {
+    content: "\e86f";
+}
+
+.icon-wangluo1:before {
+    content: "\e870";
+}
+
+.icon-erji:before {
+    content: "\e871";
+}
+
+.icon-wenjian2:before {
+    content: "\e872";
+}
+
+.icon-chazuo:before {
+    content: "\e873";
+}
+
+.icon-tupian1:before {
+    content: "\e874";
+}
+
+.icon-dianhua:before {
+    content: "\e875";
+}
+
+.icon-fabu:before {
+    content: "\e876";
+}
+
+.icon-biaoqian:before {
+    content: "\e877";
+}
+
+.icon-shanchu1:before {
+    content: "\e878";
+}
+
+.icon-fangda:before {
+    content: "\e879";
+}
+
+.icon-suoxiao1:before {
+    content: "\e87a";
+}
+
+.icon-renlianshibie:before {
+    content: "\e87b";
+}
+
+.icon-bofang:before {
+    content: "\e87c";
+}
+
+.icon-shipin:before {
+    content: "\e87d";
+}
+
+.icon-shu:before {
+    content: "\e87e";
+}
+
+.icon-youjian:before {
+    content: "\e87f";
+}
+
+.icon-shouqi1:before {
+    content: "\e880";
+}
+
+.icon-shuju2:before {
+    content: "\e884";
+}
+
+.icon-tianjiayonghu:before {
+    content: "\e888";
+}
+
+.icon-jiantou7:before {
+    content: "\e88a";
+}
+
+.icon-zanting:before {
+    content: "\e88b";
+}
+
+.icon-yuyin2:before {
+    content: "\e88c";
+}
+
+.icon-jinzhi:before {
+    content: "\e88d";
+}
+
+.icon-tongbu:before {
+    content: "\e88e";
+}
+
+.icon-wenhao:before {
+    content: "\e88f";
+}
+
+.icon-tuichu2:before {
+    content: "\e890";
+}
+
+.icon-shuju3:before {
+    content: "\e891";
+}
+
+.icon-huo:before {
+    content: "\e892";
+}
+
+.icon-shezhi5:before {
+    content: "\e894";
+}
+
+.icon-xiaoxi:before {
+    content: "\e895";
+}
+
+.icon-jiangbei:before {
+    content: "\e896";
+}
+
+.icon-shalou:before {
+    content: "\e897";
+}
+
+.icon-tianjiashipin:before {
+    content: "\e899";
+}
+
+.icon-xiaoxi1:before {
+    content: "\e89a";
+}
+
+.icon-wifi:before {
+    content: "\e89b";
+}
+
+.icon-shijian1:before {
+    content: "\e89c";
+}
+
+.icon-wenjian3:before {
+    content: "\e89d";
+}
+
+.icon-huatong1:before {
+    content: "\e89e";
+}
+
+.icon-piaoju:before {
+    content: "\e8ae";
+}
+
+.icon-piaoju1:before {
+    content: "\e8af";
+}
+
+.icon-qian:before {
+    content: "\e8b0";
+}
+
+.icon-piaoju2:before {
+    content: "\e8b1";
+}
+
+.icon-huatong:before {
+    content: "\e8b2";
+}
+
+.icon-huatong11:before {
+    content: "\e8b3";
+}
+
+.icon-tianjia1:before {
+    content: "\e8b4";
+}
+
+.icon-qingchu:before {
+    content: "\e8b5";
+}
+
+.icon-wenjian4:before {
+    content: "\e8b6";
+}
+
+.icon-lianjie:before {
+    content: "\e7cc";
+}
+
+.icon-yuyin:before {
+    content: "\e7d4";
+}
+
+.icon-shijian:before {
+    content: "\e7d5";
+}
+
+.icon-qiehuan:before {
+    content: "\e7d7";
+}
+
+.icon-qiehuan1:before {
+    content: "\e7d8";
+}
+
+.icon-qiehuan2:before {
+    content: "\e7d9";
+}
+
+.icon-shezhi2:before {
+    content: "\e7da";
+}
+
+.icon-huodong1:before {
+    content: "\e7e1";
+}
+
+.icon-jiantou:before {
+    content: "\e7e2";
+}
+
+.icon-xinzeng:before {
+    content: "\e7e5";
+}
+
+.icon-jieshu:before {
+    content: "\e7e7";
+}
+
+.icon-fangkuai:before {
+    content: "\e7e9";
+}
+
+.icon-qita:before {
+    content: "\e7ec";
+}
+
+.icon-mima:before {
+    content: "\e7ee";
+}
+
+.icon-jiantou1:before {
+    content: "\e7ef";
+}
+
+.icon-jiantou11:before {
+    content: "\e7f0";
+}
+
+.icon-zuzhijigou:before {
+    content: "\e7f1";
+}
+
+.icon-tupian:before {
+    content: "\e7f2";
+}
+
+.icon-qiyong:before {
+    content: "\e7f3";
+}
+
+.icon-tingyong:before {
+    content: "\e7f4";
+}
+
+.icon-kaoqin:before {
+    content: "\e7f5";
+}
+
+.icon-rili:before {
+    content: "\e7f6";
+}
+
+.icon-kaoqin1:before {
+    content: "\e7f7";
+}
+
+.icon-xiazai:before {
+    content: "\e7f9";
+}
+
+.icon-shangchuan:before {
+    content: "\e7fa";
+}
+
+.icon-yingyong:before {
+    content: "\e7fb";
+}
+
+.icon-kebiao:before {
+    content: "\e7fe";
+}
+
+.icon-tianjia:before {
+    content: "\e7ff";
+}
+
+.icon-yun:before {
+    content: "\e800";
+}
+
+.icon-ERP_weidayin:before {
+    content: "\e6f2";
+}
+
+.icon-ERP_yujicangku:before {
+    content: "\e6f3";
+}
+
+.icon-ERP_zhibaoshu:before {
+    content: "\e6f4";
+}
+
+.icon-ERP_xuanzhong:before {
+    content: "\e6f5";
+}
+
+.icon-ERP_mima:before {
+    content: "\e6f6";
+}
+
+.icon-ERP_yanzhengma:before {
+    content: "\e6f7";
+}
+
+.icon-ERP_xuanze:before {
+    content: "\e6f8";
+}
+
+.icon-ERP_shoujihao:before {
+    content: "\e6f9";
+}
+
+.icon-ERP_piliangxiadan:before {
+    content: "\e6fa";
+}
+
+.icon-ERP_gengxin:before {
+    content: "\e6fb";
+}
+
+.icon-ERP_guanbi:before {
+    content: "\e6fc";
+}
+
+.icon-ERP_gonghuodanwei:before {
+    content: "\e65c";
+}
+
+.icon-ERP_xqchangxie:before {
+    content: "\e6e2";
+}
+
+.icon-ERP_chakan:before {
+    content: "\e6e3";
+}
+
+.icon-ERP_xqcaigou:before {
+    content: "\e6e4";
+}
+
+.icon-ERP_hetonghao:before {
+    content: "\e6e5";
+}
+
+.icon-ERP_gongyingshang:before {
+    content: "\e6e6";
+}
+
+.icon-ERP_guobang:before {
+    content: "\e6e8";
+}
+
+.icon-ERP_pinzhongdalei:before {
+    content: "\e6e9";
+}
+
+.icon-ERP_qidongrenwu:before {
+    content: "\e6ea";
+}
+
+.icon-ERP_tihuoxinxi:before {
+    content: "\e6eb";
+}
+
+.icon-ERP_shenqingren:before {
+    content: "\e6ec";
+}
+
+.icon-ERP_xiazai:before {
+    content: "\e6ed";
+}
+
+.icon-ERP_xieyibianhao:before {
+    content: "\e6ee";
+}
+
+.icon-ERP_tihuofangshi:before {
+    content: "\e6ef";
+}
+
+.icon-ERP_xinxichakan:before {
+    content: "\e6f0";
+}
+
+.icon-ERP_tongzhi:before {
+    content: "\e6f1";
+}
+
+.icon-xingzhuang:before {
+    content: "\e653";
+}
+
+.icon-zu:before {
+    content: "\e659";
+}
+
+.icon-zu1:before {
+    content: "\e65a";
+}
+
+.icon-zu2:before {
+    content: "\e65b";
+}
+
+.icon-zu4:before {
+    content: "\e65d";
+}
+
+.icon-zu5:before {
+    content: "\e65e";
+}
+
+.icon-zu6:before {
+    content: "\e65f";
+}
+
+.icon-huaban:before {
+    content: "\e660";
+}
+
+.icon-guanbi:before {
+    content: "\e661";
+}
+
+.icon-chu:before {
+    content: "\e662";
+}
+
+.icon-duigou:before {
+    content: "\e663";
+}
+
+.icon-jianhao:before {
+    content: "\e664";
+}
+
+.icon-jiantou-xia:before {
+    content: "\e665";
+}
+
+.icon-jiantou-you:before {
+    content: "\e666";
+}
+
+.icon-jiantou-shang:before {
+    content: "\e667";
+}
+
+.icon-jiantou-zuo:before {
+    content: "\e668";
+}
+
+.icon-shangjiantou:before {
+    content: "\e669";
+}
+
+.icon-youjiantou:before {
+    content: "\e66a";
+}
+
+.icon-xiajiantou:before {
+    content: "\e66b";
+}
+
+.icon-youxiajiaojiantou:before {
+    content: "\e66c";
+}
+
+.icon-zuoshangjiaojiantou:before {
+    content: "\e66d";
+}
+
+.icon-zuoxiajiaojiantou:before {
+    content: "\e66f";
+}
+
+.icon-youshangjiaojiantou:before {
+    content: "\e670";
+}
+
+.icon-zuojiantou:before {
+    content: "\e671";
+}
+
+.icon-gengduo-1:before {
+    content: "\e672";
+}
+
+.icon-gengduo:before {
+    content: "\e673";
+}
+
+.icon-gengduo-2:before {
+    content: "\e674";
+}
+
+.icon-yonghubianji:before {
+    content: "\e6da";
+}
+
+.icon-zhuye:before {
+    content: "\e7fc";
+}
+
+.icon-yonghuqunzu:before {
+    content: "\e886";
+}
+
+.icon-icon:before {
+    content: "\e826";
+}
+
+.icon-baobiao2:before {
+    content: "\e6d2";
+}
+
+.icon-fenleishezhi:before {
+    content: "\e6e7";
+}
+
+.icon-dengchu:before {
+    content: "\e607";
+}
+
+.icon-Barcode:before {
+    content: "\e66e";
+}
+
+.icon-shezhi1:before {
+    content: "\e651";
+}
+
+.icon-qidongjingguo:before {
+    content: "\e6d6";
+}
+
+.icon-juzuo:before {
+    content: "\e655";
+}
+
+.icon-yunhang1:before {
+    content: "\e600";
+}
+
+.icon-group:before {
+    content: "\e603";
+}
+
+.icon-alignbottomleft:before {
+    content: "\e604";
+}
+
+.icon-charthorizontalaxis_logscale:before {
+    content: "\e609";
+}
+
+.icon-viewsettings:before {
+    content: "\e60b";
+}
+
+.icon-modulesconfig:before {
+    content: "\e656";
+}
+
+.icon-actions_zoom:before {
+    content: "\e657";
+}
+
+.icon-mokuaihuaguanli:before {
+    content: "\e658";
+}
+
+.icon-a-huaban2fuben15:before {
+    content: "\e60c";
+}
+
+.icon-a-huaban2fuben11:before {
+    content: "\e60d";
+}
+
+.icon-a-huaban2fuben17:before {
+    content: "\e60f";
+}
+
+.icon-a-huaban2fuben14:before {
+    content: "\e610";
+}
+
+.icon-a-huaban2fuben20:before {
+    content: "\e611";
+}
+
+.icon-a-huaban2fuben54:before {
+    content: "\e612";
+}
+
+.icon-a-huaban2fuben51:before {
+    content: "\e613";
+}
+
+.icon-a-huaban2fuben31:before {
+    content: "\e614";
+}
+
+.icon-a-huaban2fuben13:before {
+    content: "\e615";
+}
+
+.icon-a-huaban2fuben7:before {
+    content: "\e616";
+}
+
+.icon-a-huaban2fuben19:before {
+    content: "\e617";
+}
+
+.icon-a-huaban2fuben40:before {
+    content: "\e619";
+}
+
+.icon-a-huaban2fuben8:before {
+    content: "\e61a";
+}
+
+.icon-a-huaban2fuben12:before {
+    content: "\e61b";
+}
+
+.icon-a-huaban2fuben10:before {
+    content: "\e61c";
+}
+
+.icon-a-huaban2fuben21:before {
+    content: "\e61d";
+}
+
+.icon-a-huaban2fuben32:before {
+    content: "\e61e";
+}
+
+.icon-a-huaban2fuben16:before {
+    content: "\e61f";
+}
+
+.icon-a-huaban2fuben18:before {
+    content: "\e622";
+}
+
+.icon-a-huaban2fuben41:before {
+    content: "\e624";
+}
+
+.icon-a-huaban2fuben6:before {
+    content: "\e625";
+}
+
+.icon-a-huaban2fuben5:before {
+    content: "\e626";
+}
+
+.icon-a-huaban2fuben29:before {
+    content: "\e627";
+}
+
+.icon-a-huaban2fuben43:before {
+    content: "\e628";
+}
+
+.icon-a-huaban2fuben52:before {
+    content: "\e629";
+}
+
+.icon-a-huaban2:before {
+    content: "\e62a";
+}
+
+.icon-a-huaban2fuben53:before {
+    content: "\e62b";
+}
+
+.icon-a-huaban2fuben42:before {
+    content: "\e62c";
+}
+
+.icon-a-huaban2fuben30:before {
+    content: "\e62d";
+}
+
+.icon-a-huaban2fuben4:before {
+    content: "\e62e";
+}
+
+.icon-a-huaban2fuben3:before {
+    content: "\e62f";
+}
+
+.icon-a-huaban2fuben9:before {
+    content: "\e630";
+}
+
+.icon-a-huaban2fuben2:before {
+    content: "\e631";
+}
+
+.icon-a-huaban2fuben:before {
+    content: "\e632";
+}
+
+.icon-tuichuquanping:before {
+    content: "\e633";
+}
+
+.icon-SQLjiankong:before {
+    content: "\e634";
+}
+
+.icon-bumenguanli:before {
+    content: "\e635";
+}
+
+.icon-bushubeifen:before {
+    content: "\e636";
+}
+
+.icon-yamlbianjiqi:before {
+    content: "\e637";
+}
+
+.icon-gangweiguanli:before {
+    content: "\e638";
+}
+
+.icon-caozuorizhi:before {
+    content: "\e639";
+}
+
+.icon-cunchuguanli:before {
+    content: "\e63a";
+}
+
+.icon-caidanguanli:before {
+    content: "\e63b";
+}
+
+.icon-daimashengcheng:before {
+    content: "\e63c";
+}
+
+.icon-fuwujiankong:before {
+    content: "\e63d";
+}
+
+.icon-mankdown:before {
+    content: "\e63e";
+}
+
+.icon-fuwuqi:before {
+    content: "\e63f";
+}
+
+.icon-bushuguanli:before {
+    content: "\e640";
+}
+
+.icon-jiaoseguanli:before {
+    content: "\e641";
+}
+
+.icon-tubiaoku:before {
+    content: "\e642";
+}
+
+.icon-tuichu:before {
+    content: "\e644";
+}
+
+.icon-wenben:before {
+    content: "\e645";
+}
+
+.icon-renwutiaodu:before {
+    content: "\e646";
+}
+
+.icon-shengchengyulan:before {
+    content: "\e647";
+}
+
+.icon-tubiaoku_1:before {
+    content: "\e648";
+}
+
+.icon-shujukuguanli:before {
+    content: "\e649";
+}
+
+.icon-yonghuguanli:before {
+    content: "\e64a";
+}
+
+.icon-yingyongguanli:before {
+    content: "\e64b";
+}
+
+.icon-youjiangongju:before {
+    content: "\e64c";
+}
+
+.icon-jiekouwendang:before {
+    content: "\e64e";
+}
+
+.icon-zaixianyonghu:before {
+    content: "\e64f";
+}
+
+.icon-shengchengpeizhi:before {
+    content: "\e650";
+}
+
+.icon-yichangrizhi:before {
+    content: "\e652";
+}
+
+.icon-zidianguanli:before {
+    content: "\e654";
+}
+
+.icon-logowithtitle:before {
+    content: "\e825";
+}
+
+.icon-logo:before {
+    content: "\e823";
+}
+
+.icon-mokuaiguanli:before {
+    content: "\e675";
+}
+
+.icon-zhuti:before {
+    content: "\e623";
+}
+
+.icon-yonghu:before {
+    content: "\e7ea";
+}
+
+.icon-shanchuyonghu:before {
+    content: "\e885";
+}
+
+.icon-qiehuanyonghu:before {
+    content: "\e893";
+}
+
+.icon-jianpan4:before {
+    content: "\e618";
+}
+
+.icon-jianpan:before {
+    content: "\e60e";
+}
+
+.icon-zhanghaodenglu:before {
+    content: "\e70d";
+}
+
+.icon-zhongyingwen:before {
+    content: "\e605";
+}
+
+.icon-jianpan1:before {
+    content: "\e706";
+}
+
+.icon-shezhi:before {
+    content: "\e621";
+}
+
+.icon-jisuanqi2:before {
+    content: "\e643";
+}
+
+.icon-jianpan2:before {
+    content: "\e64d";
+}
+
+.icon-close:before {
+    content: "\e7b4";
+}
+
+.icon-minimize:before {
+    content: "\e7bf";
+}
+
+.icon-maximize:before {
+    content: "\e7c0";
+}

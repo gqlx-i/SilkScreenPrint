@@ -1,0 +1,163 @@
+﻿using Microsoft.VisualBasic;
+using SqlSugar;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IModule.FDLPT.DBModel
+{
+    [SugarTable(TableName = (nameof(SystemConfig)))]
+    public class SystemConfig : ObservableObject
+    {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
+        public int Id { get; set; }
+
+        /// <summary>
+        /// 当前产品Id
+        /// </summary>
+        public int ProductId { get; set; }
+
+        private string _ip;
+        /// <summary>
+        /// PLC IP地址
+        /// </summary>
+        public string IP
+        {
+            get => _ip;
+            set => SetProperty(ref _ip, value);
+        }
+
+        private double _port;
+        /// <summary>
+        /// PLC 端口号
+        /// </summary>
+        public double Port
+        {
+            get => _port;
+            set => SetProperty(ref _port, value);
+        }
+
+        private double _writeInterval;
+        /// <summary>
+        /// PLC 写入间隔
+        /// </summary>
+        public double WriteInterval
+        {
+            get => _writeInterval;
+            set => SetProperty(ref _writeInterval, value);
+        }
+
+        private double _readInterval;
+        /// <summary>
+        /// PLC 读取间隔
+        /// </summary>
+        public double ReadInterval
+        {
+            get => _readInterval;
+            set => SetProperty(ref _readInterval, value);
+        }
+
+        private double _cwmSerialPort;
+        /// <summary>
+        /// 冷水机串口号
+        /// </summary>
+        public double CWMSerialPort
+        {
+            get => _cwmSerialPort;
+            set => SetProperty(ref _cwmSerialPort, value);
+        }
+
+        private double _cwmBaudRate;
+        /// <summary>
+        /// 冷水机波特率
+        /// </summary>
+        public double CWMBaudRate
+        {
+            get => _cwmBaudRate;
+            set => SetProperty(ref _cwmBaudRate, value);
+        }
+
+        private string _cwmParity;
+        /// <summary>
+        /// 冷水机奇偶校验
+        /// </summary>
+        public string CWMParity
+        {
+            get => _cwmParity;
+            set => SetProperty(ref _cwmParity, value);
+        }
+
+        private double _cwmDataBits;
+        /// <summary>
+        /// 冷水机数据位
+        /// </summary>
+        public double CWMDataBits
+        {
+            get => _cwmDataBits;
+            set => SetProperty(ref _cwmDataBits, value);
+        }
+
+        private double _cwmStopBits;
+        /// <summary>
+        /// 冷水机停止位
+        /// </summary>
+        public double CWMStopBits
+        {
+            get => _cwmStopBits;
+            set => SetProperty(ref _cwmStopBits, value);
+        }
+
+        private double _altimeterSerialPort;
+        /// <summary>
+        /// 测高仪串口号
+        /// </summary>
+        public double AltimeterSerialPort
+        {
+            get => _altimeterSerialPort;
+            set => SetProperty(ref _altimeterSerialPort, value);
+        }
+
+        private double _altimeterBaudRate;
+        /// <summary>
+        /// 测高仪波特率
+        /// </summary>
+        public double AltimeterBaudRate
+        {
+            get => _altimeterBaudRate;
+            set => SetProperty(ref _altimeterBaudRate, value);
+        }
+
+        private string _altimeterParity;
+        /// <summary>
+        /// 测高仪奇偶校验
+        /// </summary>
+        public string AltimeterParity
+        {
+            get => _altimeterParity;
+            set => SetProperty(ref _altimeterParity, value);
+        }
+
+        private double _altimeterDataBits;
+        /// <summary>
+        /// 测高仪数据位
+        /// </summary>
+        public double AltimeterDataBits
+        {
+            get => _altimeterDataBits;
+            set => SetProperty(ref _altimeterDataBits, value);
+        }
+
+        private double _altimeterStopBits;
+        /// <summary>
+        /// 测高仪停止位
+        /// </summary>
+        public double AltimeterStopBits
+        {
+            get => _altimeterStopBits;
+            set => SetProperty(ref _altimeterStopBits, value);
+        }
+    }
+}

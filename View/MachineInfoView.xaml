@@ -1,0 +1,39 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.MachineInfoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.DataContext>
+        <vm:MachineInfoViewModel/>
+    </UserControl.DataContext>
+    <UniformGrid Columns="4">
+        <TextBlock Text="进片数量" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="出片数量" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="CT时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="运行时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding InProductNumber}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding OutProductNumber}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding CTTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding RunningTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBlock Text="未印刷数量" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="印刷数量" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="印刷时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="开机时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding UnPrintProductNum}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding PrintedProductNum}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding PrintTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding BootTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBlock Text="转台进片时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="转台出片时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="转台转动时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBlock Text="相机反转时间" VerticalAlignment="Bottom" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding TurntableInProductTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding TurntableOutProductTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding TurntableActionTime}" VerticalAlignment="Top" Margin="5"/>
+        <TextBox IsReadOnly="True" Text="{Binding CameraReverseTime}" VerticalAlignment="Top" Margin="5"/>
+    </UniformGrid>
+</UserControl>

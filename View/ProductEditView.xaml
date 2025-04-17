@@ -1,0 +1,104 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.ProductEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             d:DataContext="{d:DesignInstance vm:ProductEditViewModel}"
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBox Grid.Row="0"
+            Margin="10,5,10,5"
+            hc:InfoElement.Necessary="True"
+            hc:InfoElement.Placeholder="请输入产品名称"
+            hc:InfoElement.Title="产品名称"
+            hc:InfoElement.VerticalAlignment="Center"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.TitleWidth="100"
+            Style="{StaticResource TextBoxExtend}"
+            Text="{Binding Product.Name, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged}" />
+        <TextBox
+            Grid.Row="1"
+            Margin="10,5,10,5"
+            hc:InfoElement.Necessary="False"
+            hc:InfoElement.Placeholder="请输入产品描述"
+            hc:InfoElement.Title="产品描述"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.VerticalAlignment="Center"
+            hc:InfoElement.TitleWidth="100"
+            Style="{StaticResource TextBoxExtend}"
+            Text="{Binding Product.Description, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged}" />
+
+        <ComboBox
+            Grid.Row="2"
+            x:Name="comb_type"
+            Margin="10,5,10,5"
+            hc:InfoElement.Necessary="True"
+            hc:InfoElement.Placeholder="新建类型"
+            hc:InfoElement.Title="新建类型"
+            hc:InfoElement.VerticalAlignment="Center"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.TitleWidth="100"
+            SelectedIndex="{Binding SelectIndex}"
+            Style="{StaticResource ComboBoxExtend}">
+
+            <ComboBoxItem>从现有产品复制</ComboBoxItem>
+            <ComboBoxItem>新建</ComboBoxItem>
+        </ComboBox>
+
+        <ComboBox
+            Grid.Row="3"
+            x:Name="comb_products"
+            Margin="10,5,10,5"
+            hc:InfoElement.Necessary="True"
+            hc:InfoElement.Placeholder="请选择产品"
+            hc:InfoElement.Title="产品列表"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.TitleWidth="100"
+            hc:InfoElement.VerticalAlignment="Center"
+            DisplayMemberPath="Item2"
+            ItemsSource="{Binding Products, Mode=OneTime}"
+            SelectedIndex="0"
+            SelectedValuePath="Item1"
+            Style="{StaticResource ComboBoxExtend}"
+            Visibility="{Binding ElementName=comb_type, Path=SelectedIndex, Converter={cvtr:Int2VisibilityConverter}, ConverterParameter=0}" />
+        <Separator Grid.Row="4" />
+        <Grid Grid.Row="5">
+            <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                <TextBlock
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                Foreground="Red"
+                Text="{Binding ErrorMsg}" />
+            </StackPanel>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <hc:LoadingCircle Visibility="{Binding SaveCommand.IsRunning, Converter={StaticResource Boolean2VisibilityConverter}, Mode=OneWay}" />
+                <Button
+                    Width="100"
+                    Margin="5,5,10,5"
+                    Command="{Binding CancelCommand}"
+                    Content="取消" />
+                <Button
+                Width="100"
+                Margin="5,5,10,5"
+                Background="#213A5A"
+                Command="{Binding SaveCommand}"
+                CommandParameter="{Binding ElementName=comb_products, Path=SelectedValue}"
+                Content="保存"
+                Foreground="White" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

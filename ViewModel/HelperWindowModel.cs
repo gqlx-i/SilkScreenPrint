@@ -1,0 +1,162 @@
+﻿using IModule.FDLPT.Alarm;
+using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
+using IModule.FDLPT.Model;
+using IModule.FDLPT.View;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Media3D;
+
+namespace IModule.FDLPT.ViewModel
+{
+    public partial class HelperWindowModel : ObservableRecipient
+    {
+        private static readonly Lazy<HelperWindowModel> _instance = new Lazy<HelperWindowModel>(() => new HelperWindowModel());
+        public static HelperWindowModel GetInstance() => _instance.Value;
+
+        private HelperWindowModel()
+        {
+            _window = new HelperWindow()
+            {
+                DataContext = this
+            };
+        }
+
+        private double _width = 80;
+        private double _height = 45;
+        private HelperWindow _window;
+        private Window _dialogWindow;
+
+        [ObservableProperty]
+        private UserControl _contentView;
+
+        /// <summary>
+        /// 窗口打开
+        /// </summary>
+        /// <typeparam name="T">注册单例的用户控件</typeparam>
+        /// <param name="title">窗口名称</param>
+        /// <param name="size">窗口大小</param>
+        public void Show<T>(string title, ECustomWindowSize size) where T : UserControl
+        {
+            _window.Width = _width * (int)size;
+            _window.Height = _height * (int)size;
+            _window.Title = title;
+            ContentView = SingletonRegistry.GetView<T>();
+            _window.Show();
+            LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
+        }
+
+        /// <summary>
+        /// 窗口打开（打开时赋予DataContext）
+        /// 用于传递参数、拿到修改后的值
+        /// </summary>
+        /// <typeparam name="T">需要显示的用户空间（不需要单例， 每次都是新窗口）</typeparam>
+        /// <typeparam name="TParam">返回参数的类型</typeparam>
+        /// <param name="title">窗口名称</param>
+        /// <param name="size">窗口大小</param>
+        /// <param name="viewModel">实现IViewModelParam<TParam>的ViewModel</param>
+        /// <returns></returns>
+        public Task<ViewModelParam<TParam>> ShowDialog<T, TParam>(string title, ECustomWindowSize size, IViewModelParam<TParam> viewModel) where T : UserControl
+        {
+            _dialogWindow = new Window();
+            _dialogWindow.Width = _width * (int)size;
+            _dialogWindow.Height = _height * (int)size;
+            _dialogWindow.Title = title;
+            var view = Activator.CreateInstance<T>();
+            view.DataContext = viewModel;
+            _dialogWindow.Content = view;
+
+            var tcs = new TaskCompletionSource<ViewModelParam<TParam>>();
+            // 处理窗口关闭事件
+            _dialogWindow.Closing += (s, e) =>
+            {
+                if (viewModel is IViewModelParam<TParam> ivm)
+                {
+                    tcs.SetResult(new ViewModelParam<TParam>
+                    {
+                        IsConfirmed = ivm.IsConfirmed,
+                        Result = ivm.Result,
+                        Expanded = ivm.Expanded
+                    });
+                }
+                else
+                {
+                    tcs.SetResult(new ViewModelParam<TParam>
+                    {
+                        IsConfirmed = false,
+                        Result = default,
+                        Expanded = null
+                    });
+                }
+            };
+
+            LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
+            _dialogWindow.Show();
+            return tcs.Task;
+        }
+
+        /// <summary>
+        /// 实现ICustomWindow接口的View（不需要每次去输入名称和尺寸）
+        /// </summary>
+        /// <typeparam name="T">注册单例的用户控件</typeparam>
+        public void Show<T>() where T : UserControl, ICustomWindow
+        {
+            ICustomWindow view = SingletonRegistry.GetView<T>();
+            _window.Width = _width * (int)view.Size;
+            _window.Height = _height * (int)view.Size;
+            CenterToScreenFix();
+            _window.Title = view.Title;
+            ContentView = (UserControl)view;
+            _window.Show();
+            LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
+        }
+        
+        /// <summary>
+        /// 单例窗口隐藏
+        /// </summary>
+        public void HideWindow()
+        {
+            _window.Close();
+        }
+
+        /// <summary>
+        /// 单例窗口关闭
+        /// </summary>
+        public void CloseWindow()
+        {
+            _window.Exit();
+        }
+
+        /// <summary>
+        /// 参数window关闭
+        /// </summary>
+        public void CloseDialog()
+        {
+            _dialogWindow.Close();
+        }
+
+        public void Unloaded()
+        {
+            ContentView = null;
+        }
+
+        private void CenterToScreenFix()
+        {
+            // 获取主屏幕工作区域
+            var screenWidth = SystemParameters.PrimaryScreenWidth;
+            var screenHeight = SystemParameters.PrimaryScreenHeight;
+            var windowWidth = _window.Width;
+            var windowHeight = _window.Height;
+
+            _window.Left = (screenWidth - windowWidth) / 2;
+            _window.Top = (screenHeight - windowHeight) / 2;
+        }
+    }
+}

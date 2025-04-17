@@ -1,0 +1,134 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.PVDataParamEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:dataType="clr-namespace:IModule.FDLPT.Model"
+             xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             d:DataContext="{d:DesignInstance vm:PVDataParamEditViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <ObjectDataProvider x:Key="DataType" MethodName="GetValues" ObjectType="{x:Type dataType:EDataType}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type Type="dataType:EDataType"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </UserControl.Resources>
+    <Grid VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBox
+            Grid.Row="0"
+            Margin="10,5,10,5"
+            hc:InfoElement.Necessary="True"
+            hc:InfoElement.Placeholder="请输入参数名称"
+            hc:InfoElement.Title="参数名称"
+            hc:InfoElement.VerticalAlignment="Center"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.TitleWidth="90"
+            IsReadOnly="{Binding IsCreate, Converter={StaticResource Boolean2BooleanReConverter}}"
+            Style="{StaticResource TextBoxExtend}"
+            Text="{Binding Param.ParamName}" />
+        <ComboBox
+            Grid.Row="1"
+            Margin="10,5,10,5"
+            hc:InfoElement.Necessary="True"
+            hc:InfoElement.Placeholder="请选择参数类型"
+            hc:InfoElement.Title="参数类型"
+            hc:InfoElement.VerticalAlignment="Center"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.TitleWidth="90"
+            ItemsSource="{Binding Source={StaticResource DataType}}"
+            SelectedItem="{Binding Param.ParamType}"
+            IsEnabled="{Binding IsCreate}"
+            Style="{StaticResource ComboBoxExtend}">
+            <hc:Interaction.Triggers>
+                <hc:EventTrigger EventName="SelectionChanged">
+                    <hc:InvokeCommandAction Command="{Binding ClearValueCommand}" />
+                </hc:EventTrigger>
+            </hc:Interaction.Triggers>
+        </ComboBox>
+        <Grid Margin="10,5,10,5" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox
+                hc:InfoElement.Necessary="True"
+                hc:InfoElement.Placeholder="请设置参数值 (注:DoubleArry：[1,2,3])"
+                hc:InfoElement.Title="参数值"
+                hc:InfoElement.VerticalAlignment="Center"
+                hc:InfoElement.TitlePlacement="Left"
+                hc:InfoElement.TitleWidth="90"
+                Style="{StaticResource TextBoxExtend}">
+                <TextBox.Text>
+                    <MultiBinding Converter="{x:Static cvtr:ParamValue2String.Instance}" Mode="TwoWay">
+                        <Binding Path="Param.ParamValue" />
+                        <Binding Mode="OneWay" Path="Param.ParamType"/>
+                    </MultiBinding>
+                </TextBox.Text>
+            </TextBox>
+            <Button
+                Grid.Column="1"
+                Margin="5,0,0,0"
+                Command="{Binding LoadValueCommand}"
+                Content="加载值"
+                IsEnabled="{Binding Param.ParamType, Converter={cvtr:EDataType2BoolConverter IsReverse=False}, Mode=OneWay}"
+                Style="{StaticResource ButtonSuccess}" />
+            <Button
+                Grid.Column="2"
+                Margin="5,0,0,0"
+                Command="{Binding ClearValueCommand}"
+                Content="清空值"
+                IsEnabled="{Binding Param.ParamType, Converter={cvtr:EDataType2BoolConverter IsReverse=False}, Mode=OneWay}"
+                Style="{StaticResource ButtonDanger}" />
+        </Grid>
+
+        <TextBox
+            Grid.Row="3"
+            Margin="10,5,10,5"
+            hc:InfoElement.Placeholder="请输入参数描述"
+            hc:InfoElement.Title="参数描述"
+            hc:InfoElement.TitlePlacement="Left"
+            hc:InfoElement.TitleWidth="90"
+            hc:InfoElement.VerticalAlignment="Center"
+            Style="{StaticResource TextBoxExtend}"
+            Text="{Binding Param.ParamDesc}" />
+        <Separator Grid.Row="4"/>
+        <Grid Grid.Row="5">
+            <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                <CheckBox Content="全部相机" IsChecked="{Binding IsAllCamera}" Visibility="{Binding IsVision, Converter={StaticResource Boolean2VisibilityConverter}}"/>
+                <TextBlock
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="Red"
+                    Text="{Binding ErrorMsg}" />
+            </StackPanel>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    Width="100"
+                    Margin="5,5,10,5"
+                    Command="{Binding CancelCommand}"
+                    Content="取消" />
+                <Button
+                    Width="100"
+                    Margin="5,5,10,5"
+                    Background="#213A5A"
+                    Command="{Binding SaveCommand}"
+                    Content="保存"
+                    Foreground="White" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

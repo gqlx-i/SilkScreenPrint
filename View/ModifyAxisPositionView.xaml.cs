@@ -1,0 +1,29 @@
+﻿using IModule.FDLPT.CustomAttribute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace IModule.FDLPT.View
+{
+    /// <summary>
+    /// ModifyAxisPositionView.xaml 的交互逻辑
+    /// </summary>
+    public partial class ModifyAxisPositionView : UserControl
+    {
+        public ModifyAxisPositionView()
+        {
+            InitializeComponent();
+        }
+    }
+}

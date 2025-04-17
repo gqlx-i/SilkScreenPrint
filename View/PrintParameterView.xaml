@@ -1,0 +1,178 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.PrintParameterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:ha="https://handyorg.github.io/handycontrol" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.DataContext>
+        <vm:PrintParameterViewModel/>
+    </UserControl.DataContext>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="80"/>
+        </Grid.RowDefinitions>
+        <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedIndex}">
+            <TabItem DataContext="{Binding PrintParamSetList[0]}" Header="{Binding Side}" HeaderStringFormat="印刷头{0}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+                    <!--参数设置-->
+                    <UniformGrid Columns="4" Grid.Column="0">
+                        <TextBlock VerticalAlignment="Center" Text="印刷速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="回墨速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷压力" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintPressure}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="刮刀印刷延迟" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperPrintDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="墨刀回墨延迟" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkBladeReturnDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷起始位置" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding StartPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷结束位置" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="刮刀气缸压缩量" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperCylinderCompression}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    </UniformGrid>
+                    <!--补偿设置-->
+                    <!--2工位设置的时印刷头1与台盘左台面-->
+                    <!--3工位设置的时印刷头2与台盘右台面-->
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <UniformGrid Grid.Column="0" Columns="1">
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[0].Mode}" Content="台面A" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[1].Mode}" Content="台面B" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[2].Mode}" Content="台面C" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[3].Mode}" Content="台面D" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[4].Mode}" Content="台面E" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[5].Mode}" Content="台面F" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[6].Mode}" Content="印刷头" GroupName="offset"/>
+                        </UniformGrid>
+                        <Grid Grid.Column="1" Height="200">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" Grid.Row="0" Grid.Column="0" Text="X(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SelectedPrintOffset.X}" VerticalAlignment="Center" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Grid.Row="1" Grid.Column="0" Text="Y(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SelectedPrintOffset.Y}" VerticalAlignment="Center" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Grid.Row="2" Grid.Column="0" Text="Ɵ(°):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SelectedPrintOffset.T}" VerticalAlignment="Center" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem DataContext="{Binding PrintParamSetList[1]}" Header="{Binding Side}" HeaderStringFormat="印刷头{0}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+                    <!--参数设置-->
+                    <UniformGrid Columns="4" Grid.Column="0">
+                        <TextBlock VerticalAlignment="Center" Text="印刷速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="回墨速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷压力" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintPressure}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="刮刀印刷延迟" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperPrintDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="墨刀回墨延迟" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkBladeReturnDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷起始位置" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding StartPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="印刷结束位置" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <TextBlock VerticalAlignment="Center" Text="刮刀气缸压缩量" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperCylinderCompression}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    </UniformGrid>
+                    <!--补偿设置-->
+                    <!--2工位设置的时印刷头1与台盘左台面-->
+                    <!--3工位设置的时印刷头2与台盘右台面-->
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <UniformGrid Grid.Column="0" Columns="1">
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[0].Mode}" Content="台面A" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[1].Mode}" Content="台面B" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[2].Mode}" Content="台面C" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[3].Mode}" Content="台面D" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[4].Mode}" Content="台面E" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[5].Mode}" Content="台面F" GroupName="offset"/>
+                            <RadioButton Command="{Binding DataContext.OffsetObjSelectChangedCommand, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding PrintOffsetList[6].Mode}" Content="印刷头" GroupName="offset"/>
+                        </UniformGrid>
+                        <Grid Grid.Column="1" Height="200">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" Grid.Row="0" Grid.Column="0" Text="X(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SelectedPrintOffset.X}" VerticalAlignment="Center" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Grid.Row="1" Grid.Column="0" Text="Y(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SelectedPrintOffset.Y}" VerticalAlignment="Center" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock VerticalAlignment="Center" Grid.Row="2" Grid.Column="0" Text="Ɵ(°):" HorizontalAlignment="Right" Margin="5, 2"/>
+                            <ha:NumericUpDown Value="{Binding SelectedPrintOffset.T}" VerticalAlignment="Center" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <!--印刷测试-->
+            <GroupBox Header="单次印刷" Grid.Column="0" Style="{StaticResource BaseStyle}" Background="White">
+                <UniformGrid Columns="4">
+                    <Button Command="{Binding PrintOnceCommand}" Content="单次印刷"/>
+                    <Button Command="{Binding ScrapingOnceCommand}" Content="单次刮"/>
+                    <Button Command="{Binding ImproveInkPowerCommand}" Content="墨力提升"/>
+                    <Button Command="{Binding InkReturnOnceCommand}" Content="单次回墨"/>
+                </UniformGrid>
+            </GroupBox>
+            <UniformGrid Grid.Column="1" Columns="3">
+                <Button Content="读取" Command="{Binding ReadParamFromPLCCommand}"/>
+                <Button Content="写入" Command="{Binding WriteParamToPLCCommand}"/>
+                <Button Content="退出" Command="{Binding ExitCommand}"/>
+            </UniformGrid>
+        </Grid>
+    </Grid>
+</UserControl>

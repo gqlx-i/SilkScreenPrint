@@ -1,0 +1,356 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.SystemSettingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.DataContext>
+        <vm:SystemSettingViewModel />
+    </UserControl.DataContext>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="AUTO" />
+            <ColumnDefinition Width="AUTO" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+            <GroupBox
+                Margin="5"
+                Background="White"
+                Header="PLC通讯设置"
+                IsEnabled="{Binding AdminAuthority, Mode=OneWay}"
+                Style="{StaticResource GroupBoxTab}">
+
+                <StackPanel>
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入目标IP地址"
+                        hc:InfoElement.Title="目标IP地址"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding SystemConfig.IP}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入目标端口号"
+                        hc:InfoElement.Title="目标端口"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="65535"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.Port}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入时间间隔(ms)"
+                        hc:InfoElement.Title="写入PLC间隔时间(ms)"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="150"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Minimum="10"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.WriteInterval, Mode=TwoWay, Delay=100}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入时间间隔(ms)"
+                        hc:InfoElement.Title="读取PLC间隔时间(ms)"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="150"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Minimum="10"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.ReadInterval, Mode=TwoWay, Delay=100}" />
+                </StackPanel>
+
+            </GroupBox>
+            <GroupBox
+                Margin="5"
+                Background="White"
+                Header="冷水机通讯设置"
+                IsEnabled="{Binding AdminAuthority, Mode=OneWay}"
+                Style="{StaticResource GroupBoxTab}">
+                <StackPanel>
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入目标串口号"
+                        hc:InfoElement.Title="目标串口"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="20"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.CWMSerialPort}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入波特率"
+                        hc:InfoElement.Title="波特率"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="500000"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.CWMBaudRate}" />
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Title="奇偶校验"
+                        hc:InfoElement.Placeholder="请输入奇偶校验"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding SystemConfig.CWMParity}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入数据位"
+                        hc:InfoElement.Title="数据位"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="20"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.CWMDataBits}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入停止位"
+                        hc:InfoElement.Title="停止位"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="20"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.CWMStopBits}" />
+                </StackPanel>
+
+            </GroupBox>
+            <GroupBox
+                Margin="5"
+                Background="White"
+                Header="测高仪通讯设置"
+                IsEnabled="{Binding AdminAuthority, Mode=OneWay}"
+                Style="{StaticResource GroupBoxTab}">
+                <StackPanel>
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入目标串口号"
+                        hc:InfoElement.Title="目标串口"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="20"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.AltimeterSerialPort}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入波特率"
+                        hc:InfoElement.Title="波特率"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="500000"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.AltimeterBaudRate}" />
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Title="奇偶校验"
+                        hc:InfoElement.Placeholder="请输入奇偶校验"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding SystemConfig.AltimeterParity}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入数据位"
+                        hc:InfoElement.Title="数据位"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="20"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.AltimeterDataBits}" />
+                    <hc:NumericUpDown
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入停止位"
+                        hc:InfoElement.Title="停止位"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        DecimalPlaces="0"
+                        Increment="1"
+                        Maximum="20"
+                        Minimum="0"
+                        Style="{StaticResource NumericUpDownExtend}"
+                        Value="{Binding SystemConfig.AltimeterStopBits}" />
+                </StackPanel>
+
+            </GroupBox>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Width="100" Margin="5,5,10,5" Command="{Binding RefreshCommand}" Content="刷新配置" />
+                <Button Width="100" Margin="5,5,10,5" Background="#213A5A" Command="{Binding SaveCommand}" Content="保存配置" Foreground="White" />
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Width="700">
+            <GroupBox
+                Margin="5"
+                Background="White"
+                Header="PLC测试"
+                IsEnabled="{Binding AdminAuthority, Mode=OneWay}"
+                Style="{StaticResource GroupBoxTab}">
+                <StackPanel>
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Title="标签"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding PLCLabel, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="Wrap" />
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Title="值"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding PLCValue, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="Wrap" />
+                    <!--<TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Title="Start"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding StartSymbolVal, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="Wrap" />
+                    <TextBox
+                            Width="auto"
+                            Margin="5"
+                            hc:InfoElement.Title="Pattern"
+                            hc:InfoElement.TitlePlacement="Left"
+                            hc:InfoElement.TitleWidth="130"
+                            Style="{StaticResource TextBoxExtend}"
+                            Text="{Binding PatternSymbolVal, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap" />
+                    <TextBox
+                            Width="auto"
+                            Margin="5"
+                            hc:InfoElement.Title="Result"
+                            hc:InfoElement.TitlePlacement="Left"
+                            hc:InfoElement.TitleWidth="130"
+                            Style="{StaticResource TextBoxExtend}"
+                            Text="{Binding ResultSymbolVal, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap" />
+                    <TextBox
+                            Width="auto"
+                            Margin="5"
+                            hc:InfoElement.Title="Coordinate"
+                            hc:InfoElement.TitlePlacement="Left"
+                            hc:InfoElement.TitleWidth="130"
+                            Style="{StaticResource TextBoxExtend}"
+                            Text="{Binding CoordinateSymbolVal, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap" />
+                    <TextBox
+                            Width="auto"
+                            Margin="5"
+                            hc:InfoElement.Title="PhotoCompletion"
+                            hc:InfoElement.TitlePlacement="Left"
+                            hc:InfoElement.TitleWidth="130"
+                            Style="{StaticResource TextBoxExtend}"
+                            Text="{Binding PhotoCompletionSymbolVal, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap" />
+                    <ComboBox
+                            x:Name="comb_symbol"
+                            Margin="10,5,10,5"
+                            hc:InfoElement.Necessary="True"
+                            hc:InfoElement.Title="标签选择"
+                            hc:InfoElement.TitlePlacement="Left"
+                            hc:InfoElement.TitleWidth="130"
+                            SelectedIndex="0"
+                            Style="{StaticResource ComboBoxExtend}">
+                        <ComboBoxItem>Start</ComboBoxItem>
+                        <ComboBoxItem>Pattern</ComboBoxItem>
+                        <ComboBoxItem>Results</ComboBoxItem>
+                        <ComboBoxItem>Coordinate</ComboBoxItem>
+                        <ComboBoxItem>PhotoCompletion</ComboBoxItem>
+                    </ComboBox>-->
+                    <Grid>
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                            <Button
+                                Width="100"
+                                Margin="5,5,10,5"
+                                Command="{Binding PLCReadSymbolValCommand}"
+                                Content="读取" />
+                                <!--CommandParameter="{Binding ElementName=comb_symbol, Path=Text}"-->
+                            <Button
+                                Width="100"
+                                Margin="5,5,10,5"
+                                Background="#213A5A"
+                                Command="{Binding PLCWriteSymbolValCommand}"
+                                Content="写入"
+                                Foreground="White" />
+                                <!--CommandParameter="{Binding ElementName=comb_symbol, Path=Text}"-->
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox
+                Margin="5"
+                Background="White"
+                Header="数据导入"
+                IsEnabled="{Binding AdminAuthority, Mode=OneWay}"
+                Style="{StaticResource GroupBoxTab}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+
+                        <Button
+                            Width="150"
+                            Margin="5,5,10,5"
+                            Command="{Binding ImportCameraParamCommand}"
+                            Content="一键导入相机内参"
+                            Style="{StaticResource ButtonPrimary}" />
+
+                    </StackPanel>
+
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </Grid>
+</UserControl>

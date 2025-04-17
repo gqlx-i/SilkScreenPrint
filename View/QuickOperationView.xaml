@@ -1,0 +1,25 @@
+﻿<UserControl x:Class="IModule.FDLPT.View.QuickOperationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <convert:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
+    </UserControl.Resources>
+    <UserControl.DataContext>
+        <vm:QuickOperationViewModel/>
+    </UserControl.DataContext>
+    <UniformGrid Columns="3">
+        <Button Content="更换墨刀头" Command="{Binding ReplaceScraperInkBladeCommand}" Width="100" Height="100"/>
+        <Button Content="夹紧丝网" Command="{Binding ClampingWireMeshCommand}" Width="100" Height="100"/>
+        <Button Content="转台旋转" Command="{Binding TurntableActionCommand}" Width="100" Height="100"/>
+        <Button Content="刮刀墨刀回位" Command="{Binding ResetScraperInkBladeCommand}" Width="100" Height="100"/>
+        <Button Content="更换丝网" Command="{Binding ReplaceWireMeshCommand}" Width="100" Height="100"/>
+        <Button Content="进片" Command="{Binding NoNeedProductCommand}" Width="100" Height="100" Background="{Binding IsNeedProduct,Converter={StaticResource Bool2ColorConverter}}"/>
+    </UniformGrid>
+</UserControl>

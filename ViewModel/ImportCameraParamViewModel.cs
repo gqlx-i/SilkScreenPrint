@@ -1,0 +1,177 @@
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IModule.FDLPT.ViewModel
+{
+    public partial class ImportCameraParamViewModel : ObservableRecipient
+    {
+        /// <summary>
+        /// 相机列表
+        /// </summary>
+        public List<CameraParamInfo> Lists { get; } = GlobalService.CameraParamList.Select(i => new CameraParamInfo() { CameraID = i.ParamID, CameraName = i.Name }).ToList();
+
+        /// <summary>
+        /// 异常消息
+        /// </summary>
+        [ObservableProperty]
+        string errorMsg = string.Empty;
+
+        [RelayCommand]
+
+        void LoadFiles()
+        {
+
+            Microsoft.Win32.OpenFileDialog od = new Microsoft.Win32.OpenFileDialog();
+            od.Multiselect = true;
+            od.Filter = "Camera Parameter(.cal)|*.cal";
+            if (od.ShowDialog() == true)
+            {
+                Lists.ForEach(i => {
+
+                    var temp = od.FileNames.ToList().Find(j => Path.GetFileNameWithoutExtension(j).ToUpper() == i.CameraName.ToUpper());
+                    if (!string.IsNullOrWhiteSpace(temp))
+                    {
+                        i.ParamPath = temp;
+
+                    }
+                    else
+                    {
+                        i.ParamPath = null;
+                    }
+
+                });
+
+
+            }
+
+        }
+
+        [RelayCommand]
+        public void Cancel()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
+
+        [RelayCommand]
+        async Task Save()
+        {
+            await Task.Run(() => {
+
+                ErrorMsg = string.Empty;
+                try
+                {
+                    List<Tuple<string, HTuple>> hCamPars = new List<Tuple<string, HTuple>>();
+                    bool isDuplicate = false;
+                    //判断是否有重复内参
+                    Lists.ForEach(i => {
+
+                        if (!string.IsNullOrWhiteSpace(i.ParamPath) && File.Exists(i.ParamPath))
+                        {
+
+
+                            var temp = new HCamPar();
+
+                            temp.ReadCamPar(i.ParamPath);
+                            var index = hCamPars.FindIndex(i => i.Item2.TupleEqual(temp.RawData));
+                            if (index < 0)
+                            {
+                                //没有找到 说明不重复
+                                hCamPars.Add(new Tuple<string, HTuple>(i.CameraName, temp.RawData));
+
+                            }
+                            else
+                            {
+                                //找到重复
+
+                                HandyControl.Controls.MessageBox.Error($"存在相同的相机内参,请再次检查{Environment.NewLine}{hCamPars[index].Item1}{Environment.NewLine}{i.CameraName}");
+                                isDuplicate = true;
+
+
+                            }
+
+
+                        }
+
+
+
+                    });
+
+                    hCamPars.ForEach(i => i.Item2.Dispose());//释放资源
+                    if (isDuplicate)
+                    {
+                        return;
+                    }
+
+
+
+
+                    //没有重复内参，则保存数据
+                    List<Tuple<int, byte[]>> values = new();
+                    Lists.ForEach(i => {
+
+                        if (!string.IsNullOrWhiteSpace(i.ParamPath) && File.Exists(i.ParamPath))
+                        {
+
+                            var temp = new HCamPar();
+
+                            temp.ReadCamPar(i.ParamPath);
+                            var byte_temp = (byte[])temp.SerializeCamPar();
+                            var item = GlobalService.CurrentProduct?.VisionParams.Find(j => j.CameraID == i.CameraID && j.ParamName == "CamParam" && j.ParamType == EDataType.HCamPar);
+                            if (item is not null)
+                            {
+                                item.ParamValue = byte_temp;
+                                item.UpdateTime = DateTime.Now;
+                                values.Add(new Tuple<int, byte[]>(i.CameraID, byte_temp));
+
+                                SqlSugarHelper.DB.Updateable(item).UpdateColumns(it => new { it.ParamValue, it.UpdateTime }).ExecuteCommand();
+
+
+
+                                if (GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.ContainsKey("CamParam"))
+                                {
+                                    GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters["CamParam"] = temp;
+                                }
+
+                            }
+                        }
+
+
+                    });
+
+
+                    //通知产品编辑界面,更新新的$SetCamParamValue值
+                    if (values is { Count: > 0 })
+                    {
+                        this.Messenger.Send(values, "$SetCamParamValue");
+                    }
+
+                    //通知关闭窗口
+                    this.Messenger.Send(new ValueChangedMessage<bool>(true), "$CloseImportCameraParamView");
+                }
+                catch (Exception ex)
+                {
+
+                    ErrorMsg = ex.Message;
+                    MasterUtils.Log.StandardizedLog.Logger.LogError(ex, nameof(SaveCommand));
+                }
+
+            });
+
+
+
+        }
+
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
+    }
+}

@@ -1,0 +1,29 @@
+﻿using System;
+using MasterConnect;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using IModule.FDLPT.Model;
+
+namespace IModule.FDLPT.PLC
+{
+    public interface IPLC
+    {
+        public string PLCName { get; set; }
+        public string IPAddr { get; set; }
+        public int Port { get; set; }
+        /// <summary>
+        /// 设备状态改变后触发事件
+        /// </summary>
+        public event Action<string, MachineConnectStatus>? ConnectStatusChanged;
+        public Dictionary<string, PLCDataInfo> PLCHashTable { get; set; }
+        public Task<OperateResult> ConnectServer();
+        public OperateResult ConnectClose();
+        public OperateResult<T> Read<T>(string address);
+        public Task<OperateResult<T>> ReadAsync<T>(string address);
+        public OperateResult Write<T>(string address, T value);
+        public Task<OperateResult> WriteAsync<T>(string address, T value);
+        public List<string> GetPLCLabelByKey(string key);
+    }
+}
