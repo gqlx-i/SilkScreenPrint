@@ -31,7 +31,9 @@ namespace IModule.FDLPT.ViewModel
 
         private double _width = 80;
         private double _height = 45;
+        //单例窗口
         private HelperWindow _window;
+        //参数窗口
         private Window _dialogWindow;
 
         [ObservableProperty]
