@@ -1,6 +1,9 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using Master.Core;
+using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using Opc.Ua.Client;
 using Org.BouncyCastle.Asn1.X509.Qualified;
@@ -188,8 +191,8 @@ namespace IModule.FDLPT.ViewModel
             }
             catch (Exception ex)
             {
-                MasterStatus.ShowAlertMessage($"导入文件异常:{ex.Message}", AlertMessageType.Error);
-                MasterUtils.Log.StandardizedLog.Logger.LogError(ex, "导入文件异常");
+                IPlatformService.Default.ShowAlertMessage($"导入文件异常:{ex.Message}", AlertMessageType.Error);
+                LogManager.GetInstance().Log(ELogType.Error, "导入文件异常\n{0}", ex);
             }
         }
         [RelayCommand]

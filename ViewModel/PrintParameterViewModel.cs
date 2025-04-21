@@ -12,48 +12,25 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class PrintParameterViewModel : ObservableRecipient
     {
-        private PrintParamSet selectedPrintParamSet;
-
         [ObservableProperty]
-        private List<PrintParamSet> _printParamSetList;
-        [ObservableProperty]
-        private int _selectedIndex;
-
-        /// <summary>
-        /// 选中印刷头改变时触发
-        /// </summary>
-        /// <param name="value"></param>
-        partial void OnSelectedIndexChanged(int value)
-        {
-            if (value >= 0)
-            {
-                selectedPrintParamSet = PrintParamSetList[value];
-            }
-            else
-            {
-                {
-                    MessageBox.Show("!!!!!");
-                }
-            }
-        }
+        private PrintParamSet _printParamSet;
 
         public PrintParameterViewModel()
         {
-            PrintParamSetList = GlobalService.PrintParamSetList;
-            selectedPrintParamSet = PrintParamSetList[0];
+            PrintParamSet = GlobalService.PrintParamSet;
         }
 
         #region Command Binding
         /// <summary>
         /// 补偿对象改变
         /// </summary>
-        /// <param name="param">值:(0-6) 6为印刷头</param>
+        /// <param name="param">值:(0-4) 4为印刷头</param>
         [RelayCommand]
         public void OffsetObjSelectChanged(object param)
         {
             if (param is int mode)
             {
-                selectedPrintParamSet.SelectedPrintOffset = selectedPrintParamSet.PrintOffsetList.FirstOrDefault(o => o.Mode == mode)!;
+                PrintParamSet.SelectedPrintOffset = PrintParamSet.PrintOffsetList.FirstOrDefault(o => o.Mode == mode)!;
             }
         }
         /// <summary>
@@ -110,7 +87,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
-            
+            //HelperWindowModel
         }
         #endregion
     }

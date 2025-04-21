@@ -3,7 +3,3 @@ global using CommunityToolkit.Mvvm.Input;
 global using CommunityToolkit.Mvvm.Messaging;
 global using CommunityToolkit.Mvvm.Messaging.Messages;
 global using HalconDotNet;
-global using MasterServices;
-global using MasterUtils;
-global using MasterServices.Systems;
-global using System.Linq;

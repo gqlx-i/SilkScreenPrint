@@ -1,4 +1,6 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Microsoft.Extensions.Logging;
 using System;
@@ -151,15 +153,12 @@ namespace IModule.FDLPT.ViewModel
                     {
                         this.Messenger.Send(values, "$SetCamParamValue");
                     }
-
-                    //通知关闭窗口
-                    this.Messenger.Send(new ValueChangedMessage<bool>(true), "$CloseImportCameraParamView");
                 }
                 catch (Exception ex)
                 {
 
                     ErrorMsg = ex.Message;
-                    MasterUtils.Log.StandardizedLog.Logger.LogError(ex, nameof(SaveCommand));
+                    LogManager.GetInstance().Log(ELogType.Error, ex.Message);
                 }
 
             });

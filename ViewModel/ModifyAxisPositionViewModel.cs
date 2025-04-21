@@ -1,13 +1,5 @@
-﻿using IModule.FDLPT.Common;
-using IModule.FDLPT.DBModel;
+﻿using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
-using IModule.FDLPT.View;
-using MasterServices.Mapping;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {

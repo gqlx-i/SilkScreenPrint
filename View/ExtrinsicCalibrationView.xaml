@@ -17,9 +17,9 @@
                 <x:Type TypeName="com:TableId"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
-        <ObjectDataProvider x:Key="TableSide" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+        <ObjectDataProvider x:Key="CameraId" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="com:TableSide"/>
+                <x:Type TypeName="com:CameraId"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
     </UserControl.Resources>
@@ -46,7 +46,7 @@
                 <GroupBox MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Header="{Binding Cameras[0].Obj}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <HalconDonNet:HSmartWindowControlWPF x:Name="HControl1" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
-                <GroupBox Grid.Row="1" Header="标定数据" Style="{StaticResource GroupBoxTab}" DataContext="{Binding CurrentTableSideExtrinsicData.CameraExtrinsicDatas[0]}" Background="White" Margin="5">
+                <GroupBox Grid.Row="1" Header="标定数据" Style="{StaticResource GroupBoxTab}" DataContext="{Binding CurrentTableExtrinsicData.CameraExtrinsicDatas[0]}" Background="White" Margin="5">
                     <!-- 标定点列表 -->
                     <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CalibrationPoints}" AutoGenerateColumns="False" Margin="5">
                         <DataGrid.Columns>
@@ -58,7 +58,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </GroupBox>
-                <Grid Grid.Row="2" DataContext="{Binding CurrentTableSideExtrinsicData.CameraExtrinsicDatas[0]}">
+                <Grid Grid.Row="2" DataContext="{Binding CurrentTableExtrinsicData.CameraExtrinsicDatas[0]}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="100"/>
                         <ColumnDefinition/>
@@ -82,7 +82,7 @@
                 <GroupBox MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Header="{Binding Cameras[1].Obj}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <HalconDonNet:HSmartWindowControlWPF x:Name="HControl2" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
-                <GroupBox Grid.Row="1" Header="标定数据" Style="{StaticResource GroupBoxTab}" DataContext="{Binding CurrentTableSideExtrinsicData.CameraExtrinsicDatas[1]}" Background="White" Margin="5">
+                <GroupBox Grid.Row="1" Header="标定数据" Style="{StaticResource GroupBoxTab}" DataContext="{Binding CurrentTableExtrinsicData.CameraExtrinsicDatas[1]}" Background="White" Margin="5">
                     <!-- 标定点列表 -->
                     <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CalibrationPoints}" AutoGenerateColumns="False" Margin="5">
                         <DataGrid.Columns>
@@ -94,7 +94,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </GroupBox>
-                <Grid Grid.Row="2" DataContext="{Binding CurrentTableSideExtrinsicData.CameraExtrinsicDatas[1]}">
+                <Grid Grid.Row="2" DataContext="{Binding CurrentTableExtrinsicData.CameraExtrinsicDatas[1]}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="100"/>
                         <ColumnDefinition/>
@@ -118,7 +118,7 @@
                 <GroupBox MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Header="{Binding Cameras[2].Obj}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <HalconDonNet:HSmartWindowControlWPF x:Name="HControl3" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
-                <GroupBox Grid.Row="1" Header="标定数据" Style="{StaticResource GroupBoxTab}" DataContext="{Binding CurrentTableSideExtrinsicData.CameraExtrinsicDatas[2]}" Background="White" Margin="5">
+                <GroupBox Grid.Row="1" Header="标定数据" Style="{StaticResource GroupBoxTab}" DataContext="{Binding CurrentTableExtrinsicData.CameraExtrinsicDatas[2]}" Background="White" Margin="5">
                     <!-- 标定点列表 -->
                     <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CalibrationPoints}" AutoGenerateColumns="False" Margin="5">
                         <DataGrid.Columns>
@@ -130,7 +130,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </GroupBox>
-                <Grid Grid.Row="2" DataContext="{Binding CurrentTableSideExtrinsicData.CameraExtrinsicDatas[2]}">
+                <Grid Grid.Row="2" DataContext="{Binding CurrentTableExtrinsicData.CameraExtrinsicDatas[2]}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="100"/>
                         <ColumnDefinition/>
@@ -168,26 +168,9 @@
                             <ColumnDefinition Width="2*"/>
                             <ColumnDefinition Width="3*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="台面选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource TableSide}}" SelectedItem="{Binding SelectedTableSide, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
+                        <TextBlock Grid.Column="0" Text="相机选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource CameraId}}" SelectedItem="{Binding SelectedCameraId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
                     </Grid>
-                    <GroupBox Header="相机选择" Style="{StaticResource GroupBoxTab}" Background="White">
-                        <ItemsControl ItemsSource="{Binding Cameras}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Obj,Mode=TwoWay}" Margin="5"/>
-                                        <CheckBox IsChecked="{Binding IsChecked}" Margin="5"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </GroupBox>
                 </StackPanel>
             </GroupBox>
             <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">

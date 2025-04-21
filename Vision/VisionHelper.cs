@@ -1,19 +1,5 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
-using CommunityToolkit.Mvvm.Messaging.Messages;
-using HalconDotNet;
-using IModule.FDLPT.Common;
-using MasterConnect;
-using MasterServices.Reflection;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using IModule.FDLPT.CustomAttribute;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Media.Media3D;
-using System.Windows;
+﻿using IModule.FDLPT.Common;
+using Master.Core;
 
 namespace IModule.FDLPT.Vision
 {

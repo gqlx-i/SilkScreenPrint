@@ -6,6 +6,7 @@ using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using System;
 using System.Collections.Generic;
+using System.Windows;
 using System.Windows.Forms;
 
 namespace IModule.FDLPT.ViewModel
@@ -42,7 +43,7 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private bool _tableStatus;
 
-        private string _pos;
+        private TableId _pos;
         //是否需要复位卷纸
         private bool _isNeedReset;
 
@@ -94,7 +95,7 @@ namespace IModule.FDLPT.ViewModel
         /// <param name="pos"></param>
         public void OnTableInfoChanged(object sender, string pos)
         {
-            _pos = pos;
+            _pos = Enum.Parse<TableId>(pos);
             LogManager.GetInstance().Log(ELogType.Operation, "台盘{0}被点击", pos);
             HelperWindowModel.GetInstance().Show<TableOpertionView>($"台盘{pos}", Model.ECustomWindowSize.S);
         }

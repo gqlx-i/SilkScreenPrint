@@ -25,7 +25,7 @@
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
-                <GroupBox Grid.Row="0" Header="{Binding SelectedCamera}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentRotateCalibrationData.CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <HalconDonNet:HSmartWindowControlWPF x:Name="HControl" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
             </Grid>
@@ -75,23 +75,14 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <GroupBox Grid.Row="0" Header="参数设置" Style="{StaticResource BaseStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="2*"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <UniformGrid Grid.Row="0" Columns="2" DataContext="{Binding CurrentRotateCalibrationData}">
-                        <TextBlock Text="StartAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding StartAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="EndAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding EndAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="IntervalAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding IntervalAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                    </UniformGrid>
-                    <GroupBox Grid.Row="1" Header="相机选择" Style="{StaticResource GroupBoxTab}" Background="White">
-                        <ComboBox ItemsSource="{Binding Cameras}" SelectedItem="{Binding SelectedCamera}"/>
-                    </GroupBox>
-                </Grid>
+                <UniformGrid Grid.Row="0" Columns="2" DataContext="{Binding CurrentRotateCalibrationData}">
+                    <TextBlock Text="StartAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding StartAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="EndAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding EndAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="IntervalAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding IntervalAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                </UniformGrid>
             </GroupBox>
             <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
                 <UniformGrid VerticalAlignment="Center">

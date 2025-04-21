@@ -49,25 +49,18 @@
                 <RowDefinition/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-
-            <ani:Table Grid.Row="0" Grid.Column="0" Pos="{Binding TableProductInfo[8].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[8].ProductLeft}" InfoR="{Binding TableProductInfo[8].ProductRight}">
+            <ani:Table Grid.Row="1" Grid.Column="2" Pos="{Binding TableProductInfo[0].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[0].Pos}" InfoL="{Binding TableProductInfo[0].ProductLeft}" InfoR="{Binding TableProductInfo[0].ProductRight}">
                 <ani:Table.RenderTransform>
-                    <RotateTransform Angle="-60" CenterX="100" CenterY="112"/>
+                    <RotateTransform Angle="90" CenterX="50" CenterY="98"/>
                 </ani:Table.RenderTransform>
             </ani:Table>
-            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[6].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[6].ProductLeft}" InfoR="{Binding TableProductInfo[6].ProductRight}"/>
-            <ani:Table Grid.Row="0" Grid.Column="2" Pos="{Binding TableProductInfo[4].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[4].ProductLeft}" InfoR="{Binding TableProductInfo[4].ProductRight}">
+            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[1].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[1].Pos}" InfoL="{Binding TableProductInfo[1].ProductLeft}" InfoR="{Binding TableProductInfo[1].ProductRight}"/>
+            <ani:Table Grid.Row="2" Grid.Column="0" Pos="{Binding TableProductInfo[2].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[2].Pos}" InfoL="{Binding TableProductInfo[2].ProductLeft}" InfoR="{Binding TableProductInfo[2].ProductRight}">
                 <ani:Table.RenderTransform>
-                    <RotateTransform Angle="60" CenterX="0" CenterY="110"/>
+                    <RotateTransform Angle="-90" CenterX="0" CenterY="48"/>
                 </ani:Table.RenderTransform>
             </ani:Table>
-
-            <ani:Table Grid.Row="2" Grid.Column="0" Pos="{Binding TableProductInfo[10].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[10].ProductLeft}" InfoR="{Binding TableProductInfo[10].ProductRight}">
-                <ani:Table.RenderTransform>
-                    <RotateTransform Angle="-120" CenterX="41" CenterY="71"/>
-                </ani:Table.RenderTransform>
-            </ani:Table>
-            <ani:Table Grid.Row="2" Grid.Column="1" Pos="{Binding TableProductInfo[0].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[0].ProductLeft}" InfoR="{Binding TableProductInfo[0].ProductRight}">
+            <ani:Table Grid.Row="2" Grid.Column="1" Pos="{Binding TableProductInfo[3].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[3].Pos}" InfoL="{Binding TableProductInfo[3].ProductLeft}" InfoR="{Binding TableProductInfo[3].ProductRight}">
                 <ani:Table.RenderTransform>
                     <TransformGroup>
                         <RotateTransform Angle="180" CenterX="50" CenterY="50"/>
@@ -75,12 +68,6 @@
                     </TransformGroup>
                 </ani:Table.RenderTransform>
             </ani:Table>
-            <ani:Table Grid.Row="2" Grid.Column="2" Pos="{Binding TableProductInfo[2].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding Pos,RelativeSource={RelativeSource Mode=Self}}" InfoL="{Binding TableProductInfo[2].ProductLeft}" InfoR="{Binding TableProductInfo[2].ProductRight}">
-                <ani:Table.RenderTransform>
-                    <RotateTransform Angle="120" CenterX="58" CenterY="71"/>
-                </ani:Table.RenderTransform>
-            </ani:Table>
-
             <Grid.RenderTransform>
                 <RotateTransform Angle="{Binding Value}" CenterX="150" CenterY="200"/>
             </Grid.RenderTransform>

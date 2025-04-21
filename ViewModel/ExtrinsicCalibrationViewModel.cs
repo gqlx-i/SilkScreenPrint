@@ -19,8 +19,6 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private TableId _selectedTableId;
         [ObservableProperty]
-        private TableSide _selectedTableSide;
-        [ObservableProperty]
         private List<ObjectSelect<CameraId>> _cameras;
 
         /// <summary>
@@ -32,27 +30,12 @@ namespace IModule.FDLPT.ViewModel
             //更新台盘外参
             GlobalService.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(value, out var tableExtrinsicData);
             CurrentTableExtrinsicData = tableExtrinsicData;
-            //更新台面外参
-            CurrentTableExtrinsicData.TableSideExtrinsicDatas.TryGetValue(SelectedTableSide, out var tableSideExtrinsicData);
-            CurrentTableSideExtrinsicData = tableSideExtrinsicData;
-        }
-        /// <summary>
-        /// 所选台面变化
-        /// </summary>
-        /// <param name="value"></param>
-        partial void OnSelectedTableSideChanging(TableSide value)
-        {
-            //更新台面外参
-            CurrentTableExtrinsicData.TableSideExtrinsicDatas.TryGetValue(value, out var tableSideExtrinsicData);
-            CurrentTableSideExtrinsicData = tableSideExtrinsicData;
-            //更新相机组
-            Cameras = CurrentTableSideExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
         }
 
         [ObservableProperty]
         private TableExtrinsicData _currentTableExtrinsicData;
         [ObservableProperty]
-        private TableSideExtrinsicData _currentTableSideExtrinsicData;
+        private CameraId _selectedCameraId;
         #endregion
 
         public HWindow HWindow1 { get; set; }
@@ -68,11 +51,8 @@ namespace IModule.FDLPT.ViewModel
             //更新当前台盘外参
             GlobalService.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
             CurrentTableExtrinsicData = tableExtrinsicData;
-            //更新当前台面外参
-            CurrentTableExtrinsicData.TableSideExtrinsicDatas.TryGetValue(SelectedTableSide, out var tableSideExtrinsicData);
-            CurrentTableSideExtrinsicData = tableSideExtrinsicData;
             //更新相机组
-            Cameras = CurrentTableSideExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
+            Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
         }
 
         #region Method
@@ -137,9 +117,9 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                if (CurrentTableSideExtrinsicData == null)
+                if (CurrentTableExtrinsicData == null)
                 {
-                    MessageBox.Show("请先选择台面！");
+                    MessageBox.Show("请先选择台盘！");
                     return;
                 }
 
@@ -167,7 +147,7 @@ namespace IModule.FDLPT.ViewModel
                         LogManager.GetInstance().Log(ELogType.Debug, $"正在处理相机 {camera.Obj}");
 
                         // 获取当前相机的标定数据
-                        var cameraData = CurrentTableSideExtrinsicData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == camera.Obj);
+                        var cameraData = CurrentTableExtrinsicData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == camera.Obj);
                         if (cameraData == null)
                         {
                             LogManager.GetInstance().Log(ELogType.Error, $"未找到相机 {camera.Obj} 的数据");
@@ -200,7 +180,7 @@ namespace IModule.FDLPT.ViewModel
                             try
                             {
                                 cameraData.CalibrationPoints.Add(point);
-                                OnPropertyChanged(nameof(CurrentTableSideExtrinsicData));
+                                OnPropertyChanged(nameof(CurrentTableExtrinsicData));
                                 LogManager.GetInstance().Log(ELogType.Debug,
                                     $"相机 {camera.Obj} 添加标定点 {point.Index} 成功");
                             }
@@ -302,7 +282,7 @@ namespace IModule.FDLPT.ViewModel
                 {
                     try
                     {
-                        var cameraData = CurrentTableSideExtrinsicData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == camera.Obj);
+                        var cameraData = CurrentTableExtrinsicData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == camera.Obj);
 
                         // 检查标定点数量
                         if (cameraData.CalibrationPoints == null || cameraData.CalibrationPoints.Count < 3)
@@ -360,12 +340,9 @@ namespace IModule.FDLPT.ViewModel
         {
             foreach (var table in GlobalService.CameraCalibrationData.CamToExtrinsicCalibration)
             {
-                foreach (var tableSide in table.Value.TableSideExtrinsicDatas)
+                foreach (var camData in table.Value.CameraExtrinsicDatas)
                 {
-                    foreach (var camData in tableSide.Value.CameraExtrinsicDatas)
-                    {
-                        camData.ClearCalData();
-                    }
+                    camData.ClearCalData();
                 }
             }
         }
@@ -436,11 +413,9 @@ namespace IModule.FDLPT.ViewModel
                     // 更新当前视图数据
                     GlobalService.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
                     CurrentTableExtrinsicData = tableExtrinsicData;
-                    CurrentTableExtrinsicData.TableSideExtrinsicDatas.TryGetValue(SelectedTableSide, out var tableSideExtrinsicData);
-                    CurrentTableSideExtrinsicData = tableSideExtrinsicData;
                         
                     // 更新相机列表
-                    Cameras = CurrentTableSideExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
+                    Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
 
                     MessageBox.Show("数据加载成功！");
                     LogManager.GetInstance().Log(ELogType.Debug, $"加载标定数据从: {_calibrationFilePath}");
@@ -466,7 +441,7 @@ namespace IModule.FDLPT.ViewModel
                 {
                     Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
                     DefaultExt = ".csv",
-                    FileName = $"ExtrinsicCalibration_{SelectedTableId}_{SelectedTableSide}_{DateTime.Now:yyyyMMdd}"
+                    FileName = $"ExtrinsicCalibration_{SelectedTableId}_{DateTime.Now:yyyyMMdd}"
                 };
 
                 if (saveFileDialog.ShowDialog() == true)
@@ -477,7 +452,7 @@ namespace IModule.FDLPT.ViewModel
                     sb.AppendLine("序号,采集时间,像素X,像素Y,物理X,物理Y,物理R");
 
                     // 添加数据行
-                    foreach (var point in CurrentTableSideExtrinsicData.CameraExtrinsicDatas[0].CalibrationPoints)
+                    foreach (var point in CurrentTableExtrinsicData.CameraExtrinsicDatas[(int)SelectedCameraId].CalibrationPoints)
                     {
                         sb.AppendLine($"{point.Index}," +
                                     $"{point.CaptureTime:yyyy-MM-dd HH:mm:ss}," +

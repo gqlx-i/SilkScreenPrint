@@ -1,22 +1,11 @@
-﻿using HalconDotNet;
-using IModule.FDLPT.Camera;
-using IModule.FDLPT.CustomAttribute;
+﻿using IModule.FDLPT.Camera;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
-using IModule.FDLPT.ViewModel;
 using IModule.FDLPT.Vision;
-using MasterConnect.Core;
-using MasterConnect.Core.Net;
-using MasterConnect.Robot.FANUC;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IModule.FDLPT.Common
 {
@@ -71,7 +60,7 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// 印刷参数
         /// </summary>
-        public static List<PrintParamSet> PrintParamSetList { get; set; } = SqlSugarHelper.DB.Queryable<PrintParamSet>().Includes(o => o.PrintOffsetList.OrderBy(t1 => t1.Side).ThenBy(t2 => t2.Mode).ToList()).OrderBy(o => o.Side).ToList();
+        public static PrintParamSet PrintParamSet { get; set; } = SqlSugarHelper.DB.Queryable<PrintParamSet>().Includes(o => o.PrintOffsetList.OrderBy(o=>o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
         
         /// <summary>
         /// 运动控制

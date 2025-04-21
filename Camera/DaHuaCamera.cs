@@ -1,8 +1,7 @@
 ﻿using HandyControl.Data;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
-using MasterConnect;
-using MasterServices.Reflection;
+using Master.Core;
 using MVSDK_Net;
 using System;
 using System.Collections.Concurrent;
@@ -189,7 +188,8 @@ namespace IModule.FDLPT.Camera
         /// </summary>
         public OperateResult InitialCameraParam()
         {
-            OperateResult op = OperateResult.CreateSuccessResult();
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
             //初始化最大曝光时间
             var exposuremax_op = GetExposureMax();
             if (exposuremax_op.IsSuccess)
@@ -300,7 +300,8 @@ namespace IModule.FDLPT.Camera
         /// </summary>
         public OperateResult StartGrabbing()
         {
-            OperateResult op = OperateResult.CreateSuccessResult();
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
             if (!IsGrabbing)
             {
                 if (IsConnected)
@@ -340,7 +341,8 @@ namespace IModule.FDLPT.Camera
         /// </summary>
         public OperateResult StopGrabbing()
         {
-            OperateResult op = OperateResult.CreateSuccessResult();
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
             if (IsGrabbing)
             {
                 IsGrabbing = false;

@@ -1,6 +1,9 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using IModule.FDLPT.ViewModel.Page;
+using Master.Core.Module;
+using Master.ProtocolHub;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -16,17 +19,7 @@ namespace IModule.FDLPT.ViewModel
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "NineCalibrationData.json");
         #region ObservableProperty
         [ObservableProperty]
-        private List<CameraId> _cameras;
-        [ObservableProperty]
-        private CameraId _selectedCamera;
-        [ObservableProperty]
         private NineCalibrationData _currentNineCalibrationData;
-
-        partial void OnSelectedCameraChanged(CameraId value)
-        {
-            GlobalService.CameraCalibrationData.CamToNineCalibration.TryGetValue(value, out var nineCalibrationData);
-            CurrentNineCalibrationData = nineCalibrationData ?? new NineCalibrationData { CameraId = value };
-        }
         #endregion
 
         public HWindow HWindow { get; set; }
@@ -35,16 +28,8 @@ namespace IModule.FDLPT.ViewModel
         private CancellationTokenSource cts = new CancellationTokenSource();
         public NineCalibrationViewModel()
         {
-            Cameras = new List<CameraId>()
-            {
-                CameraId.Camera4,
-                CameraId.Camera6
-            };
-            SelectedCamera = Cameras[0];
-            
             // 初始化当前标定数据
-            GlobalService.CameraCalibrationData.CamToNineCalibration.TryGetValue(SelectedCamera, out var nineCalibrationData);
-            CurrentNineCalibrationData = nineCalibrationData ?? new NineCalibrationData { CameraId = SelectedCamera };
+            CurrentNineCalibrationData = GlobalService.CameraCalibrationData.CamToNineCalibration;
         }
         #region Method
         /// <summary>
@@ -140,7 +125,7 @@ namespace IModule.FDLPT.ViewModel
                             await Task.Delay(500, cts.Token); // 等待移动完成，添加取消令牌
 
                             // 获取图像点和物理坐标
-                            var pointRC = await CaptureImagePoint(SelectedCamera);
+                            var pointRC = await CaptureImagePoint(CurrentNineCalibrationData.CameraId);
                             var pointXY = new HPointXY { X = x, Y = y };
 
                             // 创建新的标定点
@@ -291,7 +276,7 @@ namespace IModule.FDLPT.ViewModel
                 // 更新全局数据
                 if (CurrentNineCalibrationData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToNineCalibration[SelectedCamera] = CurrentNineCalibrationData;
+                    GlobalService.CameraCalibrationData.CamToNineCalibration = CurrentNineCalibrationData;
                 }
 
                 var jsonData = JsonConvert.SerializeObject(GlobalService.CameraCalibrationData.CamToNineCalibration, jsonSettings);
@@ -325,13 +310,12 @@ namespace IModule.FDLPT.ViewModel
                 }
 
                 var jsonData = File.ReadAllText(_calibrationFilePath);
-                var loadedData = JsonConvert.DeserializeObject<Dictionary<CameraId, NineCalibrationData>>(jsonData);
+                var loadedData = JsonConvert.DeserializeObject<NineCalibrationData>(jsonData);
 
                 if (loadedData != null)
                 {
                     GlobalService.CameraCalibrationData.CamToNineCalibration = loadedData;
-                    loadedData.TryGetValue(SelectedCamera, out var nineCalibrationData);
-                    CurrentNineCalibrationData = nineCalibrationData;
+                    CurrentNineCalibrationData = loadedData;
 
                     OnPropertyChanged(nameof(CurrentNineCalibrationData));
 
@@ -359,7 +343,8 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == SelectedCamera.ToString());
+                var camId = CurrentNineCalibrationData.CameraId.ToString();
+                var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
                 var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                 var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
                 if (op.IsSuccess)
@@ -368,7 +353,7 @@ namespace IModule.FDLPT.ViewModel
                     HWindow.AttachBackgroundToWindow(op.Content);
                     if ((bool)param)
                     {
-                        op.Content.WriteImage("png", 0, SelectedCamera.ToString());
+                        op.Content.WriteImage("png", 0, camId);
                     }
                     op.Content.Dispose();
                 }

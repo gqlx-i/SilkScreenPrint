@@ -17,17 +17,7 @@ namespace IModule.FDLPT.ViewModel
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "RotateCalibrationData.json");
         #region ObservableProperty
         [ObservableProperty]
-        private List<CameraId> _cameras;
-        [ObservableProperty]
-        private CameraId _selectedCamera;
-        [ObservableProperty]
         private RotateCalibrationData _currentRotateCalibrationData;
-
-        partial void OnSelectedCameraChanged(CameraId value)
-        {
-            GlobalService.CameraCalibrationData.CamToRotateCalibration.TryGetValue(value, out var rotateCalibrationData);
-            CurrentRotateCalibrationData = rotateCalibrationData ?? new RotateCalibrationData { CameraId = value };
-        }
         #endregion
 
         public HWindow HWindow { get; set; }
@@ -36,16 +26,8 @@ namespace IModule.FDLPT.ViewModel
         private CancellationTokenSource cts = new CancellationTokenSource();
         public RotateCalibrationViewModel()
         {
-            Cameras = new List<CameraId>()
-            {
-                CameraId.Camera4,
-                CameraId.Camera6
-            };
-            SelectedCamera = Cameras[0];
-
             // 初始化当前标定数据
-            GlobalService.CameraCalibrationData.CamToRotateCalibration.TryGetValue(SelectedCamera, out var rotateCalibrationData);
-            CurrentRotateCalibrationData = rotateCalibrationData ?? new RotateCalibrationData { CameraId = SelectedCamera };
+            CurrentRotateCalibrationData = GlobalService.CameraCalibrationData.CamToRotateCalibration;
         }
         #region Method
         /// <summary>
@@ -144,7 +126,7 @@ namespace IModule.FDLPT.ViewModel
                         await Task.Delay(500, cts.Token); // 等待转台到位
 
                         // 采集图像点和位置数据
-                        var pointRC = await CaptureImagePoint(SelectedCamera);
+                        var pointRC = await CaptureImagePoint(CurrentRotateCalibrationData.CameraId);
                         if (cts.Token.IsCancellationRequested) break;
 
                         var pointXY = await GetCurrentPosition();
@@ -310,7 +292,7 @@ namespace IModule.FDLPT.ViewModel
                 // 更新全局数据
                 if (CurrentRotateCalibrationData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToRotateCalibration[SelectedCamera] = CurrentRotateCalibrationData;
+                    GlobalService.CameraCalibrationData.CamToRotateCalibration = CurrentRotateCalibrationData;
                 }
 
                 var jsonData = JsonConvert.SerializeObject(GlobalService.CameraCalibrationData.CamToRotateCalibration, jsonSettings);
@@ -345,13 +327,12 @@ namespace IModule.FDLPT.ViewModel
                 }
 
                 var jsonData = File.ReadAllText(_calibrationFilePath);
-                var loadedData = JsonConvert.DeserializeObject<Dictionary<CameraId, RotateCalibrationData>>(jsonData);
+                var loadedData = JsonConvert.DeserializeObject<RotateCalibrationData>(jsonData);
 
                 if (loadedData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToRotateCalibration = loadedData;
-                    loadedData.TryGetValue(SelectedCamera, out var rotateCalibrationData);
-                    CurrentRotateCalibrationData = rotateCalibrationData;
+                    GlobalService.CameraCalibrationData.CamToRotateCalibration = loadedData; 
+                    CurrentRotateCalibrationData = loadedData;
 
                     OnPropertyChanged(nameof(CurrentRotateCalibrationData));
 
@@ -375,7 +356,7 @@ namespace IModule.FDLPT.ViewModel
                 {
                     Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
                     DefaultExt = ".csv",
-                    FileName = $"RotateCalibration_{SelectedCamera}_{DateTime.Now:yyyyMMdd}"
+                    FileName = $"RotateCalibration_{CurrentRotateCalibrationData.CameraId}_{DateTime.Now:yyyyMMdd}"
                 };
 
                 if (saveFileDialog.ShowDialog() == true)
@@ -419,7 +400,8 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == SelectedCamera.ToString());
+                var camId = CurrentRotateCalibrationData.CameraId.ToString();
+                var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
                 var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                 var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
                 if (op.IsSuccess)
@@ -431,7 +413,7 @@ namespace IModule.FDLPT.ViewModel
       
                     if ((bool)param)
                     {
-                        op.Content.WriteImage("png", 0, SelectedCamera.ToString());
+                        op.Content.WriteImage("png", 0, camId);
                     }
                     op.Content.Dispose();
                 }

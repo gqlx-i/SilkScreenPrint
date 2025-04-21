@@ -2,7 +2,8 @@
   "profiles": {
     "IModule.FDLPT": {
       "commandName": "Executable",
-      "executablePath": "D:\\hpc\\FDLPT_M\\MasterPublish\\x64\\Debug\\net8.0-windows7.0\\MasterSolutionWPF.exe"
+      "executablePath": ".\\Master.UI.WPF.Shell.exe",
+      "remoteDebugEnabled": false
     }
   }
 }

@@ -1,10 +1,10 @@
 ﻿using System;
-using MasterConnect;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using IModule.FDLPT.Model;
+using Master.Core;
 
 namespace IModule.FDLPT.PLC
 {

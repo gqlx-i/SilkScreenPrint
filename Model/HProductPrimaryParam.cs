@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.Animaton;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Vision;
 using Microsoft.Extensions.Logging;
 using System;
@@ -32,7 +33,7 @@ namespace IModule.FDLPT.Model
                     {
                         if (!HProductDataParm.IconicParameters.TryAdd(i.ParamName, HalconHelper.TransHobject(i.ParamName, i.ParamValue, i.ParamType)))
                         {
-                            MasterUtils.Log.StandardizedLog.Logger.LogError($"产品参数:[{i.ParamName}]添加失败,参数已存在");
+                            LogManager.GetInstance().Log(ELogType.Error, $"产品参数:[{i.ParamName}]添加失败,参数已存在");
                         }
                     }
                     else
@@ -41,7 +42,7 @@ namespace IModule.FDLPT.Model
 
                         if (!HProductDataParm.ControlParameters.TryAdd(i.ParamName, HalconHelper.TransHtuple(i.ParamName, i.ParamValue, i.ParamType)))
                         {
-                            MasterUtils.Log.StandardizedLog.Logger.LogError($"产品参数:[{i.ParamName}]添加失败,参数已存在");
+                            LogManager.GetInstance().Log(ELogType.Error, $"产品参数:[{i.ParamName}]添加失败,参数已存在");
                         }
 
                     }
@@ -62,7 +63,7 @@ namespace IModule.FDLPT.Model
 
                         if (!HCamerasDataParm[i.CameraID].IconicParameters.TryAdd(i.ParamName, HalconHelper.TransHobject(i.ParamName, i.ParamValue, i.ParamType)))
                         {
-                            MasterUtils.Log.StandardizedLog.Logger.LogError($"相机ID:[{i.CameraID}]参数:[{i.ParamName}]添加失败,参数已存在");
+                            LogManager.GetInstance().Log(ELogType.Error, $"相机ID:[{i.CameraID}]参数:[{i.ParamName}]添加失败,参数已存在");
                         }
 
                     }
@@ -71,7 +72,7 @@ namespace IModule.FDLPT.Model
                         //HTuple
                         if (!HCamerasDataParm[i.CameraID].ControlParameters.TryAdd(i.ParamName, HalconHelper.TransHtuple(i.ParamName, i.ParamValue, i.ParamType)))
                         {
-                            MasterUtils.Log.StandardizedLog.Logger.LogError($"相机ID:[{i.CameraID}]参数:[{i.ParamName}]添加失败,参数已存在");
+                            LogManager.GetInstance().Log(ELogType.Error, $"相机ID:[{i.CameraID}]参数:[{i.ParamName}]添加失败,参数已存在");
                         }
 
                     }

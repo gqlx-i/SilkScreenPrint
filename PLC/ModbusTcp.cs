@@ -1,20 +1,7 @@
-﻿using IModule.FDLPT.Alarm;
-using IModule.FDLPT.Common;
-using IModule.FDLPT.Model;
-using MasterConnect;
-using MasterConnect.ModBus;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Net;
+﻿using Master.Core;
+using Master.ProtocolHub.Core;
+using Master.ProtocolHub.ModBus;
 using System.Reactive.Linq;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace IModule.FDLPT.PLC
 {
@@ -55,7 +42,7 @@ namespace IModule.FDLPT.PLC
             modbusTcpNet.AddressStartWithZero = true;
             modbusTcpNet.IsCheckMessageId = true;
             modbusTcpNet.IsStringReverse = false;
-            modbusTcpNet.DataFormat = MasterConnect.Core.DataFormat.CDAB;
+            modbusTcpNet.DataFormat = DataFormat.CDAB;
         }
 
         /// <summary>
@@ -67,12 +54,12 @@ namespace IModule.FDLPT.PLC
             OperateResult op = modbusTcpNet.ConnectServer();
             if (op.IsSuccess)
             {
-                modbusTcpNet.MachineStatus = true;
+                IsConnected = true;
                 OnConnectStatusChanged(MachineConnectStatus.Connecting);
             }
             else
             {
-                modbusTcpNet.MachineStatus = false;
+                IsConnected = false;
                 OnConnectStatusChanged( MachineConnectStatus.Disconnect);
             }
 
@@ -93,18 +80,18 @@ namespace IModule.FDLPT.PLC
             if (op.IsSuccess)
             {
                 //判断当前PLC状态
-                if (modbusTcpNet.MachineStatus == false)
+                if (IsConnected == false)
                 {
-                    modbusTcpNet.MachineStatus = true;
+                    IsConnected = true;
                     OnConnectStatusChanged(MachineConnectStatus.Connecting);
                 }
             }
             else
             {
                 //判断当前PLC状态
-                if (modbusTcpNet.MachineStatus == true)
+                if (IsConnected == true)
                 {
-                    modbusTcpNet.MachineStatus = false;
+                    IsConnected = false;
                     OnConnectStatusChanged(MachineConnectStatus.Disconnect);
                 }
             }
@@ -116,7 +103,8 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override OperateResult ConnectClose()
         {
-            OperateResult op = OperateResult.CreateSuccessResult();
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
             try
             {
                 HeartbeatSubscribe?.Dispose();

@@ -12,19 +12,20 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// Demo程序
         /// </summary>
-        public static bool Demo = true;
+        public static bool Demo { get; set; } = true;
+
+        public static int TableNum { get; } = 4;
+
+        /// <summary>
+        /// 需要加工的台面
+        /// </summary>
+        public static TableSide ProcessSide { get; set; } = TableSide.Right;
+
         /// <summary>
         /// PLC解析文件的地址
         /// </summary>
         public static string PLCFile { get; set; } = "D:\\hpc\\FDLPT_M\\IModule.FDLPT\\PLC.csv";
-        /// <summary>
-        /// PLC连接地址
-        /// </summary>
-        public static string IPAddr { get; set; } = "127.0.0.1";
-        /// <summary>
-        /// PLC连接端口
-        /// </summary>
-        public static int Port { get; set; } = 502;
+
         /// <summary>
         /// PLC数据首地址
         /// </summary>
@@ -34,6 +35,7 @@ namespace IModule.FDLPT.Common
         /// 报警数据长度，单位：位 （可以从plc文件中解析）
         /// </summary>
         public static ushort AlarmDataLength { get; set; } = 10;
+
         /// <summary>
         /// Alarm数据刷新间隔，单位：毫秒ms
         /// </summary>

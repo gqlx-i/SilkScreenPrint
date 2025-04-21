@@ -8,7 +8,7 @@
              xmlns:log="clr-namespace:IModule.FDLPT.DBModel"
              mc:Ignorable="d" 
              xmlns:hc="https://handyorg.github.io/handycontrol"
-             xmlns:mcs="clr-namespace:Master.Controls;assembly=Master.Controls"
+             xmlns:mcs="clr-namespace:Master.UI.WPF.Controls;assembly=Master.UI.WPF.Controls"
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <ObjectDataProvider x:Key="LogType" MethodName="GetValues" ObjectType="{x:Type log:ELogType}">
@@ -34,8 +34,8 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <hc:SearchBar Text="{Binding QueryKey}" Width="200" hc:InfoElement.Placeholder="日志信息关键字" Command="{Binding QuaryAlarmByKeyCommand}" hc:InfoElement.TitleWidth="140" Margin="10,5" hc:InfoElement.TitlePlacement="Top" hc:InfoElement.Title="关键字搜索" Style="{StaticResource SearchBarExtend}"/>
                         <ComboBox Width="120" Height="40" Margin="10,25,0,0" ItemsSource="{Binding Source={StaticResource LogType}}" SelectedItem="{Binding SelectedType}"/>
-                        <hc:DateTimePicker DisplayDateTime="{Binding StartDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ShowClearButton="True" MinWidth="200" Margin="10,5" hc:InfoElement.Title="起始时间" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource DateTimePickerExtend}"/>
-                        <hc:DateTimePicker DisplayDateTime="{Binding EndDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ShowClearButton="True" MinWidth="200" Margin="10,5" hc:InfoElement.Title="结束时间" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource DateTimePickerExtend}"/>
+                        <hc:DateTimePicker DisplayDateTime="{Binding StartDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="10,5" hc:InfoElement.Title="起始时间" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource DateTimePickerExtend}"/>
+                        <hc:DateTimePicker DisplayDateTime="{Binding EndDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="10,5" hc:InfoElement.Title="结束时间" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource DateTimePickerExtend}"/>
                         <Button Width="100" Content="查询" Margin="10,25,0,0" Command="{Binding QuaryAlarmByTimeSpanCommand}" VerticalAlignment="Center"/>
                         <!--<Button Width="100" Content="条件置空" Margin="10,25,0,0" Command="{Binding QuaryAllAlarmCommand}" VerticalAlignment="Center"/>-->
                     </StackPanel>

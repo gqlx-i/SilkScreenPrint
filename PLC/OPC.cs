@@ -1,21 +1,10 @@
-﻿using HandyControl.Data;
-using IModule.FDLPT.Common;
-using IModule.FDLPT.DBModel;
+﻿using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
-using IModule.FDLPT.Model;
-using MasterConnect;
+using Master.Core;
 using Opc.Ua;
 using Opc.Ua.Client;
 using Opc.Ua.Configuration;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace IModule.FDLPT.PLC
 {
@@ -152,7 +141,8 @@ namespace IModule.FDLPT.PLC
 
 
                 // 选择终结点
-                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{IPAddr}:{Port}", useSecurity: true);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{IPAddr}:{Port}", useSecurity: true);
+                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
 
                 // 配置终结点
                 var endpointConfiguration = EndpointConfiguration.Create(config);

@@ -1,15 +1,9 @@
 ﻿using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.MotionControl;
-using IModule.FDLPT.PLC;
 using IModule.FDLPT.Vision;
-using MasterConnect;
-using System;
+using Master.Core;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows;
 
 namespace IModule.FDLPT.Common
 {

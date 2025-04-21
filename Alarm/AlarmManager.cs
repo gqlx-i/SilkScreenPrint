@@ -1,15 +1,11 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
-using IModule.FDLPT.PLC;
-using MasterSolutionWPF;
 using Microsoft.Extensions.Logging;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Windows;
 
 namespace IModule.FDLPT.Alarm
 {
@@ -74,7 +70,7 @@ namespace IModule.FDLPT.Alarm
                                 alarm.ErrorCode = i;
                                 alarm.Info = GetAlarmInfo(i);
                                 alarm.StartTime = DateTime.Now;
-                                App.Current.Dispatcher.Invoke(new Action(() =>
+                                Application.Current.Dispatcher.Invoke(new Action(() =>
                                 {
                                     CurAlarms.Add(alarm);
                                 }));
@@ -87,13 +83,13 @@ namespace IModule.FDLPT.Alarm
                                 if (alarm != null)
                                 {
                                     alarm.EndTime = DateTime.Now;
-                                    App.Current.Dispatcher.Invoke(new Action(() =>
+                                    Application.Current.Dispatcher.Invoke(new Action(() =>
                                     {
                                         CurAlarms.Remove(alarm);
                                     }));
                                     //历史报警   记录到文本、数据库中
                                     await SqlSugarHelper.DB.Insertable(alarm).ExecuteCommandAsync();
-                                    MasterUtils.Log.StandardizedLog.Logger.LogInformation("报警{0}清除,清除时间{1}", alarm.ErrorCode, alarm.EndTime);
+                                    LogManager.GetInstance().Log(ELogType.Info, "报警{0}清除,清除时间{1}", alarm.ErrorCode, alarm.EndTime);
                                     AlarmHandled?.Invoke(this, alarm);
                                 }
                             }
@@ -101,7 +97,7 @@ namespace IModule.FDLPT.Alarm
                     }
                     catch (Exception ex)
                     {
-                        MasterUtils.Log.StandardizedLog.Logger.LogError(ex.ToString());
+                        LogManager.GetInstance().Log(ELogType.Error, ex.ToString());
                     }
                     await Task.Delay(CommonInfo.RefreshInterval);
                 }
@@ -134,7 +130,7 @@ namespace IModule.FDLPT.Alarm
                     }
                     catch (Exception ex)
                     {
-                        MasterUtils.Log.StandardizedLog.Logger.LogError(ex.ToString());
+                        LogManager.GetInstance().Log(ELogType.Error, ex.ToString());
                     }
                     //刷新间隔
                     await Task.Delay(CommonInfo.RefreshInterval);

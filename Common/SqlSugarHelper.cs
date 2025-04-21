@@ -1,17 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Reflection;
-using IModule.FDLPT.CustomAttribute;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Documents;
-using SqlSugar;
+﻿using SqlSugar;
 using System.Diagnostics;
-using MasterServices.Reflection;
-using System.IO;
+using System.Reflection;
 
 namespace IModule.FDLPT.Common
 {
@@ -20,7 +9,7 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// 数据库名称
         /// </summary>
-        private static readonly string DBName = System.AppDomain.CurrentDomain.BaseDirectory + "test.db";
+        private static readonly string DBName = AppDomain.CurrentDomain.BaseDirectory + "test.db";
 
         static SqlSugarHelper()
         {

@@ -1,6 +1,6 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
-using MasterConnect;
+using Master.Core;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -28,6 +28,8 @@ namespace IModule.FDLPT.PLC
         /// PLC的通信端口
         /// </summary>
         public int Port { get; set; } = (int)GlobalService.SystemConfig.Port;
+
+        public bool IsConnected { get; set; } = false;
 
         /// <summary>
         /// 设备状态改变后触发事件

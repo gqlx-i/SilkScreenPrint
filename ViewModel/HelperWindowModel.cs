@@ -142,6 +142,7 @@ namespace IModule.FDLPT.ViewModel
         public void CloseDialog()
         {
             _dialogWindow.Close();
+            GC.Collect();
         }
 
         public void Unloaded()

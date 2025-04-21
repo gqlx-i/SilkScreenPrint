@@ -1,13 +1,8 @@
 ﻿using IModule.FDLPT.Common;
-using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
-using MasterServices.Reflection;
-using System;
+using Master.Core;
+using Master.Core.Module;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
@@ -24,14 +19,12 @@ namespace IModule.FDLPT.ViewModel
         public PLCDataInteractionViewModel()
         {
             //工艺参数
-            foreach (var item in GlobalService.PrintParamSetList)
-            {
-                var print_param = new LabelData<List<LabelDataBase>>();
-                print_param.Label = item.Side.ToString();
-                print_param.Data = new List<LabelDataBase>();
-                ProcessProperties(item, print_param.Data);
-                PLCDatas.Add(print_param);
-            }
+            var item = GlobalService.PrintParamSet;
+            var print_param = new LabelData<List<LabelDataBase>>();
+            print_param.Label = "印刷头" + item.Side;
+            print_param.Data = new List<LabelDataBase>();
+            ProcessProperties(item, print_param.Data);
+            PLCDatas.Add(print_param);
             //轴原点状态
             var axis_staus = new LabelData<List<LabelDataBase>>();
             axis_staus.Label = "轴原点状态";
@@ -234,7 +227,7 @@ namespace IModule.FDLPT.ViewModel
                 //        }
                 //        else
                 //        {
-                //            MasterStatus.ShowAlertMessage($"读取{data.Description}失败: {intOp.Message}", AlertMessageType.Warn);
+                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {intOp.Message}", AlertMessageType.Warn);
                 //        }
                 //        break;
                 //    case PLCDataInteractionModel<double> doubleData:
@@ -245,7 +238,7 @@ namespace IModule.FDLPT.ViewModel
                 //        }
                 //        else
                 //        {
-                //            MasterStatus.ShowAlertMessage($"读取{data.Description}失败: {doubleOp.Message}", AlertMessageType.Warn);
+                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {doubleOp.Message}", AlertMessageType.Warn);
                 //        }
                 //        break;
                 //    case PLCDataInteractionModel<bool> boolData:
@@ -256,7 +249,7 @@ namespace IModule.FDLPT.ViewModel
                 //        }
                 //        else
                 //        {
-                //            MasterStatus.ShowAlertMessage($"读取{data.Description}失败: {boolOp.Message}", AlertMessageType.Warn);
+                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {boolOp.Message}", AlertMessageType.Warn);
                 //        }
                 //        break;
                 //    case PLCDataInteractionModel<float> floatData:
@@ -267,7 +260,7 @@ namespace IModule.FDLPT.ViewModel
                 //        }
                 //        else
                 //        {
-                //            MasterStatus.ShowAlertMessage($"读取{data.Description}失败: {floatOp.Message}", AlertMessageType.Warn);
+                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {floatOp.Message}", AlertMessageType.Warn);
                 //        }
                 //        break;
                 //    default:
@@ -285,7 +278,7 @@ namespace IModule.FDLPT.ViewModel
             bool res = PLCDataItems.Any(o => o.IsChecked);
             if (!res)
             {
-                MasterStatus.ShowAlertMessage("请先选中想要操作的参数", AlertMessageType.Info);
+                IPlatformService.Default.ShowAlertMessage("请先选中想要操作的参数", AlertMessageType.Info);
                 return;
             }
             var str = "\n";
@@ -321,7 +314,7 @@ namespace IModule.FDLPT.ViewModel
             bool res = PLCDataItems.Any(o => o.IsChecked);
             if (!res)
             {
-                MasterStatus.ShowAlertMessage("请先选中想要操作的参数", AlertMessageType.Info);
+                IPlatformService.Default.ShowAlertMessage("请先选中想要操作的参数", AlertMessageType.Info);
                 return;
             }
             var str = "\n";

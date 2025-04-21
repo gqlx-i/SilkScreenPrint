@@ -4,6 +4,7 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.View;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -400,7 +401,7 @@ namespace IModule.FDLPT.ViewModel
             }
             else
             {
-                MasterStatus.ShowToastMessage("请先选择ROI");
+                IPlatformService.Default.ShowToastMessage("请先选择ROI");
             }
         }
 
@@ -429,7 +430,7 @@ namespace IModule.FDLPT.ViewModel
             if (ROIDataList is { Count: > 0 })
             {
                 Clipboard.SetDataObject(string.Join(",", ROIDataList.Select(i => i.Value)));
-                MasterStatus.ShowToastMessage("数据已经复制到剪贴板");
+                IPlatformService.Default.ShowToastMessage("数据已经复制到剪贴板");
             }
 
         }
@@ -445,7 +446,7 @@ namespace IModule.FDLPT.ViewModel
             }
             else
             {
-                MasterStatus.ShowToastMessage(op.Message);
+                IPlatformService.Default.ShowToastMessage(op.Message);
             }
         }
 
@@ -480,7 +481,7 @@ namespace IModule.FDLPT.ViewModel
                 }
                 catch (Exception ee)
                 {
-                    MasterStatus.ShowToastMessage(ee.Message);
+                    IPlatformService.Default.ShowToastMessage(ee.Message);
                     LogManager.GetInstance().Log(ELogType.Error, "加载本地图像文件");
                 }
 
@@ -495,7 +496,7 @@ namespace IModule.FDLPT.ViewModel
             ROIs.GenEmptyObj();
             if (drawingObjects.Count == 0)
             {
-                MasterStatus.ShowToastMessage("请先设置ROI");
+                IPlatformService.Default.ShowToastMessage("请先设置ROI");
                 return;
             }
 

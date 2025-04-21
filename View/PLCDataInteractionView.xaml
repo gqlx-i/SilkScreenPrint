@@ -14,63 +14,6 @@
     <UserControl.Resources>
         <cvtr:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
     </UserControl.Resources>
-    <!--<UserControl.Resources>
-        --><!-- TabControl样式 --><!--
-        <Style TargetType="TabControl">
-            <Setter Property="Background" Value="#F0F0F0"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        --><!-- TabItem样式 --><!--
-        <Style TargetType="TabItem">
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="HeaderTemplate">
-                <Setter.Value>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}"
-                             FontWeight="Bold"/>
-                    </DataTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        --><!-- DataGrid样式 --><!--
-        <Style TargetType="DataGrid">
-            <Setter Property="AutoGenerateColumns" Value="False"/>
-            <Setter Property="IsReadOnly" Value="True"/>
-            <Setter Property="AlternatingRowBackground" Value="#FFE8E8E8"/>
-            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HeadersVisibility" Value="Column"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="5"/>
-        </Style>
-
-        --><!-- Button样式 --><!--
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="Background" Value="#FF007ACC"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="3">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#FF005999"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </UserControl.Resources>-->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition/>
@@ -118,7 +61,7 @@
                 </DataTemplate>
             </TabControl.ContentTemplate>
         </TabControl>
-        <Grid Grid.Row="1" Background="Azure">
+        <Grid Grid.Row="1">
             <UniformGrid Rows="1">
                 <GroupBox Header="操作参数选择" Style="{StaticResource BaseStyle}" Background="White">
                     <ItemsControl ItemsSource="{Binding PLCDataItems}">

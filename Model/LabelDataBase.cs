@@ -1,14 +1,6 @@
 ﻿using IModule.FDLPT.Common;
-using Microsoft.Xaml.Behaviors.Media;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.DirectoryServices.ActiveDirectory;
-using System.Linq;
-using System.Reflection.Emit;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
+using Master.Core;
+using Master.Core.Module;
 
 namespace IModule.FDLPT.Model
 {
@@ -108,7 +100,7 @@ namespace IModule.FDLPT.Model
             }
             else
             {
-                MasterStatus.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
+                IPlatformService.Default.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
             }
         }
 
@@ -122,7 +114,7 @@ namespace IModule.FDLPT.Model
             }
             else
             {
-                MasterStatus.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
+                IPlatformService.Default.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
             }
         }
     }

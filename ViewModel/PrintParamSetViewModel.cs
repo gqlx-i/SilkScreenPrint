@@ -11,10 +11,10 @@ namespace IModule.FDLPT.ViewModel
     public partial class PrintParamSetViewModel : ObservableRecipient
     {
         [ObservableProperty]
-        private List<PrintParamSet> _printParamSetList; 
+        private PrintParamSet _printParamSet; 
         public PrintParamSetViewModel()
         {
-            PrintParamSetList = GlobalService.PrintParamSetList;
+            PrintParamSet = GlobalService.PrintParamSet;
         }
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void SaveParam()
         {
-            SqlSugarHelper.DB.Updateable<PrintParamSet>(GlobalService.PrintParamSetList).ExecuteCommand();
+            SqlSugarHelper.DB.Updateable<PrintParamSet>(GlobalService.PrintParamSet).ExecuteCommand();
         }
 
         /// <summary>
@@ -32,7 +32,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
-
+            HelperWindowModel.GetInstance().HideWindow();
         }
     }
 }

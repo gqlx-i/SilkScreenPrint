@@ -73,8 +73,8 @@ namespace IModule.FDLPT.Animaton
         protected override void OnInfoLChanged(DependencyPropertyChangedEventArgs e)
         {
             var info = ((ProductItem)e.NewValue);
-            this.infoL_id.Text = info.Status == EProductStatus.Empty ? "" : info.Id;
-            this.infoL_status.Fill = GetColorByStatus(info.Status);
+            this.infoL_id.Text = info == null || info.Status == EProductStatus.Empty ? "" : info.Id;
+            this.infoL_status.Fill = GetColorByStatus(info?.Status);
         }
 
 
@@ -85,7 +85,7 @@ namespace IModule.FDLPT.Animaton
             this.infoR_status.Fill = GetColorByStatus(info.Status);
         }
 
-        private static Brush GetColorByStatus(EProductStatus status)
+        private static Brush GetColorByStatus(EProductStatus? status)
         {
             return status switch
             {

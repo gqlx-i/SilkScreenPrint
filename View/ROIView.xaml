@@ -8,7 +8,7 @@
     xmlns:halcon="http://schemas.mvtec.com/halcondotnet"
     xmlns:hc="https://handyorg.github.io/handycontrol"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:mcs="clr-namespace:Master.Controls;assembly=Master.Controls"
+    xmlns:mcs="clr-namespace:Master.UI.WPF.Controls;assembly=Master.UI.WPF.Controls"
     Width="1265"
     Height="630"
     x:Name="roi_view"

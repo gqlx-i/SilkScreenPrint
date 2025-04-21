@@ -1,19 +1,6 @@
 ﻿using IModule.FDLPT.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace IModule.FDLPT.Animaton
 {
@@ -31,8 +18,8 @@ namespace IModule.FDLPT.Animaton
         protected override void OnInfoLChanged(DependencyPropertyChangedEventArgs e)
         {
             var info = ((ProductItem)e.NewValue);
-            this.infoL_id.Text = info.Status == EProductStatus.Empty ? "" : info.Id;
-            this.infoL_status.Fill = GetColorByStatus(info.Status);
+            this.infoL_id.Text = info == null || info.Status == EProductStatus.Empty ? "" : info.Id;
+            this.infoL_status.Fill = GetColorByStatus(info?.Status);
         }
 
 
@@ -47,7 +34,7 @@ namespace IModule.FDLPT.Animaton
             InitializeComponent();
         }
 
-        private static Brush GetColorByStatus(EProductStatus status)
+        private static Brush GetColorByStatus(EProductStatus? status)
         {
             return status switch
             {

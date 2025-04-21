@@ -5,6 +5,7 @@ using IModule.FDLPT.Model;
 using System;
 using System.Collections.Generic;
 using System.Timers;
+using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.PLC
 {
