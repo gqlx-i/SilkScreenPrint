@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace IModule.FDLPT.DBModel
 {
 
-    public partial class Offset : ObservableObject
+    public partial class Offset : ObservableObjectWithLog
     {
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int Id { get; set; }

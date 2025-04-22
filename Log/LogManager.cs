@@ -71,12 +71,12 @@ namespace IModule.FDLPT.Log
                 Type = type,
             };
             _logs.Enqueue(info);
-            Task.Run(() =>
+            Task.Run(async () =>
             {
                 while (_logs.Count != 0)
                 {
                     _logs.TryDequeue(out LogInfo log);
-                    SqlSugarHelper.DB.Insertable(log).ExecuteCommand();
+                    await SqlSugarHelper.DB.Insertable(log).ExecuteCommandAsync();
                 }
             });
         }

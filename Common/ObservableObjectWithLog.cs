@@ -68,5 +68,43 @@ namespace IModule.FDLPT.Common
 
             return true;
         }
+
+        protected bool SetProperty<T>([NotNullIfNotNull(nameof(newValue))] ref T field, T newValue, string head, string rear, [CallerMemberName] string? propertyName = null)
+        {
+            // We duplicate the code here instead of calling the overload because we can't
+            // guarantee that the invoked SetProperty<T> will be inlined, and we need the JIT
+            // to be able to see the full EqualityComparer<T>.Default.Equals call, so that
+            // it'll use the intrinsics version of it and just replace the whole invocation
+            // with a direct comparison when possible (eg. for primitive numeric types).
+            // This is the fastest SetProperty<T> overload so we particularly care about
+            // the codegen quality here, and the code is small and simple enough so that
+            // duplicating it still doesn't make the whole class harder to maintain.
+            if (EqualityComparer<T>.Default.Equals(field, newValue))
+            {
+                return false;
+            }
+
+            OnPropertyChanging(propertyName);
+            // 获取属性的Display名称
+            string displayName = propertyName ?? string.Empty;
+            if (!string.IsNullOrEmpty(propertyName))
+            {
+                var property = this.GetType().GetProperty(propertyName);
+                if (property != null)
+                {
+                    var displayAttribute = property.GetCustomAttribute<DisplayAttribute>();
+                    if (displayAttribute != null)
+                    {
+                        displayName = displayAttribute.Name ?? propertyName;
+                    }
+                }
+            }
+            LogManager.GetInstance().Log(ELogType.Operation, "{0}--oldValue:{1}  ->  newValue:{2}", head + displayName + rear, field, newValue);
+            field = newValue;
+
+            OnPropertyChanged(propertyName);
+
+            return true;
+        }
     }
 }
