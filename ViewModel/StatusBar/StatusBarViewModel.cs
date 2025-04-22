@@ -15,7 +15,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
         [ObservableProperty]
         private List<LabelData<bool>> _machineStatusList = new List<LabelData<bool>>();
         [ObservableProperty]
-        private string _machineInfo = string.Empty;
+        private string _info = string.Empty;
 
         public StatusBarViewModel()
         {
@@ -23,13 +23,9 @@ namespace IModule.FDLPT.ViewModel.StatusBar
             {
                 WeakReferenceMessenger.Default.Register<LabelData<bool>, string>(this, "MachineStatusChanged", OnMachineStatusChanged);
             }
-            if (!WeakReferenceMessenger.Default.IsRegistered<LabelData<bool>, string>(this, "MachineStatusChanged"))
+            if (!WeakReferenceMessenger.Default.IsRegistered<string, string>(this, "InfoChanged"))
             {
-                WeakReferenceMessenger.Default.Register<LabelData<bool>, string>(this, "MachineStatusChanged", OnMachineStatusChanged);
-            }
-            if (!WeakReferenceMessenger.Default.IsRegistered<string, string>(this, "MachineInfoChanged"))
-            {
-                WeakReferenceMessenger.Default.Register<string, string>(this, "MachineInfoChanged", OnMachineInfoChanged);
+                WeakReferenceMessenger.Default.Register<string, string>(this, "InfoChanged", OnInfoChanged);
             }
         }
 
@@ -45,9 +41,9 @@ namespace IModule.FDLPT.ViewModel.StatusBar
                 machine.Data = info.Data;
             }
         }
-        public void OnMachineInfoChanged(object obj, string info)
+        public void OnInfoChanged(object obj, string info)
         {
-            
+            Info = info;
         }
 
         [RelayCommand]

@@ -40,7 +40,7 @@
                 VerticalAlignment="Center"
                 VerticalContentAlignment="Center"
                 BorderThickness="0"
-                Content="{Binding MachineInfo}"
+                Content="{Binding Info}"
                 Foreground="White"
                 Runaway="True"
                 Speed="50" />

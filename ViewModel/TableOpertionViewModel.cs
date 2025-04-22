@@ -1,4 +1,5 @@
-﻿using IModule.FDLPT.Common;
+﻿using HalconDotNet;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
@@ -6,40 +7,55 @@ using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Windows;
 using System.Windows.Forms;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class TableOpertionViewModel : ObservableRecipient
+    public partial class TableOpertionViewModel : ObservableRecipientWithLog
     {
+        [Display(Name = "大径")]
         [ObservableProperty]
-        private double _lRradius;
+        private double _lRadius;
+        [Display(Name = "小径")]
         [ObservableProperty]
-        private double _sRradius;
+        private double _sRadius;
+        [Display(Name = "进片距离")]
         [ObservableProperty]
         private double _inProductDistance;
+        [Display(Name = "进一段纸距离")]
         [ObservableProperty]
         private double _inExcerptParperDistance;
+        [Display(Name = "拍照延时")]
         [ObservableProperty]
         private double _takeImageDelay;
+        [Display(Name = "破真空延时")]
         [ObservableProperty]
         private double _closeVacuumDelay;
+        [Display(Name = "前轴")]
         [ObservableProperty]
         private double _frontAxis;
+        [Display(Name = "后轴")]
         [ObservableProperty]
         private double _rearAxis;
+        [Display(Name = "更换卷纸阈值")]
         [ObservableProperty]
         private double _replacePaperThreshold;
 
+        [Display(Name = "左侧真空打开")]
         [ObservableProperty]
         private bool _leftVacuumStatus;
+        [Display(Name = "右侧真空打开")]
         [ObservableProperty]
         private bool _rightVacuumStatus;
+        [Display(Name = "进片阀打开")]
         [ObservableProperty]
         private bool _inProductValveStatus;
+        [Display(Name = "灯打开")]
         [ObservableProperty]
         private bool _lightStatus;
+        [Display(Name = "台盘禁用")]
         [ObservableProperty]
         private bool _tableStatus;
 
@@ -120,6 +136,7 @@ namespace IModule.FDLPT.ViewModel
         public void ResetPaper()
         {
             _isNeedReset = false;
+            OnPropertyChanged();
         }
         [RelayCommand]
         public void ForwardExcerptParper()
@@ -155,12 +172,38 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ReadParamFromPLC()
         {
+            LRadius = 0;
+            SRadius = 0;
+            CloseVacuumDelay = 0;
+            TakeImageDelay = 0;
+            FrontAxis = 0;
+            RearAxis = 0;
+            InExcerptParperDistance = 0;
+            InProductDistance = 0;
 
+            LeftVacuumStatus = false;
+            RightVacuumStatus = false;
+            LightStatus = false;
+            TableStatus = false;
+            InProductValveStatus = false;
         }
         [RelayCommand]
         public void WriteParamToPLC()
         {
+            LRadius = 1;
+            SRadius = 1;
+            CloseVacuumDelay = 1;
+            TakeImageDelay = 1;
+            FrontAxis = 1;
+            RearAxis = 1;
+            InExcerptParperDistance = 1;
+            InProductDistance = 1;
 
+            LeftVacuumStatus = true;
+            RightVacuumStatus = true;
+            LightStatus = true;
+            TableStatus = true;
+            InProductValveStatus = true;
         }
         [RelayCommand]
         public void Exit()
