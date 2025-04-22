@@ -41,10 +41,13 @@ namespace IModule.FDLPT.Common
 
         public ObservableRecipientWithLog()
         {
-            PropertyChanging -= ObservableRecipientWithLog_PropertyChanging;
-            PropertyChanging += ObservableRecipientWithLog_PropertyChanging;
-            PropertyChanged -= ObservableRecipientWithLog_PropertyChanged;
-            PropertyChanged += ObservableRecipientWithLog_PropertyChanged;
+            if (!CommonInfo.Demo)
+            {
+                PropertyChanging -= ObservableRecipientWithLog_PropertyChanging;
+                PropertyChanging += ObservableRecipientWithLog_PropertyChanging;
+                PropertyChanged -= ObservableRecipientWithLog_PropertyChanged;
+                PropertyChanged += ObservableRecipientWithLog_PropertyChanged;
+            }
         }
 
         private void ObservableRecipientWithLog_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

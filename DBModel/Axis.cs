@@ -1,4 +1,5 @@
-﻿using IModule.FDLPT.Model;
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using SqlSugar;
 using System;
@@ -15,7 +16,7 @@ namespace IModule.FDLPT.DBModel
     /// 轴
     /// </summary>
     [SugarTable(TableName = nameof(Axis))]
-    public class Axis : ObservableObject
+    public class Axis : ObservableObjectWithLog
     {
         #region Property
         private int _axisId;

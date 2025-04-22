@@ -135,11 +135,11 @@
                     <UniformGrid Rows="1" Grid.Row="0" DataContext="{Binding SelectedAxis}">
                         <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Center">
                             <TextBlock Text="Jog速度:" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding JogSpeed}" Width="80" Margin="5,0"/>
+                            <hc:NumericUpDown Value="{Binding JogSpeed}" Width="80" Margin="5,0"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Center">
                             <TextBlock Text="运动速度:" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding MoveSpeed}" Width="80" Margin="5,0"/>
+                            <hc:NumericUpDown Value="{Binding MoveSpeed}" Width="80" Margin="5,0"/>
                         </StackPanel>
                     </UniformGrid>
 
@@ -147,11 +147,11 @@
                     <UniformGrid Rows="1" Grid.Row="1" DataContext="{Binding SelectedAxis}">
                         <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Center">
                             <TextBlock Text="绝对位置:" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding AbsolutePosition}" Width="80" Margin="5,0"/>
+                            <hc:NumericUpDown Value="{Binding AbsolutePosition}" Width="80" Margin="5,0"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Center">
                             <TextBlock Text="相对距离:" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding RelativeDistance}" Width="80" Margin="5,0"/>
+                            <hc:NumericUpDown Value="{Binding RelativeDistance}" Width="80" Margin="5,0"/>
                         </StackPanel>
                     </UniformGrid>
 

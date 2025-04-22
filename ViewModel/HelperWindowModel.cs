@@ -51,7 +51,10 @@ namespace IModule.FDLPT.ViewModel
             _window.Height = _height * (int)size;
             _window.Title = title;
             ContentView = SingletonRegistry.GetView<T>();
+            _window.Topmost = true;
             _window.Show();
+            _window.Focus();
+            _window.Topmost = false;
             LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
         }
 
@@ -116,7 +119,10 @@ namespace IModule.FDLPT.ViewModel
             CenterToScreenFix();
             _window.Title = view.Title;
             ContentView = (UserControl)view;
+            _window.Topmost = true;
             _window.Show();
+            _window.Topmost = false;
+            _window.Focus();
             LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
         }
         
@@ -143,11 +149,6 @@ namespace IModule.FDLPT.ViewModel
         {
             _dialogWindow.Close();
             GC.Collect();
-        }
-
-        public void Unloaded()
-        {
-            ContentView = null;
         }
 
         private void CenterToScreenFix()

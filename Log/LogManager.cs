@@ -1,4 +1,5 @@
-﻿using IModule.FDLPT.Common;
+﻿using HalconDotNet;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.View;
 using IModule.FDLPT.ViewModel;
@@ -6,6 +7,7 @@ using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Concurrent;
+using System.Threading.Channels;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -14,11 +16,16 @@ namespace IModule.FDLPT.Log
 {
     public class LogManager
     {
+        Channel<LogInfo> channel = Channel.CreateUnbounded<LogInfo>(new UnboundedChannelOptions()
+        {
+             SingleReader = true,
+        });
+
         private static readonly Lazy<LogManager> _instance = new Lazy<LogManager>(() => new LogManager());
         public static LogManager GetInstance() => _instance.Value;
 
         private static readonly object _locker = new object();
-        ConcurrentQueue<LogInfo> _logs = new ConcurrentQueue<LogInfo>();
+        static volatile bool _isProcessing = false;
         private LogManager()
         {
             // 监控界面操作
@@ -30,15 +37,28 @@ namespace IModule.FDLPT.Log
             EventManager.RegisterClassHandler(typeof(TabControl), TabControl.SelectionChangedEvent, new RoutedEventHandler(TabControl_SelectionChanged));
             EventManager.RegisterClassHandler(typeof(TextBox), TextBox.LostFocusEvent, new RoutedEventHandler(TextBox_LostFocus));
             EventManager.RegisterClassHandler(typeof(Button), Button.ClickEvent, new RoutedEventHandler(Button_Click));
+
+            System.Timers.Timer timer = new System.Timers.Timer();
+            timer.Elapsed += Timer_Elapsed;
+            timer.Interval = 1000 * 3;
+            timer.Start();
         }
-        
+
+        private void Timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
+        {
+            while (channel.Reader.TryRead(out var info))
+            {
+                SqlSugarHelper.DB.Insertable<LogInfo>(info).ExecuteCommand();
+            }
+        }
+
         /// <summary>
         /// 日志记录并添加到数据库
         /// </summary>
         /// <param name="type"></param>
         /// <param name="message"></param>
         /// <param name="args"></param>
-        public void Log(ELogType type, string message, params object?[] args)
+        public  void Log(ELogType type, string message, params object?[] args)
         {
             
             switch (type)
@@ -70,24 +90,11 @@ namespace IModule.FDLPT.Log
                 Info = string.Format(message, args),
                 Type = type,
             };
-            _logs.Enqueue(info);
-            Task.Run(async () =>
-            {
-                while (_logs.Count != 0)
-                {
-                    _logs.TryDequeue(out LogInfo log);
-                    await SqlSugarHelper.DB.Insertable(log).ExecuteCommandAsync();
-                }
-            });
+            channel.Writer.TryWrite(info);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            //软件退出时关闭隐藏窗口
-            if (((Button)e.OriginalSource).Content?.ToString() == "确认" && ((Button)e.OriginalSource).DataContext.GetType().FullName == "MasterSolutionWPF.ViewModel.UC_ExitDialogVM")
-            {
-                HelperWindowModel.GetInstance().CloseWindow();
-            }
             // 处理所有按钮的点击事件
             Button button = sender as Button;
             if (button != null)

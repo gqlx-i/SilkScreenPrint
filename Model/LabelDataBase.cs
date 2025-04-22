@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using Master.Core;
 using Master.Core.Module;
+using System.Text.Json.Serialization;
 
 namespace IModule.FDLPT.Model
 {

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IModule.FDLPT.View;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -23,6 +24,18 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 UseShellExecute = true
             };
             Process.Start(startInfo);
+        }
+
+        [RelayCommand]
+        public void OpenLogWindow()
+        {
+            HelperWindowModel.GetInstance().Show<LogView>();
+        }
+
+        [RelayCommand]
+        public void OpenAlarmWindow()
+        {
+            HelperWindowModel.GetInstance().Show<AlarmView>();
         }
     }
 }

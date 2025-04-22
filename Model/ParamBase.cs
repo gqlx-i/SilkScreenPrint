@@ -1,4 +1,5 @@
-﻿using SqlSugar;
+﻿using IModule.FDLPT.Common;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.Model
 {
-    public class ParamBase: ObservableObject
+    public class ParamBase: ObservableObjectWithLog
     {
         /// <summary>
         /// 产品ID

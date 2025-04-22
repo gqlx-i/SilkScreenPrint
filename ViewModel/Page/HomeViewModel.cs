@@ -69,6 +69,9 @@ namespace IModule.FDLPT.ViewModel.Page
             AlarmManager.GetInstance().AlarmHandled -= AlarmHandled;
             GlobalService.Cameras.ForEach(o => o.Close());
             GlobalService.PLC.ConnectClose();
+
+            //关闭单例窗口
+            HelperWindowModel.GetInstance().CloseWindow();
         }
 
         /// <summary>
@@ -262,7 +265,7 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             try
             {
-                HWindow.AttachBackgroundToWindow(new HImage(@"C:\Users\Lenovo\Downloads\modified_image_corrected.png"));
+                //HWindow.AttachBackgroundToWindow(new HImage(@"C:\Users\Lenovo\Downloads\modified_image_corrected.png"));
 
                 //HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
             }

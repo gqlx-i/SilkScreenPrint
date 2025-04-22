@@ -1,4 +1,5 @@
-﻿using SqlSugar;
+﻿using IModule.FDLPT.Common;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +12,7 @@ namespace IModule.FDLPT.DBModel
     /// 轴点位
     /// </summary>
     [SugarTable(TableName = (nameof(AxisPosition)))]
-    public partial class AxisPosition : ObservableObject
+    public partial class AxisPosition : ObservableObjectWithLog
     {
         #region Property
         private int _id;

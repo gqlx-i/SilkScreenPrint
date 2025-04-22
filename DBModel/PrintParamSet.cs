@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using OpenTK.Graphics.OpenGL;
 using SqlSugar;
 using System;
@@ -173,16 +174,45 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _printHeightOffset, value);
         }
 
-        private List<double> _silkPrintHeightList = new List<double>();
-        [SugarColumn(IsJson = true)]
+        private double _silkPrintHeight_A;
         /// <summary>
-        /// 各平台的丝网印刷高度
+        /// 丝网印刷高度A
         /// </summary>
-        [Display(Name = "印刷高度集合")]
-        public List<double> SilkPrintHeightList
+        [Display(Name = "丝网印刷高度A")]
+        public double SilkPrintHeight_A
         {
-            get => _silkPrintHeightList;
-            set => SetProperty(ref _silkPrintHeightList, value);
+            get => _silkPrintHeight_A;
+            set => SetProperty(ref _silkPrintHeight_A, value);
+        }
+        private double _silkPrintHeight_B;
+        /// <summary>
+        /// 丝网印刷高度B
+        /// </summary>
+        [Display(Name = "丝网印刷高度B")]
+        public double SilkPrintHeight_B
+        {
+            get => _silkPrintHeight_B;
+            set => SetProperty(ref _silkPrintHeight_B, value);
+        }
+        private double _silkPrintHeight_C;
+        /// <summary>
+        /// 丝网印刷高度C
+        /// </summary>
+        [Display(Name = "丝网印刷高度C")]
+        public double SilkPrintHeight_C
+        {
+            get => _silkPrintHeight_C;
+            set => SetProperty(ref _silkPrintHeight_C, value);
+        }
+        private double _silkPrintHeight_D;
+        /// <summary>
+        /// 丝网印刷高度D
+        /// </summary>
+        [Display(Name = "丝网印刷高度D")]
+        public double SilkPrintHeight_D
+        {
+            get => _silkPrintHeight_D;
+            set => SetProperty(ref _silkPrintHeight_D, value);
         }
 
         private double _silkImageDetectionHeight;
