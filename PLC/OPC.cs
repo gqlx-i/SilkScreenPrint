@@ -253,6 +253,10 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override OperateResult<T> Read<T>(string nodeId)
         {
+            if (!IsConnected)
+            {
+                return null;
+            }
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
             try
@@ -277,6 +281,10 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override async Task<OperateResult<T>> ReadAsync<T>(string nodeId)
         {
+            if (!IsConnected)
+            {
+                return null;
+            }
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
             try
@@ -302,6 +310,10 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override OperateResult Write<T>(string nodeId, T value)
         {
+            if (!IsConnected)
+            {
+                return null;
+            }
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
@@ -331,6 +343,10 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override async Task<OperateResult> WriteAsync<T>(string nodeId, T value)
         {
+            if (!IsConnected)
+            {
+                return null;
+            }
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
