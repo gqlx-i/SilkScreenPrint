@@ -16,6 +16,10 @@
         <vm:AxisControlViewModel/>
     </UserControl.DataContext>
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
             <ColumnDefinition/>
@@ -225,5 +229,8 @@
                 </Grid>
             </GroupBox>
         </Grid>
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Width="100"/>
+        </StackPanel>
     </Grid>
 </UserControl>

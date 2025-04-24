@@ -4,25 +4,31 @@ using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using Opc.Ua;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Ports;
 using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace IModule.FDLPT.ViewModel.Page
 {
     public partial class SystemSettingViewModel : ObservableRecipient
     {
         [ObservableProperty]
-        private SystemConfig _systemConfig = GlobalService.SystemConfig;
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+        [ObservableProperty]
+        private int _selectedIndex = 0;
 
         [ObservableProperty]
         private string _pLCLabel;
@@ -30,7 +36,7 @@ namespace IModule.FDLPT.ViewModel.Page
         private object _pLCValue;
         public SystemSettingViewModel()
         {
-            Init();
+            IPlatformService.Default.OnLogionChanged += LoginInfoChanged;
         }
 
 
@@ -146,7 +152,7 @@ namespace IModule.FDLPT.ViewModel.Page
         void ImportCameraParam()
         {
 
-            if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+            if (_service.MainTaskRunStatus == RunStatus.Run)
             {
                 IPlatformService.Default.ShowAlertMessage("请先暂停软件", AlertMessageType.Warn);
                 return;
@@ -156,29 +162,102 @@ namespace IModule.FDLPT.ViewModel.Page
         #endregion
 
         /// <summary>
-        /// 模块初始化
-        /// </summary>
-        public void Init()
-        {
-          IPlatformService.Default.OnLogionChanged += LoginInfoChanged;
-        }
-
-        /// <summary>
         /// 保存通讯配置命令
         /// </summary>
         [RelayCommand]
-        async Task Save()
+        public void Save()
         {
-            SqlSugarHelper.DB.Updateable<SystemConfig>(SystemConfig).Where(o => o.Id == SystemConfig.Id).ExecuteCommand();
+            SqlSugarHelper.DB.Updateable<SystemConfig>(Service.SystemConfig).Where(o => o.Id == Service.SystemConfig.Id).ExecuteCommand();
         }
 
+        /// <summary>
+        /// 测试通讯连接命令
+        /// </summary>
+        [RelayCommand]
+        public async Task Connect()
+        {
+            bool res = true;
+            if (SelectedIndex == 0)
+            {
+                var op = await Service.PLC.ConnectServer();
+                if (!op.IsSuccess)
+                {
+                    res = false;
+                    IPlatformService.Default.ShowToastMessage(op.Message);
+                }
+            }
+            else if (SelectedIndex == 1)
+            {
+                try
+                {
+                    await Task.Run(() =>
+                    {
+                        using (SerialPort serialPort = new SerialPort())
+                        {
+                            // 配置串口参数
+                            serialPort.PortName = $"COM{Service.SystemConfig.CWMSerialPort}";
+                            serialPort.BaudRate = (int)Service.SystemConfig.CWMBaudRate; 
+                            serialPort.DataBits = (int)Service.SystemConfig.CWMDataBits;
+                            serialPort.StopBits = Service.SystemConfig.CWMStopBits;
+                            serialPort.Parity = Service.SystemConfig.CWMParity;
 
+                            // 尝试打开串口
+                            if (!serialPort.IsOpen)
+                            {
+                                serialPort.Open();
+                            }
+
+                            // 发送测试命令
+                            byte[] testCommand = new byte[] { /* 你的测试命令 */ };
+                            serialPort.Write(testCommand, 0, testCommand.Length);
+
+                            // 等待响应
+                            Thread.Sleep(100);
+
+                            if (serialPort.BytesToRead > 0)
+                            {
+                                byte[] response = new byte[serialPort.BytesToRead];
+                                serialPort.Read(response, 0, response.Length);
+
+                                // 验证响应
+                                //bool isValid = ValidateChillerResponse(response);
+                                //IsConnected = isValid;
+
+                                //if (isValid)
+                                //{
+                                //    LogManager.GetInstance().Log(ELogType.Info, "冷水机连接成功");
+                                //}
+                                //else
+                                //{
+                                //    LogManager.GetInstance().Log(ELogType.Error, "冷水机响应无效");
+                                //}
+                            }
+                            else
+                            {
+                                res = false;
+                                LogManager.GetInstance().Log(ELogType.Error, "冷水机无响应");
+                            }
+                        }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    //IsConnected = false;
+                    LogManager.GetInstance().Log(ELogType.Error, $"冷水机连接异常: {ex.Message}");
+                    throw;
+                }
+            }
+            else
+            {
+
+            }
+        }
 
         /// <summary>
         /// 刷新通讯配置命令
         /// </summary>
         [RelayCommand]
-        void Refresh()
+        public void Refresh()
         {
             
         }

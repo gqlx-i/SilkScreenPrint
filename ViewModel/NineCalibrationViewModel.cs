@@ -17,6 +17,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class NineCalibrationViewModel : ObservableRecipient
     {
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "NineCalibrationData.json");
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
         private NineCalibrationData _currentNineCalibrationData;
@@ -29,7 +30,7 @@ namespace IModule.FDLPT.ViewModel
         public NineCalibrationViewModel()
         {
             // 初始化当前标定数据
-            CurrentNineCalibrationData = GlobalService.CameraCalibrationData.CamToNineCalibration;
+            CurrentNineCalibrationData = _service.CameraCalibrationData.CamToNineCalibration;
         }
         #region Method
         /// <summary>
@@ -276,10 +277,10 @@ namespace IModule.FDLPT.ViewModel
                 // 更新全局数据
                 if (CurrentNineCalibrationData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToNineCalibration = CurrentNineCalibrationData;
+                    _service.CameraCalibrationData.CamToNineCalibration = CurrentNineCalibrationData;
                 }
 
-                var jsonData = JsonConvert.SerializeObject(GlobalService.CameraCalibrationData.CamToNineCalibration, jsonSettings);
+                var jsonData = JsonConvert.SerializeObject(_service.CameraCalibrationData.CamToNineCalibration, jsonSettings);
                 File.WriteAllText(_calibrationFilePath, jsonData);
 
                 MessageBox.Show("数据保存成功！");
@@ -314,7 +315,7 @@ namespace IModule.FDLPT.ViewModel
 
                 if (loadedData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToNineCalibration = loadedData;
+                    _service.CameraCalibrationData.CamToNineCalibration = loadedData;
                     CurrentNineCalibrationData = loadedData;
 
                     OnPropertyChanged(nameof(CurrentNineCalibrationData));
@@ -344,7 +345,7 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 var camId = CurrentNineCalibrationData.CameraId.ToString();
-                var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
+                var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
                 var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                 var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
                 if (op.IsSuccess)

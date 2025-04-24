@@ -32,54 +32,43 @@ namespace IModule.FDLPT.Common
         [Description("启动")]
         Run,
     }
-    public static class GlobalService
+    public class GlobalService
     {
         /// <summary>
         /// 系统配置
         /// </summary>
-        public static SystemConfig SystemConfig { get; set; } = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
+        public SystemConfig SystemConfig { get; set; }
         /// <summary>
         /// 实现IPLC接口的对象
         /// </summary>
-        public static IPLC PLC { get; set; } = new OPC();
-
+        public IPLC PLC { get; set; }
+        /// <summary>
+        /// 运动控制
+        /// </summary>
+        public IMotionController MotionController { get; set; }
         /// <summary>
         /// 相机
         /// </summary>
-        public static List<DaHuaCamera> Cameras;
+        public List<DaHuaCamera> Cameras { get; set; }
         /// <summary>
         /// 相机参数列表<br/>
         /// 保存相机参数
         /// </summary>
-        public static List<CameraParam> CameraParamList { get; set; } = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
+        public List<CameraParam> CameraParamList { get; set; }
 
         /// <summary>
         /// 标定数据
         /// </summary>
-        public static CameraCalibrationData CameraCalibrationData { get; set; } = new CameraCalibrationData();
+        public CameraCalibrationData CameraCalibrationData { get; set; } = new CameraCalibrationData();
         /// <summary>
         /// 印刷参数
         /// </summary>
-        public static PrintParamSet PrintParamSet { get; set; } = SqlSugarHelper.DB.Queryable<PrintParamSet>().Includes(o => o.PrintOffsetList.OrderBy(o=>o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
-        
-        /// <summary>
-        /// 运动控制
-        /// </summary>
-        public static IMotionController MotionController { get; set; } = new MotionController();
-        /// <summary>
-        /// 视觉处理
-        /// </summary>
-        public static VisionHelper VisionHelper { get; set; } = new VisionHelper();
+        public PrintParamSet PrintParamSet { get; set; }
 
         /// <summary>
         /// 当前产品
         /// </summary>
-        public static ProductPrimaryParam? CurrentProduct { get; set; } = SqlSugarHelper.DB.Queryable<ProductPrimaryParam>()
-
-                .Includes(x => x.VisionParams.OrderBy(y => y.ParamID).ToList())
-                .Includes(x => x.ProductParams.OrderBy(y => y.ParamID).ToList())
-                .Where(z => z.Id == SystemConfig.ProductId)
-                .Single();
+        public ProductPrimaryParam? CurrentProduct { get; set; }
         /// <summary>
         /// 当前产品(Halcon形式)
         /// <para>
@@ -89,11 +78,26 @@ namespace IModule.FDLPT.Common
         /// </para>
         /// </summary>
         [AllowNull]
-        public static HProductPrimaryParam CurrentHProduct { get; set; } = CurrentProduct.ToHProductPrimaryParam();
+        public HProductPrimaryParam CurrentHProduct { get; set; }
 
         /// <summary>
         /// 设备是否暂停
         /// </summary>
-        public static RunStatus MainTaskRunStatus { get; set; } = default;
+        public RunStatus MainTaskRunStatus { get; set; } = default;
+
+        public GlobalService(IPLC plc, IMotionController controller)
+        {
+            SystemConfig = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
+            CameraParamList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
+            PrintParamSet = SqlSugarHelper.DB.Queryable<PrintParamSet>().Includes(o => o.PrintOffsetList.OrderBy(o => o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
+            CurrentProduct = SqlSugarHelper.DB.Queryable<ProductPrimaryParam>()
+               .Includes(x => x.VisionParams.OrderBy(y => y.ParamID).ToList())
+               .Includes(x => x.ProductParams.OrderBy(y => y.ParamID).ToList())
+               .Where(z => z.Id == SystemConfig.ProductId)
+               .Single();
+            CurrentHProduct = CurrentProduct.ToHProductPrimaryParam();
+            PLC = plc;
+            MotionController = controller;
+        }
     }
 }

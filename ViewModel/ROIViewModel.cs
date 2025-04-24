@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Printing;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -47,7 +48,8 @@ namespace IModule.FDLPT.ViewModel
         private int _selectedIndex = 0;
         [ObservableProperty]
         private bool _isEnabled = true;
-
+        [ObservableProperty]
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         public ROIViewModel()
         {
 
@@ -56,7 +58,6 @@ namespace IModule.FDLPT.ViewModel
         public ROIViewModel(HImage? image, List<ROIData>? roiDatas, int selectedCameraid, bool isProductDataParams)
         {
             _isProductDataParams = isProductDataParams;
-
 
             HOperatorSet.SetSystem("clip_region", "false");
             if (image != null)
@@ -438,7 +439,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void CameraAcquisition()
         {
-            var op = GlobalService.Cameras![SelectedIndex].ReadHImage();
+            var op = Service.Cameras![SelectedIndex].ReadHImage();
             if (op.IsSuccess)
             {
                 Image?.Dispose();

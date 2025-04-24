@@ -49,6 +49,7 @@ namespace IModule.FDLPT.ViewModel
         {
             _window.Width = _width * (int)size;
             _window.Height = _height * (int)size;
+            CenterToScreenFix();
             _window.Title = title;
             ContentView = SingletonRegistry.GetView<T>();
             _window.Topmost = true;

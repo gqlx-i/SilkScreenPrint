@@ -68,7 +68,7 @@
         <UniformGrid Grid.Row="2" Grid.Column="1" Columns="3">
             <Button Content="读取" Command="{Binding ReadParamFromPLCCommand}" Width="100"/>
             <Button Content="写入" Command="{Binding WriteParamToPLCCommand}" Width="100"/>
-            <Button Content="退出" Command="{Binding ExitCommand}" Width="100"/>
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Width="100"/>
         </UniformGrid>
     </Grid>
 </UserControl>

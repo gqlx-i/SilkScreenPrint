@@ -81,5 +81,14 @@ namespace IModule.FDLPT.ViewModel
             }
             HistoryLogs = new ObservableCollection<LogInfo>(list);
         }
+
+        /// <summary>
+        /// 关闭窗口
+        /// </summary>
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
     }
 }

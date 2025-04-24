@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
 using Master.Core;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,12 +23,18 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// PLC的IP地址
         /// </summary>
-        public string IPAddr { get; set; } = GlobalService.SystemConfig.IP;
+        public Lazy<string> IPAddr { get; set; } = new Lazy<string>(() =>
+        {
+            return IPlatformService.Default.GetSingleton<GlobalService>().SystemConfig.IP;
+        });
 
         /// <summary>
         /// PLC的通信端口
         /// </summary>
-        public int Port { get; set; } = (int)GlobalService.SystemConfig.Port;
+        public Lazy<int> Port { get; set; } = new Lazy<int>(() =>
+        {
+            return (int)IPlatformService.Default.GetSingleton<GlobalService>().SystemConfig.Port;
+        }); 
 
         public bool IsConnected { get; set; } = false;
 

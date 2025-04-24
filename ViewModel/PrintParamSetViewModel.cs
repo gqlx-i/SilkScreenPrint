@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,9 +13,10 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private PrintParamSet _printParamSet; 
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         public PrintParamSetViewModel()
         {
-            PrintParamSet = GlobalService.PrintParamSet;
+            PrintParamSet = _service.PrintParamSet;
         }
 
         /// <summary>
@@ -23,7 +25,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void SaveParam()
         {
-            SqlSugarHelper.DB.Updateable<PrintParamSet>(GlobalService.PrintParamSet).ExecuteCommand();
+            SqlSugarHelper.DB.Updateable<PrintParamSet>(_service.PrintParamSet).ExecuteCommand();
         }
 
         /// <summary>

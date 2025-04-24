@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,10 +15,11 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private PrintParamSet _printParamSet;
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
 
         public PrintParameterViewModel()
         {
-            PrintParamSet = GlobalService.PrintParamSet;
+            PrintParamSet = _service.PrintParamSet;
         }
 
         #region Command Binding
@@ -82,12 +84,12 @@ namespace IModule.FDLPT.ViewModel
 
         }
         /// <summary>
-        /// 退出窗口
+        /// 关闭窗口
         /// </summary>
         [RelayCommand]
         public void Exit()
         {
-            //HelperWindowModel
+            HelperWindowModel.GetInstance().HideWindow();
         }
         #endregion
     }

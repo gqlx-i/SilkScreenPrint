@@ -2,6 +2,7 @@
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
+using Master.Core.Module;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace IModule.FDLPT.ViewModel
         public AnimationViewModel()
         {
             //转台角度监控
-            PLC.PLCMonitor<double> monitor = new PLC.PLCMonitor<double>(""); //转台角度地址、长度、刷新时间
+            PLCMonitor<double> monitor = new PLCMonitor<double>(""); //转台角度地址、长度、刷新时间
             //绑定数值变化事件
             //monitor.ValueChanged += TurntableAngleChanged;
             //if (!CommonInfo.Demo)
@@ -32,8 +33,8 @@ namespace IModule.FDLPT.ViewModel
             //    monitor.Start();
             //}
             SubscribeModel model = new SubscribeModel("TurntableAngle", "ns=2;s=通道 1.设备 2.angle");
-            ((OPC)GlobalService.PLC).Subscribe(model);
-            ((OPC)GlobalService.PLC).ValueChanged += AnimationViewModel_ValueChanged;
+            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Subscribe(model);
+            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ValueChanged += AnimationViewModel_ValueChanged;
 
             Queue<string> table = new Queue<string>(new string[] { "A", "B", "C", "D" });
             for (int i = 0; i < posNum; i++)

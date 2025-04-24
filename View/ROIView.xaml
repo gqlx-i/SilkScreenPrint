@@ -71,7 +71,7 @@
                             hc:InfoElement.TitlePlacement="Left"
                             hc:InfoElement.TitleWidth="70"
                             DisplayMemberPath="Name"
-                            ItemsSource="{Binding Source={x:Static comm:GlobalService.CameraParamList}, Mode=OneTime}"
+                            ItemsSource="{Binding Service.CameraParamList, Mode=OneTime}"
                             SelectedIndex="{Binding SelectedIndex}"
                             IsEnabled="{Binding IsEnabled}"
                             Style="{StaticResource ComboBoxExtend}" />

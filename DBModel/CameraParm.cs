@@ -14,16 +14,26 @@ public sealed class CameraParam : ObservableObject
 {
 
 
+    private int _paramID;
     /// <summary>
     /// 主键 也是相机序列 
     ///</summary>
     [SugarColumn(ColumnName = "ParamID", IsPrimaryKey = true, IsIdentity = true)]
-    public int ParamID { get; set; }
+    public int ParamID
+    {
+        get => _paramID;
+        set => SetProperty(ref _paramID, value);
+    }
+    private string _name;
     /// <summary>
     /// 相机名称<br/>
     /// </summary>
     [SugarColumn(ColumnName = "Name")]
-    public string Name { get; set; } = string.Empty;
+    public string Name
+    {
+        get => _name;
+        set => SetProperty(ref _name, value);
+    }
 
     /// <summary>
     /// 增益值<br/>

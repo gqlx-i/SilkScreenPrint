@@ -72,7 +72,7 @@
         </GroupBox>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="保存参数" Command="{Binding SaveParamCommand}" Margin="10, 5" Width="100" Height="40"/>
-            <Button Content="退出" Command="{Binding ExitCommand}" Margin="10, 5" Width="100" Height="40"/>
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Margin="10, 5" Width="100" Height="40"/>
         </StackPanel>
     </Grid>
 </UserControl>

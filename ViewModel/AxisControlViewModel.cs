@@ -168,6 +168,15 @@ namespace IModule.FDLPT.ViewModel
                 MessageBox.Show("请先选中需要删除的点位");
             }
         }
+
+        /// <summary>
+        /// 关闭窗口
+        /// </summary>
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
         #endregion
     }
 }

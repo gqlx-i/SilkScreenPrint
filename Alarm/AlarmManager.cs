@@ -11,11 +11,12 @@ namespace IModule.FDLPT.Alarm
 {
     public class AlarmManager : IAlarm
     {
-        private static readonly Lazy<AlarmManager> _instance = new Lazy<AlarmManager>(() => new AlarmManager());
-
-        public static AlarmManager GetInstance() => _instance.Value;
-        private AlarmManager()
+        GlobalService _service;
+        public AlarmManager(GlobalService service)
         {
+            _service = service;
+            AlarmLabels = _service.PLC.GetPLCLabelByKey("ERROR_PLC");
+
             //初始化Alarms,大小=报警标签数量 * 报警数据长度（位）
             Alarms = new BitArray(AlarmLabels.Count * CommonInfo.AlarmDataLength);
             if (!CommonInfo.Demo)
@@ -29,7 +30,7 @@ namespace IModule.FDLPT.Alarm
         /// <summary>
         /// 报警地址标签
         /// </summary>
-        public List<string> AlarmLabels = GlobalService.PLC.GetPLCLabelByKey("ERROR_PLC");
+        public List<string> AlarmLabels;
         /// <summary>
         /// 报警变化事件
         /// </summary>
@@ -154,7 +155,7 @@ namespace IModule.FDLPT.Alarm
             //index / 数据长度 = 标签索引
             string alarmLabel = AlarmLabels[index/ CommonInfo.AlarmDataLength];
             //获取地址、描述、长度等信息
-            PLCDataInfo dataInfo = GlobalService.PLC.PLCHashTable[alarmLabel];
+            PLCDataInfo dataInfo = _service.PLC.PLCHashTable[alarmLabel];
             return dataInfo.Description;
         }
 
@@ -166,7 +167,7 @@ namespace IModule.FDLPT.Alarm
         public string GetAlarmAddr(int index)
         {
             string alarmLabel = AlarmLabels[index / CommonInfo.AlarmDataLength];
-            PLCDataInfo dataInfo = GlobalService.PLC.PLCHashTable[alarmLabel];
+            PLCDataInfo dataInfo = _service.PLC.PLCHashTable[alarmLabel];
             return $"{dataInfo.ByteAddr}{dataInfo.BitAddr}";
         }
     }

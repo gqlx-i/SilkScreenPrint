@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.PLC;
 using Master.Core;
 using Master.Core.Module;
 using System.Text.Json.Serialization;
@@ -93,7 +94,7 @@ namespace IModule.FDLPT.Model
 
         public override void Read()
         {
-            var op = GlobalService.PLC.Read<T>(Address);
+            var op = IPlatformService.Default.GetSingleton<IPLC>().Read<T>(Address);
             if (op.IsSuccess)
             {
                 Data = op.Content;
@@ -107,7 +108,7 @@ namespace IModule.FDLPT.Model
 
         public override void Write()
         {
-            var op = GlobalService.PLC.Write<T>(Address, Data);
+            var op = IPlatformService.Default.GetSingleton<IPLC>().Write<T>(Address, Data);
             if (op.IsSuccess)
             {
                 RemoteData = Data;

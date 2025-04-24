@@ -136,7 +136,6 @@ namespace IModule.FDLPT.ViewModel
         public void ResetPaper()
         {
             _isNeedReset = false;
-            OnPropertyChanged();
         }
         [RelayCommand]
         public void ForwardExcerptParper()
@@ -211,7 +210,9 @@ namespace IModule.FDLPT.ViewModel
             if (_isNeedReset)
             {
                 MessageBox.Show("需要复位卷纸");
+                return;
             }
+            HelperWindowModel.GetInstance().HideWindow();
         }
         #endregion
     }

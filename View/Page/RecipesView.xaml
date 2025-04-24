@@ -267,7 +267,7 @@
                      hc:InfoElement.TitlePlacement="Left"
                      hc:InfoElement.TitleWidth="90"
                      DisplayMemberPath="Name"
-                     ItemsSource="{Binding Source={x:Static comm:GlobalService.CameraParamList}, Mode=OneTime}"
+                     ItemsSource="{Binding Service.CameraParamList, Mode=OneTime}"
                      SelectedValue="{Binding SelectedCameraID, Mode=TwoWay}"
                      SelectedValuePath="ParamID"
                      Style="{StaticResource ComboBoxExtend}" />

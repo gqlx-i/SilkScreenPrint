@@ -8,6 +8,7 @@
         xmlns:com="clr-namespace:IModule.FDLPT.Common"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
         ResizeMode="NoResize">
     <Grid>
         <ContentControl Content="{Binding ContentView}"/>

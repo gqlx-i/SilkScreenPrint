@@ -31,6 +31,8 @@ namespace IModule.FDLPT.ViewModel.Page
 {
     public partial class RecipesViewModel : ObservableRecipient
     {
+        [ObservableProperty]
+        GlobalService _service;
         /// <summary>
         /// 产品列表
         /// </summary>
@@ -42,7 +44,7 @@ namespace IModule.FDLPT.ViewModel.Page
         /// 当前产品名称
         /// </summary>
         [ObservableProperty]
-        string? currentProductName = GlobalService.CurrentProduct?.Name;
+        string? currentProductName;
 
         /// <summary>
         /// 当前选中的相机ID
@@ -115,8 +117,10 @@ namespace IModule.FDLPT.ViewModel.Page
             return false;
         }
 
-        public RecipesViewModel()
+        public RecipesViewModel(GlobalService service)
         {
+            _service = service;
+            CurrentProductName = _service.CurrentProduct?.Name; 
             IPlatformService.Default.OnLogionChanged -= LoginInfoChanged;
             IPlatformService.Default.OnLogionChanged += LoginInfoChanged;
             if (!WeakReferenceMessenger.Default.IsRegistered<List<Tuple<int, byte[]>>, string>(this, "$SetCamParamValue"))
@@ -131,7 +135,7 @@ namespace IModule.FDLPT.ViewModel.Page
             SelectedProductDataParmCollectionView = CollectionViewSource.GetDefaultView(ProductDataParmItems);
             SelectedProductDataParmCollectionView.Filter = ProductDataParmFilter;
 
-            SelectedCameraID = GlobalService.CameraParamList[0].ParamID;
+            SelectedCameraID = _service.CameraParamList[0].ParamID;
         }
 
         /// <summary>
@@ -156,7 +160,7 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             if (Products.Count > 0)
             {
-                var productindex = Products.ToList().FindIndex(i => i.Id == GlobalService.SystemConfig.ProductId);
+                var productindex = Products.ToList().FindIndex(i => i.Id == _service.SystemConfig.ProductId);
                 if (productindex >= 0)
                 {
                     if (message.Count > 0)
@@ -183,7 +187,7 @@ namespace IModule.FDLPT.ViewModel.Page
             }
 
         }
-        private bool CanExecutebyRole => IPlatformService.Default.CurrentLoginInfo.Role >= Role.Engineer;
+        private bool CanExecutebyRole => true;// IPlatformService.Default.CurrentLoginInfo.Role >= Role.Engineer;
 
         #region 操作产品参数方法
         /// <summary>
@@ -211,7 +215,7 @@ namespace IModule.FDLPT.ViewModel.Page
                         //因每次添加产品数据参数后,直接重启程序不需要更新当前产品数据
 
                         IPlatformService.Default.ShowAlertMessage("重启后生效", AlertMessageType.Success);
-                        //if (productid == GlobalService.SystemConfig.ProductId)
+                        //if (productid == _service.SystemConfig.ProductId)
                         //{
 
                         //    this.Messenger.Send(new Model.VisionDataParmSendMessenger(new List<int>() { ((VisionDataParmEditVM)f.DataContext).CurrentModel.ParamID }, ActionType.Append), "$VisionDataParm");
@@ -240,12 +244,12 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand(CanExecute = nameof(CanExecutebyRole))]
         async Task ModifyProductDataParm(ProductParam o)
         {
-            if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+            if (_service.MainTaskRunStatus == RunStatus.Run)
             {
                 IPlatformService.Default.ShowToastMessage($"请先暂停程序");
                 return;
             }
-            //if (selectedCameraParm!.Id == GlobalService.CurrentProductConfig!.Id && GlobalService.MainTaskRunStatus == RunStatus.Run)
+            //if (selectedCameraParm!.Id == _service.CurrentProductConfig!.Id && _service.MainTaskRunStatus == RunStatus.Run)
             //{
             //    IPlatformService.Default.ShowToastMessage($"当前产品正在使用中...{Environment.NewLine}请先暂停,再修改参数");
             //    return;
@@ -258,7 +262,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     var res = await HelperWindowModel.GetInstance().ShowDialog<PVDataParamEditView, ParamBase>("修改产品参数", ECustomWindowSize.S, new PVDataParamEditViewModel(o, false));
                     if (res.IsConfirmed == true)
                     {
-                        var item = GlobalService.CurrentProduct!.ProductParams.Find(i => i.ParamID == o.ParamID);
+                        var item = _service.CurrentProduct!.ProductParams.Find(i => i.ParamID == o.ParamID);
                         if (item != null)
                         {
                             item.ParamValue = res.Result.ParamValue;
@@ -268,15 +272,15 @@ namespace IModule.FDLPT.ViewModel.Page
                         o.ParamValue = res.Result.ParamValue;
                         o.ParamDesc = res.Result.ParamDesc;
 
-                        //修改GlobalService.CurrentHProduct中的值
+                        //修改_service.CurrentHProduct中的值
 
-                        if (GlobalService.CurrentHProduct.HProductDataParm.ControlParameters.ContainsKey(o.ParamName))
+                        if (_service.CurrentHProduct.HProductDataParm.ControlParameters.ContainsKey(o.ParamName))
                         {
-                            GlobalService.CurrentHProduct.HProductDataParm.ControlParameters[o.ParamName] = HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType);
+                            _service.CurrentHProduct.HProductDataParm.ControlParameters[o.ParamName] = HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType);
                         }
                         else
                         {
-                            GlobalService.CurrentHProduct.HProductDataParm.ControlParameters.TryAdd(o.ParamName, HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType));
+                            _service.CurrentHProduct.HProductDataParm.ControlParameters.TryAdd(o.ParamName, HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType));
                         }
 
                         this.Messenger.Send(o.ParamName, "$ModifyParm");
@@ -298,7 +302,7 @@ namespace IModule.FDLPT.ViewModel.Page
                         {
                             roiDatas = Encoding.UTF8.GetString(o.EditValue1).FromJSON<List<ROIData>>();//将Josn数据转化成对应实体对象
                         }
-                        int selectCameraid = GlobalService.CameraParamList.Count > 0 ? 0 : -1;
+                        int selectCameraid = _service.CameraParamList.Count > 0 ? 0 : -1;
                         //using View.ROIView f = new(image, roiDatas, selectCameraid, false);
 
                         var res = await HelperWindowModel.GetInstance().ShowDialog<ROIView, ParamBase>("ROI编辑(产品参数)", ECustomWindowSize.S, new ROIViewModel(image, roiDatas, selectCameraid, false));
@@ -312,14 +316,14 @@ namespace IModule.FDLPT.ViewModel.Page
 
                             SqlSugarHelper.DB.Storageable(o).ExecuteCommand();//新版才支持
                                                                               //通知将修改后的数据赋值到视觉处理模块中
-                            if (o!.ProductID == GlobalService.CurrentProduct!.Id)
+                            if (o!.ProductID == _service.CurrentProduct!.Id)
                             {
-                                var index = GlobalService.CurrentProduct.ProductParams.FindIndex(i => i.ParamID == o.ParamID);
+                                var index = _service.CurrentProduct.ProductParams.FindIndex(i => i.ParamID == o.ParamID);
                                 if (index > -1)
                                 {
-                                    GlobalService.CurrentProduct.ProductParams[index].ParamValue = o.ParamValue;
+                                    _service.CurrentProduct.ProductParams[index].ParamValue = o.ParamValue;
 
-                                    GlobalService.CurrentHProduct.HProductDataParm.IconicParameters[o.ParamName] = HalconHelper.TransHRegion(o.ParamName, o.ParamValue)!;
+                                    _service.CurrentHProduct.HProductDataParm.IconicParameters[o.ParamName] = HalconHelper.TransHRegion(o.ParamName, o.ParamValue)!;
                                 }
                             }
                             this.Messenger.Send(o.ParamName, "$ModifyParm");
@@ -334,7 +338,7 @@ namespace IModule.FDLPT.ViewModel.Page
                         //    if (f.drawid != null)
                         //    {
                         //        //通知主页模块,将修改后的数据赋值到视觉处理模块中
-                        //        if (selectedCameraParm!.Id == GlobalService.CurrentProductConfig!.Id)
+                        //        if (selectedCameraParm!.Id == _service.CurrentProductConfig!.Id)
                         //        {
                         //            this.Messenger.Send(new Tuple<int, int>(o.CameraID, o.ParamID), "$VisionDataParm");
                         //        }
@@ -359,7 +363,7 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             if (p != null)
             {
-                if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+                if (_service.MainTaskRunStatus == RunStatus.Run)
                 {
                     IPlatformService.Default.ShowToastMessage($"请先暂停程序");
                     return;
@@ -367,9 +371,9 @@ namespace IModule.FDLPT.ViewModel.Page
                 var o = p.Cast<ProductParam>().ToList();
                 if (o is { Count: > 0 })
                 {
-                    if (o[0].ProductID == GlobalService.CurrentProduct!.Id)
+                    if (o[0].ProductID == _service.CurrentProduct!.Id)
                     {
-                        if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+                        if (_service.MainTaskRunStatus == RunStatus.Run)
                         {
                             IPlatformService.Default.ShowToastMessage($"当前产品正在使用中...{Environment.NewLine}请先暂停程序");
                             return;
@@ -396,18 +400,18 @@ namespace IModule.FDLPT.ViewModel.Page
                             }
 
                             //如果选中的产品等于当前正在生产的产品,则需要将当前正在生产的产品的参数一并删除
-                            if (o[0].ProductID == GlobalService.CurrentProduct.Id)
+                            if (o[0].ProductID == _service.CurrentProduct.Id)
                             {
                                 o.ForEach(i =>
                                 {
-                                    GlobalService.CurrentProduct.ProductParams.Remove(i);
-                                    if (GlobalService.CurrentHProduct.HProductDataParm.ControlParameters.ContainsKey(i.ParamName))
+                                    _service.CurrentProduct.ProductParams.Remove(i);
+                                    if (_service.CurrentHProduct.HProductDataParm.ControlParameters.ContainsKey(i.ParamName))
                                     {
-                                        GlobalService.CurrentHProduct.HProductDataParm.ControlParameters.Remove(i.ParamName);
+                                        _service.CurrentHProduct.HProductDataParm.ControlParameters.Remove(i.ParamName);
                                     }
-                                    else if (GlobalService.CurrentHProduct.HProductDataParm.IconicParameters.ContainsKey(i.ParamName))
+                                    else if (_service.CurrentHProduct.HProductDataParm.IconicParameters.ContainsKey(i.ParamName))
                                     {
-                                        GlobalService.CurrentHProduct.HProductDataParm.IconicParameters.Remove(i.ParamName);
+                                        _service.CurrentHProduct.HProductDataParm.IconicParameters.Remove(i.ParamName);
                                     }
 
                                 });
@@ -464,7 +468,7 @@ namespace IModule.FDLPT.ViewModel.Page
                         //因每次添加产品数据参数后,直接重启程序不需要更新当前产品数据
 
                         IPlatformService.Default.ShowAlertMessage("重启后生效", AlertMessageType.Success);
-                        //if (productid == GlobalService.SystemConfig.ProductId)
+                        //if (productid == _service.SystemConfig.ProductId)
                         //{
 
                         //    this.Messenger.Send(new Model.VisionDataParmSendMessenger(new List<int>() { ((VisionDataParmEditVM)f.DataContext).CurrentModel.ParamID }, ActionType.Append), "$VisionDataParm");
@@ -490,12 +494,12 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand(CanExecute = nameof(CanExecutebyRole))]
         async Task ModifyVisionDataParm(VisionParam o)
         {
-            //if (selectedCameraParm!.Id == GlobalService.CurrentProductConfig!.Id && GlobalService.MainTaskRunStatus == RunStatus.Run)
+            //if (selectedCameraParm!.Id == _service.CurrentProductConfig!.Id && _service.MainTaskRunStatus == RunStatus.Run)
             //{
             //    IPlatformService.Default.ShowToastMessage($"当前产品正在使用中...{Environment.NewLine}请先暂停,再修改参数");
             //    return;
             //}
-            if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+            if (_service.MainTaskRunStatus == RunStatus.Run)
             {
                 IPlatformService.Default.ShowAlertMessage("请先暂停程序", AlertMessageType.Warn);
                 return;
@@ -508,8 +512,8 @@ namespace IModule.FDLPT.ViewModel.Page
                     var res = await HelperWindowModel.GetInstance().ShowDialog<PVDataParamEditView, ParamBase>("修改视觉参数", ECustomWindowSize.S, new PVDataParamEditViewModel(o, false));
                     if (res.IsConfirmed == true)
                     {
-                        //修改GlobalService.CurrentProduct
-                        var item = GlobalService.CurrentProduct!.VisionParams.Find(i => i.ParamID == o.ParamID);
+                        //修改_service.CurrentProduct
+                        var item = _service.CurrentProduct!.VisionParams.Find(i => i.ParamID == o.ParamID);
                         if (item != null)
                         {
                             item.ParamValue = res.Result.ParamValue;
@@ -519,16 +523,16 @@ namespace IModule.FDLPT.ViewModel.Page
                         //更新界面上的值
                         o.ParamValue = res.Result.ParamValue;
                         o.ParamDesc = res.Result.ParamDesc;
-                        //修改GlobalService.CurrentHProduct中的值
-                        if (GlobalService.CurrentHProduct.HCamerasDataParm.Count > o.CameraID)
+                        //修改_service.CurrentHProduct中的值
+                        if (_service.CurrentHProduct.HCamerasDataParm.Count > o.CameraID)
                         {
-                            if (GlobalService.CurrentHProduct.HCamerasDataParm[o.CameraID].ControlParameters.ContainsKey(o.ParamName))
+                            if (_service.CurrentHProduct.HCamerasDataParm[o.CameraID].ControlParameters.ContainsKey(o.ParamName))
                             {
-                                GlobalService.CurrentHProduct.HCamerasDataParm[o.CameraID].ControlParameters[o.ParamName] = HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType);
+                                _service.CurrentHProduct.HCamerasDataParm[o.CameraID].ControlParameters[o.ParamName] = HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType);
                             }
                             else
                             {
-                                GlobalService.CurrentHProduct.HCamerasDataParm[o.CameraID].ControlParameters.TryAdd(o.ParamName, HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType));
+                                _service.CurrentHProduct.HCamerasDataParm[o.CameraID].ControlParameters.TryAdd(o.ParamName, HalconHelper.TransHtuple(o.ParamName, res.Result.ParamValue, o.ParamType));
                             }
 
 
@@ -569,14 +573,14 @@ namespace IModule.FDLPT.ViewModel.Page
                             SqlSugarHelper.DB.Storageable(o).ExecuteCommand();//新版才支持
                                                                               //通知将修改后的数据赋值到视觉处理模块中
 
-                            if (o!.ProductID == GlobalService.CurrentProduct!.Id)
+                            if (o!.ProductID == _service.CurrentProduct!.Id)
                             {
-                                var index = GlobalService.CurrentProduct.VisionParams.FindIndex(i => i.CameraID == o.CameraID && i.ParamName == o.ParamName);
+                                var index = _service.CurrentProduct.VisionParams.FindIndex(i => i.CameraID == o.CameraID && i.ParamName == o.ParamName);
                                 if (index > -1)
                                 {
-                                    GlobalService.CurrentProduct.VisionParams[index].ParamValue = o.ParamValue;
+                                    _service.CurrentProduct.VisionParams[index].ParamValue = o.ParamValue;
 
-                                    GlobalService.CurrentHProduct.HCamerasDataParm[o.CameraID].IconicParameters[o.ParamName] = HalconHelper.TransHRegion(o.ParamName, o.ParamValue)!;
+                                    _service.CurrentHProduct.HCamerasDataParm[o.CameraID].IconicParameters[o.ParamName] = HalconHelper.TransHRegion(o.ParamName, o.ParamValue)!;
 
                                 }
 
@@ -599,7 +603,7 @@ namespace IModule.FDLPT.ViewModel.Page
                         //    if (f.drawid != null)
                         //    {
                         //        //通知主页模块,将修改后的数据赋值到视觉处理模块中
-                        //        if (selectedCameraParm!.Id == GlobalService.CurrentProductConfig!.Id)
+                        //        if (selectedCameraParm!.Id == _service.CurrentProductConfig!.Id)
                         //        {
                         //            this.Messenger.Send(new Tuple<int, int>(o.CameraID, o.ParamID), "$VisionDataParm");
                         //        }
@@ -626,7 +630,7 @@ namespace IModule.FDLPT.ViewModel.Page
             if (p != null)
             {
 
-                if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+                if (_service.MainTaskRunStatus == RunStatus.Run)
                 {
                     IPlatformService.Default.ShowAlertMessage("请先暂停程序", AlertMessageType.Warn);
                     return;
@@ -635,9 +639,9 @@ namespace IModule.FDLPT.ViewModel.Page
                 if (o is { Count: > 0 })
                 {
 
-                    if (o[0].ProductID == GlobalService.CurrentProduct!.Id)
+                    if (o[0].ProductID == _service.CurrentProduct!.Id)
                     {
-                        if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+                        if (_service.MainTaskRunStatus == RunStatus.Run)
                         {
                             IPlatformService.Default.ShowToastMessage($"当前产品正在使用中...{Environment.NewLine}请先暂停程序");
                             return;
@@ -665,18 +669,18 @@ namespace IModule.FDLPT.ViewModel.Page
                             }
 
                             //如果选中的产品等于当前正在生产的产品,则需要将当前正在生产的产品的参数一并删除
-                            if (o[0].ProductID == GlobalService.CurrentProduct.Id)
+                            if (o[0].ProductID == _service.CurrentProduct.Id)
                             {
                                 o.ForEach(i =>
                                 {
-                                    GlobalService.CurrentProduct.VisionParams.Remove(i);
-                                    if (GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.ContainsKey(i.ParamName))
+                                    _service.CurrentProduct.VisionParams.Remove(i);
+                                    if (_service.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.ContainsKey(i.ParamName))
                                     {
-                                        GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.Remove(i.ParamName);
+                                        _service.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.Remove(i.ParamName);
                                     }
-                                    else if (GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].IconicParameters.ContainsKey(i.ParamName))
+                                    else if (_service.CurrentHProduct.HCamerasDataParm[i.CameraID].IconicParameters.ContainsKey(i.ParamName))
                                     {
-                                        GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].IconicParameters.Remove(i.ParamName);
+                                        _service.CurrentHProduct.HCamerasDataParm[i.CameraID].IconicParameters.Remove(i.ParamName);
                                     }
 
                                 });
@@ -755,12 +759,12 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             if (p != null)
             {
-                if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+                if (_service.MainTaskRunStatus == RunStatus.Run)
                 {
                     IPlatformService.Default.ShowAlertMessage("请先暂停程序", AlertMessageType.Warn);
                     return;
                 }
-                if (GlobalService.CurrentProduct?.Id == p.Id)
+                if (_service.CurrentProduct?.Id == p.Id)
                 {
                     IPlatformService.Default.ShowToastMessage("无法删除当前使用中的产品");
                     return;
@@ -791,7 +795,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand(CanExecute = nameof(CanExecutebyRole))]
         async Task FlagCurrentProduct(object obj)
         {
-            if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+            if (_service.MainTaskRunStatus == RunStatus.Run)
             {
                 IPlatformService.Default.ShowAlertMessage("请先暂停程序", AlertMessageType.Warn);
                 return;
@@ -801,14 +805,14 @@ namespace IModule.FDLPT.ViewModel.Page
             {
                 int id = Products[index].Id;
 
-                if (id != GlobalService.SystemConfig.ProductId)
+                if (id != _service.SystemConfig.ProductId)
                 {
                     await SqlSugarHelper.DB.Updateable<SystemConfig>()
                     .SetColumns(it => it.ProductId == id)//将数据库中的Id更新为选择的Id
-                    .Where(it => it.Id == GlobalService.SystemConfig.Id)
+                    .Where(it => it.Id == _service.SystemConfig.Id)
                     .ExecuteCommandAsync();
 
-                    GlobalService.SystemConfig.ProductId = id;//先不赋值新的ID，用重启程序的方式来生效
+                    _service.SystemConfig.ProductId = id;//先不赋值新的ID，用重启程序的方式来生效
                     CurrentProductName = Products.Find(i => i.Id == id)?.Name;
                     IPlatformService.Default.ShowAlertMessage("当前产品设置成功,重启后生效", AlertMessageType.Success);
                 }

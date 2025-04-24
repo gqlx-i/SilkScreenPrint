@@ -46,9 +46,16 @@ namespace IModule.FDLPT.Log
 
         private void Timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
         {
-            while (channel.Reader.TryRead(out var info))
+            try
             {
-                SqlSugarHelper.DB.Insertable<LogInfo>(info).ExecuteCommand();
+                while (channel.Reader.TryRead(out var info))
+                {
+                    SqlSugarHelper.DB.Insertable<LogInfo>(info).ExecuteCommand();
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().Log(ELogType.Error, ex.Message);
             }
         }
 
@@ -58,28 +65,25 @@ namespace IModule.FDLPT.Log
         /// <param name="type"></param>
         /// <param name="message"></param>
         /// <param name="args"></param>
-        public  void Log(ELogType type, string message, params object?[] args)
+        public void Log(ELogType type, string message, params object?[] args)
         {
             
             switch (type)
             {
                 case ELogType.Info:
-                    IPlatformService.Default.Logger.LogInformation(message, args);
+                    LogInfo(message, args);
                     break;
                 case ELogType.Debug:
-                    IPlatformService.Default.Logger.LogDebug(message, args);
+                    LogDebug(message, args);
                     break;
                 case ELogType.Operation:
-                    IPlatformService.Default.Logger.LogTrace(message, args);
+                    LogOperation(message, args);
                     break;
                 case ELogType.Process:
-                    IPlatformService.Default.Logger.LogInformation(message, args);
+                    LogProcess(message, args);
                     break;
                 case ELogType.Error:
-                    IPlatformService.Default.Logger.LogError(message, args);
-                    break;
-                case ELogType.All:
-                    IPlatformService.Default.Logger.LogInformation(message, args);
+                    LogError(message, args);
                     break;
                 default:
                     break;
@@ -89,6 +93,72 @@ namespace IModule.FDLPT.Log
                 CreateTime = DateTime.Now,
                 Info = string.Format(message, args),
                 Type = type,
+            };
+            channel.Writer.TryWrite(info);
+        }
+
+        public void LogError(string message, params object?[] args)
+        {
+            //写入到日志控件
+            IPlatformService.Default.Logger.LogError(message, args);
+            //通知状态栏显示
+            WeakReferenceMessenger.Default.Send(string.Format(message, args), "InfoChanged");
+            LogInfo info = new LogInfo()
+            {
+                CreateTime = DateTime.Now,
+                Info = string.Format(message, args),
+                Type = ELogType.Error,
+            };
+            channel.Writer.TryWrite(info);
+        }
+        public void LogInfo(string message, params object?[] args)
+        {
+            //写入到日志控件
+            IPlatformService.Default.Logger.LogInformation(message, args);
+            LogInfo info = new LogInfo()
+            {
+                CreateTime = DateTime.Now,
+                Info = string.Format(message, args),
+                Type = ELogType.Info,
+            };
+            channel.Writer.TryWrite(info);
+        }
+        public void LogDebug(string message, params object?[] args)
+        {
+            //写入到日志控件
+            IPlatformService.Default.Logger.LogDebug(message, args);
+            //通知状态栏显示
+            LogInfo info = new LogInfo()
+            {
+                CreateTime = DateTime.Now,
+                Info = string.Format(message, args),
+                Type = ELogType.Debug,
+            };
+            channel.Writer.TryWrite(info);
+        }
+        public void LogOperation(string message, params object?[] args)
+        {
+            //写入到日志控件
+            IPlatformService.Default.Logger.LogTrace(message, args);
+            //通知状态栏显示
+            LogInfo info = new LogInfo()
+            {
+                CreateTime = DateTime.Now,
+                Info = string.Format(message, args),
+                Type = ELogType.Operation,
+            };
+            channel.Writer.TryWrite(info);
+        }
+        public void LogProcess(string message, params object?[] args)
+        {
+            //写入到日志控件
+            IPlatformService.Default.Logger.LogInformation(message, args);
+            //通知状态栏显示
+            LogInfo info = new LogInfo()
+            {
+                CreateTime = DateTime.Now,
+                Info = string.Format(message, args),
+                Type = ELogType.Process,
             };
             channel.Writer.TryWrite(info);
         }

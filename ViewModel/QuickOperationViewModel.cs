@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.MotionControl;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +27,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public  void TurntableAction()
         {
-            ((MotionController)GlobalService.MotionController).RotateTableAsync();
+            ((MotionController)IPlatformService.Default.GetSingleton<IMotionController>()).RotateTableAsync();
         }
         [RelayCommand]
         public void ResetScraperInkBlade()

@@ -92,16 +92,16 @@
             <!--印刷测试-->
             <GroupBox Header="单次印刷" Grid.Column="0" Style="{StaticResource BaseStyle}" Background="White">
                 <UniformGrid Columns="4">
-                    <Button Command="{Binding PrintOnceCommand}" Content="单次印刷"/>
-                    <Button Command="{Binding ScrapingOnceCommand}" Content="单次刮"/>
-                    <Button Command="{Binding ImproveInkPowerCommand}" Content="墨力提升"/>
-                    <Button Command="{Binding InkReturnOnceCommand}" Content="单次回墨"/>
+                    <Button Command="{Binding PrintOnceCommand}" Width="80" Content="单次印刷"/>
+                    <Button Command="{Binding ScrapingOnceCommand}" Width="80" Content="单次刮"/>
+                    <Button Command="{Binding ImproveInkPowerCommand}" Width="80" Content="墨力提升"/>
+                    <Button Command="{Binding InkReturnOnceCommand}" Width="80" Content="单次回墨"/>
                 </UniformGrid>
             </GroupBox>
             <UniformGrid Grid.Column="1" Columns="3">
-                <Button Content="读取" Command="{Binding ReadParamFromPLCCommand}"/>
-                <Button Content="写入" Command="{Binding WriteParamToPLCCommand}"/>
-                <Button Content="退出" Command="{Binding ExitCommand}"/>
+                <Button Content="读取" Width="80" Command="{Binding ReadParamFromPLCCommand}"/>
+                <Button Content="写入" Width="80" Command="{Binding WriteParamToPLCCommand}"/>
+                <Button Content="退出" Width="80" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}"/>
             </UniformGrid>
         </Grid>
     </Grid>

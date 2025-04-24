@@ -1,7 +1,9 @@
-﻿using Microsoft.VisualBasic;
+﻿using IModule.FDLPT.Common;
+using Microsoft.VisualBasic;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
+using System.IO.Ports;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -20,6 +22,7 @@ namespace IModule.FDLPT.DBModel
         /// </summary>
         public int ProductId { get; set; }
 
+        #region PLC
         private string _ip;
         /// <summary>
         /// PLC IP地址
@@ -59,7 +62,9 @@ namespace IModule.FDLPT.DBModel
             get => _readInterval;
             set => SetProperty(ref _readInterval, value);
         }
+        #endregion
 
+        #region 冷水机
         private double _cwmSerialPort;
         /// <summary>
         /// 冷水机串口号
@@ -80,11 +85,11 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _cwmBaudRate, value);
         }
 
-        private string _cwmParity;
+        private Parity _cwmParity;
         /// <summary>
         /// 冷水机奇偶校验
         /// </summary>
-        public string CWMParity
+        public Parity CWMParity
         {
             get => _cwmParity;
             set => SetProperty(ref _cwmParity, value);
@@ -100,16 +105,38 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _cwmDataBits, value);
         }
 
-        private double _cwmStopBits;
+        private StopBits _cwmStopBits;
         /// <summary>
         /// 冷水机停止位
         /// </summary>
-        public double CWMStopBits
+        public StopBits CWMStopBits
         {
             get => _cwmStopBits;
             set => SetProperty(ref _cwmStopBits, value);
         }
 
+        /// <summary>
+        /// 冷水机启用
+        /// </summary>
+        private bool _isCWMEnable;
+        public bool IsCWMEnable
+        {
+            get => _isCWMEnable;
+            set => SetProperty(ref _isCWMEnable, value);
+        }
+
+        /// <summary>
+        /// 冷书机监控启用
+        /// </summary>
+        private bool _isCWMMonitorEnable;
+        public bool IsCWMMonitorEnable
+        {
+            get => _isCWMMonitorEnable;
+            set => SetProperty(ref _isCWMMonitorEnable, value);
+        }
+        #endregion
+
+        #region 测距仪
         private double _altimeterSerialPort;
         /// <summary>
         /// 测高仪串口号
@@ -130,11 +157,11 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _altimeterBaudRate, value);
         }
 
-        private string _altimeterParity;
+        private Parity _altimeterParity;
         /// <summary>
         /// 测高仪奇偶校验
         /// </summary>
-        public string AltimeterParity
+        public Parity AltimeterParity
         {
             get => _altimeterParity;
             set => SetProperty(ref _altimeterParity, value);
@@ -150,14 +177,45 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _altimeterDataBits, value);
         }
 
-        private double _altimeterStopBits;
+        private StopBits _altimeterStopBits;
         /// <summary>
         /// 测高仪停止位
         /// </summary>
-        public double AltimeterStopBits
+        public StopBits AltimeterStopBits
         {
             get => _altimeterStopBits;
             set => SetProperty(ref _altimeterStopBits, value);
         }
+        #endregion
+
+        #region 印刷设置
+        private TableId _inProductTable;
+        /// <summary>
+        /// 印片称重进片台盘
+        /// </summary>
+        public TableId InProductTable
+        {
+            get => _inProductTable;
+            set => SetProperty(ref _inProductTable, value);
+        }
+        private bool _tableMissCornerDetect;
+        /// <summary>
+        /// 台面缺角检测
+        /// </summary>
+        public bool TableMissCornerDetect
+        {
+            get => _tableMissCornerDetect;
+            set => SetProperty(ref _tableMissCornerDetect, value);
+        }
+        private bool _sizeDetect;
+        /// <summary>
+        /// 尺寸检测
+        /// </summary>
+        public bool SizeDetect
+        {
+            get => _sizeDetect;
+            set => SetProperty(ref _sizeDetect, value);
+        }
+        #endregion
     }
 }

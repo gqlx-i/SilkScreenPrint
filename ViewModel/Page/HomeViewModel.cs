@@ -18,7 +18,10 @@ namespace IModule.FDLPT.ViewModel.Page
         private bool _isDebugMode = false;
 
         CancellationTokenSource cts = new CancellationTokenSource();
-        public HomeViewModel()
+
+        GlobalService _service;
+        AlarmManager _alarmManager;
+        public HomeViewModel(GlobalService service, AlarmManager alarmManager)
         {
             IPlatformService.Default.ModuleActionsRegister(0, OnModuleSwitched, OnInit, OnRelease);
             ProcessController _processController = new ProcessController();
@@ -27,9 +30,10 @@ namespace IModule.FDLPT.ViewModel.Page
                 _processController.RunProcessAsync(cts.Token);
             }
 
-            SingletonRegistry.RegisterSingletons();
-            AlarmManager.GetInstance().AlarmOccur += AlarmOccur;
-            AlarmManager.GetInstance().AlarmHandled += AlarmHandled;
+            _service = service;
+            _alarmManager = alarmManager;
+            _alarmManager.AlarmOccur += AlarmOccur;
+            _alarmManager.AlarmHandled += AlarmHandled;
         }
 
         public void OnModuleSwitched(bool isSwitch)
@@ -50,13 +54,12 @@ namespace IModule.FDLPT.ViewModel.Page
             InitialCameras();
 
             //PLC连接
-            GlobalService.PLC.ConnectStatusChanged += MachineStatuChanged;
+            _service.PLC.ConnectStatusChanged += MachineStatuChanged;
             progress.Report(ISplashInfo.CreateInstance(50, "PLC加载"));
-            GlobalService.PLC.ConnectServer();
+            _service.PLC.ConnectServer();
 
-            //初始化报警与日志
-            AlarmManager.GetInstance();
             LogManager.GetInstance();
+            SingletonRegistry.RegisterSingletons();
         }
 
         public void OnRelease()
@@ -65,10 +68,10 @@ namespace IModule.FDLPT.ViewModel.Page
             LogManager.GetInstance().Log(ELogType.Operation, "模块释放");
             cts.Cancel();
             cts.Dispose();
-            AlarmManager.GetInstance().AlarmOccur -= AlarmOccur;
-            AlarmManager.GetInstance().AlarmHandled -= AlarmHandled;
-            GlobalService.Cameras.ForEach(o => o.Close());
-            GlobalService.PLC.ConnectClose();
+            _alarmManager.AlarmOccur -= AlarmOccur;
+            _alarmManager.AlarmHandled -= AlarmHandled;
+            _service.Cameras.ForEach(o => o.Close());
+            _service.PLC.ConnectClose();
 
             //关闭单例窗口
             HelperWindowModel.GetInstance().CloseWindow();
@@ -103,43 +106,43 @@ namespace IModule.FDLPT.ViewModel.Page
         public void InitialCameras()
         {
             //连接相机
-            if (GlobalService.CameraParamList.Count > 0)
+            if (_service.CameraParamList.Count > 0)
             {
-                GlobalService.Cameras = Enumerable.Range(0, GlobalService.CameraParamList.Count).Select(o => new DaHuaCamera()).ToList();
+                _service.Cameras = Enumerable.Range(0, _service.CameraParamList.Count).Select(o => new DaHuaCamera()).ToList();
                 List<IMV_DeviceInfo> cameralist = DaHuaCamera.SearchDevices().Content;
 
                 if (cameralist == null)
                 {
-                    GlobalService.CameraParamList.ForEach(o => IPlatformService.Default.SetMachineStatus(o.Name, MachineConnectStatus.Disconnect));
+                    _service.CameraParamList.ForEach(o => IPlatformService.Default.SetMachineStatus(o.Name, MachineConnectStatus.Disconnect));
                     return;
                 }
 
-                Parallel.For(0, GlobalService.CameraParamList.Count, (i) => {
+                Parallel.For(0, _service.CameraParamList.Count, (i) => {
                     ////监控相机状态
 
-                    GlobalService.Cameras[i].CameraStatuChanged += MachineStatuChanged;
+                    _service.Cameras[i].CameraStatuChanged += MachineStatuChanged;
                     //打开相机
-                    int index = cameralist.FindIndex(o => o.cameraName == GlobalService.CameraParamList[i].Name);
+                    int index = cameralist.FindIndex(o => o.cameraName == _service.CameraParamList[i].Name);
 
                     if (index > -1)
                     {
-                        var op = GlobalService.Cameras[i].AddCameraInfo(cameralist[index]).SetCameraParm(GlobalService.CameraParamList[i]).Open();
+                        var op = _service.Cameras[i].AddCameraInfo(cameralist[index]).SetCameraParm(_service.CameraParamList[i]).Open();
 
                         if (op != null && op.IsSuccess)
                         {
-                            IPlatformService.Default.SetMachineStatus(GlobalService.CameraParamList[i].Name, MachineConnectStatus.Connecting);
-                            LogManager.GetInstance().Log( ELogType.Info, $"相机{GlobalService.CameraParamList[i].Name}:已打开");
+                            IPlatformService.Default.SetMachineStatus(_service.CameraParamList[i].Name, MachineConnectStatus.Connecting);
+                            LogManager.GetInstance().Log( ELogType.Info, $"相机{_service.CameraParamList[i].Name}:已打开");
                         }
                         else
                         {
-                            IPlatformService.Default.SetMachineStatus(GlobalService.CameraParamList[i].Name, MachineConnectStatus.Disconnect);
-                            LogManager.GetInstance().Log(ELogType.Info, $"相机{GlobalService.CameraParamList[i].Name}:打开失败:{op?.Message}");
+                            IPlatformService.Default.SetMachineStatus(_service.CameraParamList[i].Name, MachineConnectStatus.Disconnect);
+                            LogManager.GetInstance().Log(ELogType.Info, $"相机{_service.CameraParamList[i].Name}:打开失败:{op?.Message}");
                         }
                     }
                     else
                     {
-                        IPlatformService.Default.SetMachineStatus(GlobalService.CameraParamList[i].Name, MachineConnectStatus.Disconnect);
-                        LogManager.GetInstance().Log(ELogType.Info, $"未找到相机：{GlobalService.CameraParamList[i].Name}");
+                        IPlatformService.Default.SetMachineStatus(_service.CameraParamList[i].Name, MachineConnectStatus.Disconnect);
+                        LogManager.GetInstance().Log(ELogType.Info, $"未找到相机：{_service.CameraParamList[i].Name}");
                     }
                 });
 
@@ -208,7 +211,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         public void ResetMachine()
         {
-            GlobalService.PLC.Write<bool>("ns=2;s=通道 1.设备 2.reset", true);
+            _service.PLC.Write<bool>("ns=2;s=通道 1.设备 2.reset", true);
         }
         /// <summary>
         /// 切换调试模式
@@ -265,9 +268,10 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             try
             {
+
                 //HWindow.AttachBackgroundToWindow(new HImage(@"C:\Users\Lenovo\Downloads\modified_image_corrected.png"));
 
-                //HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
+                HelperWindowModel.GetInstance().Show<FindCameraView>();
             }
             catch (Exception ex)
             {

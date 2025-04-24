@@ -16,6 +16,7 @@ namespace IModule.FDLPT.ViewModel.Page
 
         [ObservableProperty]
         bool canSelectCamera = true;
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
 
         /// <summary>
         /// 选中相机的序号
@@ -48,7 +49,7 @@ namespace IModule.FDLPT.ViewModel.Page
                 {
                     if (value)
                     {
-                        GlobalService.Cameras[SelectedCameraParmID].SetContinueMode();
+                        _service.Cameras[SelectedCameraParmID].SetContinueMode();
                         if (SetVideoMode())
                         {
                             SetProperty(ref isVideMode, value);
@@ -58,10 +59,10 @@ namespace IModule.FDLPT.ViewModel.Page
                     else
                     {
 
-                        GlobalService.Cameras[SelectedCameraParmID].SetTriggerMode();
-                        GlobalService.Cameras[SelectedCameraParmID].SetTriggerSource("Software");
+                        _service.Cameras[SelectedCameraParmID].SetTriggerMode();
+                        _service.Cameras[SelectedCameraParmID].SetTriggerSource("Software");
 
-                        GlobalService.Cameras[SelectedCameraParmID].SetExposureTime(GlobalService.CameraParamList[SelectedCameraParmID].ExposureDefault);
+                        _service.Cameras[SelectedCameraParmID].SetExposureTime(_service.CameraParamList[SelectedCameraParmID].ExposureDefault);
                         SetProperty(ref isVideMode, value);
                         CanSelectCamera = !value;
 
@@ -88,7 +89,7 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             IPlatformService.Default.OnLogionChanged -= OnLogionChanged;
             IPlatformService.Default.OnLogionChanged += OnLogionChanged;
-            ExposureValueList = GlobalService.CameraParamList[SelectedCameraParmID].ExposureList.Select(i => new ValueBox<double>(i)).ToList();
+            ExposureValueList = _service.CameraParamList[SelectedCameraParmID].ExposureList.Select(i => new ValueBox<double>(i)).ToList();
         }
 
         partial void OnIsShowCorssLineChanged(bool? value)
@@ -111,15 +112,15 @@ namespace IModule.FDLPT.ViewModel.Page
             {
                 return;
             }
-            if (ExposureValueList.Count < GlobalService.CameraParamList[value].ExposureList.Count)
+            if (ExposureValueList.Count < _service.CameraParamList[value].ExposureList.Count)
             {
-                ExposureValueList = GlobalService.CameraParamList[value].ExposureList.Select(i => new ValueBox<double>(i)).ToList();
+                ExposureValueList = _service.CameraParamList[value].ExposureList.Select(i => new ValueBox<double>(i)).ToList();
             }
-            if (ExposureValueList.Count == GlobalService.CameraParamList[value].ExposureList.Count)
+            if (ExposureValueList.Count == _service.CameraParamList[value].ExposureList.Count)
             {
                 for (int i = 0; i < ExposureValueList.Count; i++)
                 {
-                    ExposureValueList[i].Value = GlobalService.CameraParamList[value].ExposureList[i];
+                    ExposureValueList[i].Value = _service.CameraParamList[value].ExposureList[i];
                 }
             }
             hWindow?.DetachBackgroundFromWindow();
@@ -142,32 +143,32 @@ namespace IModule.FDLPT.ViewModel.Page
         async Task SaveCameraParm()
         {
 
-            if (GlobalService.MainTaskRunStatus == RunStatus.Run)
+            if (_service.MainTaskRunStatus == RunStatus.Run)
             {
                 IPlatformService.Default.ShowToastMessage("请先暂停软件");
                 return;
             }
 
-            GlobalService.CameraParamList[SelectedCameraParmID].ExposureDefault = CameraParmList[SelectedCameraParmID].ExposureDefault;
-            GlobalService.CameraParamList[SelectedCameraParmID].AcquisitionFrameRate = CameraParmList[SelectedCameraParmID].AcquisitionFrameRate;
-            GlobalService.CameraParamList[SelectedCameraParmID].AnalogGain = CameraParmList[SelectedCameraParmID].AnalogGain;
-            GlobalService.CameraParamList[SelectedCameraParmID].ReverseX = CameraParmList[SelectedCameraParmID].ReverseX;
-            GlobalService.CameraParamList[SelectedCameraParmID].ReverseY = CameraParmList[SelectedCameraParmID].ReverseY;
-            GlobalService.CameraParamList[SelectedCameraParmID].TriggerDelay = CameraParmList[SelectedCameraParmID].TriggerDelay;
-            GlobalService.CameraParamList[SelectedCameraParmID].Height = CameraParmList[SelectedCameraParmID].Height;
-            GlobalService.CameraParamList[SelectedCameraParmID].LineRate = CameraParmList[SelectedCameraParmID].LineRate;
-            GlobalService.CameraParamList[SelectedCameraParmID].ExposureList = ExposureValueList.Select(i => i.Value).ToList();
-            GlobalService.CameraParamList[SelectedCameraParmID].PreDivider = CameraParmList[SelectedCameraParmID].PreDivider;
-            GlobalService.CameraParamList[SelectedCameraParmID].Multiplier = CameraParmList[SelectedCameraParmID].Multiplier;
-            GlobalService.CameraParamList[SelectedCameraParmID].PostDivider = CameraParmList[SelectedCameraParmID].PostDivider;
+            _service.CameraParamList[SelectedCameraParmID].ExposureDefault = CameraParmList[SelectedCameraParmID].ExposureDefault;
+            _service.CameraParamList[SelectedCameraParmID].AcquisitionFrameRate = CameraParmList[SelectedCameraParmID].AcquisitionFrameRate;
+            _service.CameraParamList[SelectedCameraParmID].AnalogGain = CameraParmList[SelectedCameraParmID].AnalogGain;
+            _service.CameraParamList[SelectedCameraParmID].ReverseX = CameraParmList[SelectedCameraParmID].ReverseX;
+            _service.CameraParamList[SelectedCameraParmID].ReverseY = CameraParmList[SelectedCameraParmID].ReverseY;
+            _service.CameraParamList[SelectedCameraParmID].TriggerDelay = CameraParmList[SelectedCameraParmID].TriggerDelay;
+            _service.CameraParamList[SelectedCameraParmID].Height = CameraParmList[SelectedCameraParmID].Height;
+            _service.CameraParamList[SelectedCameraParmID].LineRate = CameraParmList[SelectedCameraParmID].LineRate;
+            _service.CameraParamList[SelectedCameraParmID].ExposureList = ExposureValueList.Select(i => i.Value).ToList();
+            _service.CameraParamList[SelectedCameraParmID].PreDivider = CameraParmList[SelectedCameraParmID].PreDivider;
+            _service.CameraParamList[SelectedCameraParmID].Multiplier = CameraParmList[SelectedCameraParmID].Multiplier;
+            _service.CameraParamList[SelectedCameraParmID].PostDivider = CameraParmList[SelectedCameraParmID].PostDivider;
 
             //更新数据
-            await SqlSugarHelper.DB.Storageable(GlobalService.CameraParamList[SelectedCameraParmID]).ExecuteCommandAsync();//新版才支持
+            await SqlSugarHelper.DB.Storageable(_service.CameraParamList[SelectedCameraParmID]).ExecuteCommandAsync();//新版才支持
                                                                                                                                   //将参数设置到相机中
-            if (GlobalService.Cameras?[SelectedCameraParmID].IsConnected == true)
+            if (_service.Cameras?[SelectedCameraParmID].IsConnected == true)
             {
-                var currentCameraParam = GlobalService.CameraParamList[SelectedCameraParmID];
-                var cam = GlobalService.Cameras?[SelectedCameraParmID];
+                var currentCameraParam = _service.CameraParamList[SelectedCameraParmID];
+                var cam = _service.Cameras?[SelectedCameraParmID];
                 cam = cam!.SetCameraParm(currentCameraParam);
                 cam.SetGain(currentCameraParam.AnalogGain);
                 cam.SetAcquisitionFrameRate(currentCameraParam.AcquisitionFrameRate);
@@ -184,21 +185,21 @@ namespace IModule.FDLPT.ViewModel.Page
             if (selctedExposureIndex >= 0 && selctedExposureIndex < ExposureValueList.Count + 1)
             {
                 var exposureCurrent = -1d;
-                var op1 = GlobalService.Cameras![SelectedCameraParmID].GetExposure();
+                var op1 = _service.Cameras![SelectedCameraParmID].GetExposure();
                 if (op1.IsSuccess)
                 {
                     exposureCurrent = op1.Content;
                 }
                 //默认曝光值
-                var exposure = GlobalService.CameraParamList[SelectedCameraParmID].ExposureDefault;
+                var exposure = _service.CameraParamList[SelectedCameraParmID].ExposureDefault;
 
 
                 if (selctedExposureIndex > 0)
                 {
-                    exposure = GlobalService.CameraParamList[SelectedCameraParmID].ExposureList[selctedExposureIndex - 1];
+                    exposure = _service.CameraParamList[SelectedCameraParmID].ExposureList[selctedExposureIndex - 1];
 
                 }
-                var res = GlobalService.Cameras![SelectedCameraParmID].ReadSoftTriggerHImageWithExposureTime(exposure);
+                var res = _service.Cameras![SelectedCameraParmID].ReadSoftTriggerHImageWithExposureTime(exposure);
                 if (res.IsSuccess)
                 {
                     hWindow?.DetachBackgroundFromWindow();
@@ -208,12 +209,12 @@ namespace IModule.FDLPT.ViewModel.Page
                 }
                 else
                 {
-                    IPlatformService.Default.ShowToastMessage($"{GlobalService.CameraParamList[SelectedCameraParmID].Name}采集图像失败:{res.Message}");
-                    LogManager.GetInstance().Log(ELogType.Error, $"{GlobalService.CameraParamList[SelectedCameraParmID].Name}采集图像失败:{res.Message}");
+                    IPlatformService.Default.ShowToastMessage($"{_service.CameraParamList[SelectedCameraParmID].Name}采集图像失败:{res.Message}");
+                    LogManager.GetInstance().Log(ELogType.Error, $"{_service.CameraParamList[SelectedCameraParmID].Name}采集图像失败:{res.Message}");
                 }
                 if (exposureCurrent > -1)
                 {
-                    GlobalService.Cameras![SelectedCameraParmID].SetExposureTime(exposureCurrent);//复原曝光值
+                    _service.Cameras![SelectedCameraParmID].SetExposureTime(exposureCurrent);//复原曝光值
                 }
 
             }
@@ -272,13 +273,13 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             for (int i = 0; i < CameraParmList.Count; i++)
             {
-                CameraParmList[i].ExposureDefault = GlobalService.CameraParamList[i].ExposureDefault;
-                CameraParmList[i].AcquisitionFrameRate = GlobalService.CameraParamList[i].AcquisitionFrameRate;
-                CameraParmList[i].AnalogGain = GlobalService.CameraParamList[i].AnalogGain;
-                CameraParmList[i].ReverseX = GlobalService.CameraParamList[i].ReverseX;
-                CameraParmList[i].ReverseY = GlobalService.CameraParamList[i].ReverseY;
-                CameraParmList[i].TriggerDelay = GlobalService.CameraParamList[i].TriggerDelay;
-                CameraParmList[i].ExposureList = GlobalService.CameraParamList[i].ExposureList;
+                CameraParmList[i].ExposureDefault = _service.CameraParamList[i].ExposureDefault;
+                CameraParmList[i].AcquisitionFrameRate = _service.CameraParamList[i].AcquisitionFrameRate;
+                CameraParmList[i].AnalogGain = _service.CameraParamList[i].AnalogGain;
+                CameraParmList[i].ReverseX = _service.CameraParamList[i].ReverseX;
+                CameraParmList[i].ReverseY = _service.CameraParamList[i].ReverseY;
+                CameraParmList[i].TriggerDelay = _service.CameraParamList[i].TriggerDelay;
+                CameraParmList[i].ExposureList = _service.CameraParamList[i].ExposureList;
             }
             for (int i = 0; i < ExposureValueList.Count; i++)
             {
@@ -303,7 +304,7 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             //因为视频模式的本质也是循环调用ReadHImage（）方法，ReadHImage（）方法内部使用的是软触发模式,所以此处应该要打开触发模式,并设置为软触发源
 
-            // var res2 = GlobalService.CameraList![SelectedCameraParmID].SetTriggerSource(MV_CAM_TRIGGER_SOURCE.MV_TRIGGER_SOURCE_SOFTWARE);
+            // var res2 = _service.CameraList![SelectedCameraParmID].SetTriggerSource(MV_CAM_TRIGGER_SOURCE.MV_TRIGGER_SOURCE_SOFTWARE);
             //if (res2.IsSuccess)
             //{
             //开始采集图像
@@ -317,12 +318,12 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
 
                     //默认曝光值
-                    var exposure = GlobalService.CameraParamList[SelectedCameraParmID].ExposureDefault;
+                    var exposure = _service.CameraParamList[SelectedCameraParmID].ExposureDefault;
                     if (SelectedExposureIndex > 0)
                     {
-                        exposure = GlobalService.CameraParamList[SelectedCameraParmID].ExposureList[SelectedExposureIndex - 1];
+                        exposure = _service.CameraParamList[SelectedCameraParmID].ExposureList[SelectedExposureIndex - 1];
                     }
-                    var res = GlobalService.Cameras![SelectedCameraParmID].ReadHImageWithExposureTime(exposure);
+                    var res = _service.Cameras![SelectedCameraParmID].ReadHImageWithExposureTime(exposure);
                     if (res.IsSuccess)
                     {
                         //hWindow.GetPart(out HTuple row1, out HTuple column1, out HTuple row2, out HTuple column2);
@@ -338,7 +339,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     else
                     {
                         Task.Delay(100).Wait();
-                        LogManager.GetInstance().Log(ELogType.Error, $"{GlobalService.CameraParamList[SelectedCameraParmID].Name}采集图像失败:{res.Message}");
+                        LogManager.GetInstance().Log(ELogType.Error, $"{_service.CameraParamList[SelectedCameraParmID].Name}采集图像失败:{res.Message}");
                     }
 
                 }
@@ -347,8 +348,8 @@ namespace IModule.FDLPT.ViewModel.Page
             //}
             //else
             //{
-            //    IPlatformService.Default.ShowToastMessage($"{GlobalService.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
-            //    MasterUtils.Log.StandardizedLog.Logger.LogError($"{GlobalService.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
+            //    IPlatformService.Default.ShowToastMessage($"{_service.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
+            //    MasterUtils.Log.StandardizedLog.Logger.LogError($"{_service.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
             //    return false;
             //}
 
@@ -360,15 +361,15 @@ namespace IModule.FDLPT.ViewModel.Page
         /// <returns></returns>
         private bool SetTriggerMode()
         {
-            var res2 = GlobalService.Cameras![SelectedCameraParmID].SetTriggerSource("");
+            var res2 = _service.Cameras![SelectedCameraParmID].SetTriggerSource("");
             if (res2.IsSuccess)
             {
                 return true;
             }
             else
             {
-                IPlatformService.Default.ShowToastMessage($"{GlobalService.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"{GlobalService.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
+                IPlatformService.Default.ShowToastMessage($"{_service.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
+                LogManager.GetInstance().Log(ELogType.Error, $"{_service.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
                 return false;
             }
         }
@@ -381,15 +382,15 @@ namespace IModule.FDLPT.ViewModel.Page
 
             hWindow = e.HalconWindow;
             HImage initImage = new HImage();
-            initImage.GenImageConst("byte", (int)GlobalService.CameraParamList[SelectedCameraParmID].Width, (int)GlobalService.CameraParamList[SelectedCameraParmID].Height);
+            initImage.GenImageConst("byte", (int)_service.CameraParamList[SelectedCameraParmID].Width, (int)_service.CameraParamList[SelectedCameraParmID].Height);
             //该算子可以使图像默认居中显示
-            e.HalconWindow.SetPart(0, 0, (int)GlobalService.CameraParamList[SelectedCameraParmID].Width - 1, (int)GlobalService.CameraParamList[SelectedCameraParmID].Height - 1);
+            e.HalconWindow.SetPart(0, 0, (int)_service.CameraParamList[SelectedCameraParmID].Width - 1, (int)_service.CameraParamList[SelectedCameraParmID].Height - 1);
             e.HalconWindow.DetachBackgroundFromWindow();
             e.HalconWindow.AttachBackgroundToWindow(initImage);
             initImage?.Dispose();
 
-            int width = (int)GlobalService.CameraParamList[SelectedCameraParmID].Width;
-            int height = (int)GlobalService.CameraParamList[SelectedCameraParmID].Height;
+            int width = (int)_service.CameraParamList[SelectedCameraParmID].Width;
+            int height = (int)_service.CameraParamList[SelectedCameraParmID].Height;
 
             HRegion hRegion = new HRegion();//竖向线条
             hRegion.GenRegionLine(0, width / 2, height, width / 2);

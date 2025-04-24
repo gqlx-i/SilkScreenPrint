@@ -12,15 +12,19 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <ObjectDataProvider x:Key="LogType" MethodName="GetValues" ObjectType="{x:Type log:ELogType}">
-                <ObjectDataProvider.MethodParameters>
-                    <x:Type Type="log:ELogType"/>
-                </ObjectDataProvider.MethodParameters>
-            </ObjectDataProvider>
+            <ObjectDataProvider.MethodParameters>
+                <x:Type Type="log:ELogType"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:LogViewModel/>
     </UserControl.DataContext>
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
         <TabControl>
             <TabItem Header="实时日志">
                 <mcs:LogControl Grid.Row="1" Margin="2" />
@@ -56,5 +60,8 @@
                 </Grid>
             </TabItem>
         </TabControl>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Width="100"/>
+        </StackPanel>
     </Grid>
 </UserControl>

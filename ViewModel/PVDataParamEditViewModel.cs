@@ -261,7 +261,7 @@ namespace IModule.FDLPT.ViewModel
                     }
                     //保存数据
                     var items = new List<VisionParam>();
-                    foreach(var cam in GlobalService.CameraParamList)
+                    foreach(var cam in IPlatformService.Default.GetSingleton<GlobalService>().CameraParamList)
                     {
                         var item = new VisionParam()
                         {

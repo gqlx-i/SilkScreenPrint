@@ -2,6 +2,7 @@
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.Timers;
@@ -44,7 +45,7 @@ namespace IModule.FDLPT.PLC
         {
             try
             {
-                var op = await GlobalService.PLC.ReadAsync<T>(_addr);
+                var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(_addr);
                 if (op != null && op.IsSuccess)
                 {
                     var newValue = op.Content;
@@ -102,7 +103,7 @@ namespace IModule.FDLPT.PLC
             {
                 foreach (var item in dataInfos)
                 {
-                    var op = await GlobalService.PLC.ReadAsync<T>(item.ByteAddr);
+                    var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(item.ByteAddr);
                     if (op != null && op.IsSuccess)
                     {
                         var newValue = op.Content;

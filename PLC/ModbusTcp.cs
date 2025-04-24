@@ -36,8 +36,8 @@ namespace IModule.FDLPT.PLC
         public ModbusTcp()
         {
             // 配置Modbus通信参数
-            modbusTcpNet.IpAddress = IPAddr;
-            modbusTcpNet.Port = Port;
+            modbusTcpNet.IpAddress = IPAddr.Value;
+            modbusTcpNet.Port = Port.Value;
             modbusTcpNet.Station = 1;
             modbusTcpNet.AddressStartWithZero = true;
             modbusTcpNet.IsCheckMessageId = true;

@@ -82,9 +82,9 @@
                 </GroupBox>
                 <GroupBox Header="交互操作" Style="{StaticResource BaseStyle}" Background="White">
                     <UniformGrid Rows="1">
-                        <Button Command="{Binding WriteAllToPLCCommand}" Content="一键下发"/>
-                        <Button Command="{Binding ReadAllFromPLCCommand}" Content="一键上传"/>
-                        <Button Command="{Binding ExitCommand}" Content="返回"/>
+                        <Button Command="{Binding WriteAllToPLCCommand}" Width="100" Height="40" Content="一键下发"/>
+                        <Button Command="{Binding ReadAllFromPLCCommand}" Width="100" Height="40" Content="一键上传"/>
+                        <Button Command="{Binding ExitCommand}" Width="100" Height="40" Content="返回"/>
                     </UniformGrid>
                 </GroupBox>
             </UniformGrid>

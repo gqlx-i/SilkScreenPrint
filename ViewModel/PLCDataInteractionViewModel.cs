@@ -16,10 +16,12 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private List<ObjectSelect<string>> _pLCDataItems;
 
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+
         public PLCDataInteractionViewModel()
         {
             //工艺参数
-            var item = GlobalService.PrintParamSet;
+            var item = _service.PrintParamSet;
             var print_param = new LabelData<List<LabelDataBase>>();
             print_param.Label = "印刷头" + item.Side;
             print_param.Data = new List<LabelDataBase>();

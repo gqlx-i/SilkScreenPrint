@@ -49,6 +49,7 @@
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua" Version="1.5.375.457" />
     <PackageReference Include="SqlSugarCoreNoDrive" Version="5.1.4.188" />
     <PackageReference Include="System.Drawing.Common" Version="9.0.4" />
+    <PackageReference Include="System.IO.Ports" Version="9.0.4" />
     <PackageReference Include="System.Reactive" Version="6.0.1" />
   </ItemGroup>
 
@@ -101,6 +102,14 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>Lang.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EditorConfigFiles Remove="D:\hpc\NewPlate\IModule.FDLPT\ViewModel\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="D:\hpc\NewPlate\IModule.FDLPT\ViewModel\.editorconfig" />
   </ItemGroup>
 
 </Project>

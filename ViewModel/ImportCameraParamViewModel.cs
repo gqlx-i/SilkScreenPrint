@@ -2,6 +2,7 @@
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,8 @@ namespace IModule.FDLPT.ViewModel
         /// <summary>
         /// 相机列表
         /// </summary>
-        public List<CameraParamInfo> Lists { get; } = GlobalService.CameraParamList.Select(i => new CameraParamInfo() { CameraID = i.ParamID, CameraName = i.Name }).ToList();
+        public List<CameraParamInfo> Lists { get; }
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
 
         /// <summary>
         /// 异常消息
@@ -25,8 +27,13 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         string errorMsg = string.Empty;
 
-        [RelayCommand]
+        public ImportCameraParamViewModel()
+        {
+            Lists = _service.CameraParamList.Select(i => new CameraParamInfo() { CameraID = i.ParamID, CameraName = i.Name }).ToList();
+        }
 
+
+        [RelayCommand]
         void LoadFiles()
         {
 
@@ -125,7 +132,7 @@ namespace IModule.FDLPT.ViewModel
 
                             temp.ReadCamPar(i.ParamPath);
                             var byte_temp = (byte[])temp.SerializeCamPar();
-                            var item = GlobalService.CurrentProduct?.VisionParams.Find(j => j.CameraID == i.CameraID && j.ParamName == "CamParam" && j.ParamType == EDataType.HCamPar);
+                            var item = _service.CurrentProduct?.VisionParams.Find(j => j.CameraID == i.CameraID && j.ParamName == "CamParam" && j.ParamType == EDataType.HCamPar);
                             if (item is not null)
                             {
                                 item.ParamValue = byte_temp;
@@ -136,9 +143,9 @@ namespace IModule.FDLPT.ViewModel
 
 
 
-                                if (GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.ContainsKey("CamParam"))
+                                if (_service.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters.ContainsKey("CamParam"))
                                 {
-                                    GlobalService.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters["CamParam"] = temp;
+                                    _service.CurrentHProduct.HCamerasDataParm[i.CameraID].ControlParameters["CamParam"] = temp;
                                 }
 
                             }

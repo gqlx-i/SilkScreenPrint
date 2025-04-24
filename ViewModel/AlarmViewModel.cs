@@ -1,6 +1,8 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using LiveChartsCore;
+using LiveChartsCore.Kernel;
 using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -9,6 +11,7 @@ using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using Axis = LiveChartsCore.SkiaSharpView.Axis;
 
 namespace IModule.FDLPT.ViewModel
@@ -60,8 +63,10 @@ namespace IModule.FDLPT.ViewModel
             Series = new ISeries[] { new ColumnSeries<int>() { Values = new int[] { },
                 DataLabelsFormatter = (o)=> o.ToString(),
                 DataLabelsPosition = DataLabelsPosition.Top,
-                XToolTipLabelFormatter = (x)=> $"ErrorCode:{x.Model}",
-                YToolTipLabelFormatter = (y)=> $"Counts:{y.Model}" } };
+                // 修改 X 轴提示格式化器
+                XToolTipLabelFormatter = (x) => $"ErrorCode: {HistoryAlarmsChart.Keys.ElementAt((int)x.Index)}",
+                YToolTipLabelFormatter = (y) => $"Counts: {HistoryAlarmsChart.Values.ElementAt((int)y.Index)}",
+            } };
 
             XAxes = new Axis[]
             {
@@ -105,14 +110,40 @@ namespace IModule.FDLPT.ViewModel
 
         private void UpdateAlarmChart()
         {
-            HistoryAlarmsChart = HistoryAlarms.GroupBy(o => o.ErrorCode) //根据字段分组
-                     .OrderBy((o)=>o.Key)
-                     .ToDictionary(
-                         group => group.Key.ToString(),
-                         group => group.Count()
-                     );
-            Series[0].Values = HistoryAlarmsChart.Values;
-            XAxes[0].Labels = HistoryAlarmsChart.Keys.ToList();
+            //HistoryAlarmsChart = HistoryAlarms.GroupBy(o => o.ErrorCode) //根据字段分组
+            //         .OrderBy((o)=>o.Key)
+            //         .ToDictionary(
+            //             group => group.Key.ToString(),
+            //             group => group.Count()
+            //         );
+            //Series[0].Values = HistoryAlarmsChart.Values;
+            //XAxes[0].Labels = HistoryAlarmsChart.Keys.ToList();
+            try
+            {
+                // 更新报警统计
+                HistoryAlarmsChart = HistoryAlarms.GroupBy(o => o.ErrorCode)
+                         .OrderBy((o) => o.Key)
+                         .ToDictionary(
+                             group => group.Key.ToString(),
+                             group => group.Count()
+                         );
+                // 更新坐标轴
+                if (HistoryAlarmsChart.Any())
+                {
+                    Series[0].Values = HistoryAlarmsChart.Values;
+                    XAxes[0].Labels = HistoryAlarmsChart.Keys.ToList();
+                }
+                else
+                {
+                    Series[0].Values = new List<int> { 0 };
+                    XAxes[0].Labels = new List<string> { "0" };
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().Log(ELogType.Error,
+                    $"更新报警图表失败: {ex.Message}");
+            }
         }
         
         [RelayCommand]
@@ -159,6 +190,15 @@ namespace IModule.FDLPT.ViewModel
             QueryKey = string.Empty;
             EndDateTime = DateTime.Now;
             StartDateTime = DateTime.MinValue;
+        }
+
+        /// <summary>
+        /// 关闭窗口
+        /// </summary>
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
         }
     }
 }

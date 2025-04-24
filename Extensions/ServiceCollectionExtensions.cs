@@ -1,7 +1,11 @@
-﻿using IModule.FDLPT.Modules.Pages;
+﻿using IModule.FDLPT.Alarm;
+using IModule.FDLPT.Common;
+using IModule.FDLPT.Modules.Pages;
 using IModule.FDLPT.Modules.QuickAccessToolBar;
 using IModule.FDLPT.Modules.Ribbon;
 using IModule.FDLPT.Modules.StatusBar;
+using IModule.FDLPT.MotionControl;
+using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using IModule.FDLPT.View.Page;
 using IModule.FDLPT.View.QuickAccessToolBar;
@@ -12,8 +16,10 @@ using IModule.FDLPT.ViewModel.Page;
 using IModule.FDLPT.ViewModel.QuickAccessToolBar;
 using IModule.FDLPT.ViewModel.Ribbon;
 using IModule.FDLPT.ViewModel.StatusBar;
+using IModule.FDLPT.Vision;
 using Master.Core.Module;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Logging;
 using System.Diagnostics;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -38,6 +44,13 @@ public static class ServiceCollectionExtensions
     {
         //加载LiveChartsCore.SkiaSharpView.WPF.dll
         Debug.WriteLine(typeof(LiveChartsCore.SkiaSharpView.WPF.Chart).Name);
+
+        services.AddSingleton<GlobalService>();
+        services.AddSingleton<IPLC, OPC>();
+        services.AddSingleton<AlarmManager>();
+        //services.AddSingleton<LogHelper>();
+        services.AddSingleton<VisionHelper>();
+        services.AddSingleton<IMotionController, MotionController>();
 
         //注册页面
         services.AddSingleton<HomeView>();

@@ -16,9 +16,11 @@ namespace IModule.FDLPT.MotionControl
 {
     public class MotionController : IMotionController
     {
-        private IPLC _plc = GlobalService.PLC;
-
-
+        IPLC _plc;
+        public MotionController(IPLC plc)
+        {
+            _plc = plc;
+        }
         /// <summary>
         /// 绝对运动
         /// </summary>

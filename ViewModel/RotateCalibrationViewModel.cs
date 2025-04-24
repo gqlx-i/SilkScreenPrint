@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using Master.Core.Module;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class RotateCalibrationViewModel : ObservableRecipient
     {
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "RotateCalibrationData.json");
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
         private RotateCalibrationData _currentRotateCalibrationData;
@@ -27,7 +29,7 @@ namespace IModule.FDLPT.ViewModel
         public RotateCalibrationViewModel()
         {
             // 初始化当前标定数据
-            CurrentRotateCalibrationData = GlobalService.CameraCalibrationData.CamToRotateCalibration;
+            CurrentRotateCalibrationData = _service.CameraCalibrationData.CamToRotateCalibration;
         }
         #region Method
         /// <summary>
@@ -292,10 +294,10 @@ namespace IModule.FDLPT.ViewModel
                 // 更新全局数据
                 if (CurrentRotateCalibrationData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToRotateCalibration = CurrentRotateCalibrationData;
+                    _service.CameraCalibrationData.CamToRotateCalibration = CurrentRotateCalibrationData;
                 }
 
-                var jsonData = JsonConvert.SerializeObject(GlobalService.CameraCalibrationData.CamToRotateCalibration, jsonSettings);
+                var jsonData = JsonConvert.SerializeObject(_service.CameraCalibrationData.CamToRotateCalibration, jsonSettings);
                 File.WriteAllText(_calibrationFilePath, jsonData);
 
                 MessageBox.Show("数据保存成功！");
@@ -331,7 +333,7 @@ namespace IModule.FDLPT.ViewModel
 
                 if (loadedData != null)
                 {
-                    GlobalService.CameraCalibrationData.CamToRotateCalibration = loadedData; 
+                    _service.CameraCalibrationData.CamToRotateCalibration = loadedData; 
                     CurrentRotateCalibrationData = loadedData;
 
                     OnPropertyChanged(nameof(CurrentRotateCalibrationData));
@@ -401,7 +403,7 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 var camId = CurrentRotateCalibrationData.CameraId.ToString();
-                var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
+                var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
                 var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                 var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
                 if (op.IsSuccess)

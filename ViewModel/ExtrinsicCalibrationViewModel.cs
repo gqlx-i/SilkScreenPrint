@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using Master.Core.Module;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class ExtrinsicCalibrationViewModel : ObservableRecipient
     {
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "ExtrinsicData.json");
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
         private TableId _selectedTableId;
@@ -28,7 +30,7 @@ namespace IModule.FDLPT.ViewModel
         partial void OnSelectedTableIdChanged(TableId value)
         {
             //更新台盘外参
-            GlobalService.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(value, out var tableExtrinsicData);
+            _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(value, out var tableExtrinsicData);
             CurrentTableExtrinsicData = tableExtrinsicData;
         }
 
@@ -49,7 +51,7 @@ namespace IModule.FDLPT.ViewModel
         public ExtrinsicCalibrationViewModel()
         {
             //更新当前台盘外参
-            GlobalService.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
+            _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
             CurrentTableExtrinsicData = tableExtrinsicData;
             //更新相机组
             Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
@@ -338,7 +340,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ClearData()
         {
-            foreach (var table in GlobalService.CameraCalibrationData.CamToExtrinsicCalibration)
+            foreach (var table in _service.CameraCalibrationData.CamToExtrinsicCalibration)
             {
                 foreach (var camData in table.Value.CameraExtrinsicDatas)
                 {
@@ -370,7 +372,7 @@ namespace IModule.FDLPT.ViewModel
                     Formatting = Formatting.Indented,
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore
                 };
-                var jsonData = JsonConvert.SerializeObject(GlobalService.CameraCalibrationData.CamToExtrinsicCalibration, jsonSettings);
+                var jsonData = JsonConvert.SerializeObject(_service.CameraCalibrationData.CamToExtrinsicCalibration, jsonSettings);
                 File.WriteAllText(_calibrationFilePath, jsonData);
 
                 MessageBox.Show("数据保存成功！");
@@ -408,10 +410,10 @@ namespace IModule.FDLPT.ViewModel
                 if (loadedData != null)
                 {
                     // 更新全局数据
-                    GlobalService.CameraCalibrationData.CamToExtrinsicCalibration = loadedData;
+                    _service.CameraCalibrationData.CamToExtrinsicCalibration = loadedData;
                         
                     // 更新当前视图数据
-                    GlobalService.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
+                    _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
                     CurrentTableExtrinsicData = tableExtrinsicData;
                         
                     // 更新相机列表
@@ -490,7 +492,7 @@ namespace IModule.FDLPT.ViewModel
                     var curCam = Cameras[i];
                     if (curCam.IsChecked)
                     {
-                        var cam = GlobalService.Cameras.FirstOrDefault(o => o.CameraParam.Name == curCam.Obj.ToString());
+                        var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == curCam.Obj.ToString());
                         var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                         var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
                         if (op.IsSuccess)

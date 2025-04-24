@@ -76,5 +76,14 @@ namespace IModule.FDLPT.ViewModel
         {
 
         }
+
+        /// <summary>
+        /// 关闭窗口
+        /// </summary>
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
     }
 }
