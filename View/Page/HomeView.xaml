@@ -62,7 +62,6 @@
                         <Button Content="报警" Command="{Binding OpenHistoryAlarmWindowCommand}" Height="80" Width="80"/>
                         <Button Content="称重" Height="80" Width="80"/>
                         <Button Content="复位" Command="{Binding ResetMachineCommand}" Height="80" Width="80"/>
-                        <Button Content="测试" Command="{Binding TestCommand}" Height="80" Width="80"/>
                     </StackPanel>
                 </Grid>
             </TabItem>

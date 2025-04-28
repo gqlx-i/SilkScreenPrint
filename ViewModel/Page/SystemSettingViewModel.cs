@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Messaging;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Instrument;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
@@ -179,66 +180,10 @@ namespace IModule.FDLPT.ViewModel.Page
             bool res = true;
             if (SelectedIndex == 0)
             {
-                var op = await Service.PLC.ConnectServer();
-                if (!op.IsSuccess)
-                {
-                    res = false;
-                    IPlatformService.Default.ShowToastMessage(op.Message);
-                }
-            }
-            else if (SelectedIndex == 1)
-            {
                 try
                 {
-                    await Task.Run(() =>
-                    {
-                        using (SerialPort serialPort = new SerialPort())
-                        {
-                            // 配置串口参数
-                            serialPort.PortName = $"COM{Service.SystemConfig.CWMSerialPort}";
-                            serialPort.BaudRate = (int)Service.SystemConfig.CWMBaudRate; 
-                            serialPort.DataBits = (int)Service.SystemConfig.CWMDataBits;
-                            serialPort.StopBits = Service.SystemConfig.CWMStopBits;
-                            serialPort.Parity = Service.SystemConfig.CWMParity;
-
-                            // 尝试打开串口
-                            if (!serialPort.IsOpen)
-                            {
-                                serialPort.Open();
-                            }
-
-                            // 发送测试命令
-                            byte[] testCommand = new byte[] { /* 你的测试命令 */ };
-                            serialPort.Write(testCommand, 0, testCommand.Length);
-
-                            // 等待响应
-                            Thread.Sleep(100);
-
-                            if (serialPort.BytesToRead > 0)
-                            {
-                                byte[] response = new byte[serialPort.BytesToRead];
-                                serialPort.Read(response, 0, response.Length);
-
-                                // 验证响应
-                                //bool isValid = ValidateChillerResponse(response);
-                                //IsConnected = isValid;
-
-                                //if (isValid)
-                                //{
-                                //    LogManager.GetInstance().Log(ELogType.Info, "冷水机连接成功");
-                                //}
-                                //else
-                                //{
-                                //    LogManager.GetInstance().Log(ELogType.Error, "冷水机响应无效");
-                                //}
-                            }
-                            else
-                            {
-                                res = false;
-                                LogManager.GetInstance().Log(ELogType.Error, "冷水机无响应");
-                            }
-                        }
-                    });
+                    CoolWaterMachine.GetInstance().Open();
+                    IPlatformService.Default.ShowAlertMessage(CoolWaterMachine.GetInstance().IsConnected.ToString(), AlertMessageType.Success);
                 }
                 catch (Exception ex)
                 {
@@ -249,7 +194,17 @@ namespace IModule.FDLPT.ViewModel.Page
             }
             else
             {
-
+                try
+                {
+                    Altimeter.GetInstance().Open();
+                    IPlatformService.Default.ShowAlertMessage(Altimeter.GetInstance().IsConnected.ToString(), AlertMessageType.Success);
+                }
+                catch (Exception ex)
+                {
+                    //IsConnected = false;
+                    LogManager.GetInstance().Log(ELogType.Error, $"测距仪连接异常: {ex.Message}");
+                    throw;
+                }
             }
         }
 

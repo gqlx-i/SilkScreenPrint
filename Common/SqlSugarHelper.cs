@@ -22,7 +22,7 @@ namespace IModule.FDLPT.Common
         {
             ConnectionString = $"datasource={DBName}",
             DbType = DbType.Sqlite,
-            IsAutoCloseConnection = true,
+            IsAutoCloseConnection = false,
             //ConfigureExternalServices = new ConfigureExternalServices()
             //{
             //    EntityService = (property, column) =>

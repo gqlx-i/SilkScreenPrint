@@ -14,6 +14,9 @@ using Master.Core.Module;
 using System.Data;
 using Master.Core;
 using IModule.FDLPT.Model;
+using System.ComponentModel;
+using System.Reflection;
+using HandyControl.Data;
 
 namespace IModule.FDLPT.Common
 {
@@ -1378,9 +1381,21 @@ namespace IModule.FDLPT.Common
             WeakReferenceMessenger.Default.Send(machine, "MachineStatusChanged");
         }
 
+        /// <summary>
+        /// 获取注册单例对象
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="service"></param>
+        /// <returns></returns>
         public static T GetSingleton<T>(this IPlatformService service)
         {
             return (T)service.Services.GetService(typeof(T));
+        }
+
+        public static void SetFailure(this OperateResult op, string message)
+        {
+            op.IsSuccess = false;
+            op.Message = message;
         }
     }
 }

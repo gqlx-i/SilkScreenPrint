@@ -46,7 +46,7 @@ public static class ServiceCollectionExtensions
         Debug.WriteLine(typeof(LiveChartsCore.SkiaSharpView.WPF.Chart).Name);
 
         services.AddSingleton<GlobalService>();
-        services.AddSingleton<IPLC, OPC>();
+        services.AddSingleton<IPLC, EIP>();
         services.AddSingleton<AlarmManager>();
         //services.AddSingleton<LogHelper>();
         services.AddSingleton<VisionHelper>();

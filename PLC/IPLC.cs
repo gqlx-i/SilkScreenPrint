@@ -11,7 +11,7 @@ namespace IModule.FDLPT.PLC
     public interface IPLC
     {
         public string PLCName { get; set; }
-        public Lazy<string> IPAddr { get; set; }
+        public Lazy<string> RemoteIPAddr { get; set; }
         public Lazy<int> Port { get; set; }
         /// <summary>
         /// 设备状态改变后触发事件

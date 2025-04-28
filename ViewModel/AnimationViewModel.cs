@@ -32,9 +32,9 @@ namespace IModule.FDLPT.ViewModel
             //{
             //    monitor.Start();
             //}
-            SubscribeModel model = new SubscribeModel("TurntableAngle", "ns=2;s=通道 1.设备 2.angle");
-            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Subscribe(model);
-            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ValueChanged += AnimationViewModel_ValueChanged;
+            //SubscribeModel model = new SubscribeModel("TurntableAngle", "ns=2;s=通道 1.设备 2.angle");
+            //((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Subscribe(model);
+            //((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ValueChanged += AnimationViewModel_ValueChanged;
 
             Queue<string> table = new Queue<string>(new string[] { "A", "B", "C", "D" });
             for (int i = 0; i < posNum; i++)

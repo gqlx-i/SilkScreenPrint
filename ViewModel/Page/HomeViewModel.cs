@@ -3,6 +3,7 @@ using IModule.FDLPT.Camera;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using Master.Core;
 using Master.Core.Module;
@@ -45,7 +46,7 @@ namespace IModule.FDLPT.ViewModel.Page
             //}
         }
 
-        public void OnInit(IProgress<ISplashInfo> progress)
+        public async void OnInit(IProgress<ISplashInfo> progress)
         {
             //初始化
             LogManager.GetInstance().Log(ELogType.Operation, "模块初始化");
@@ -56,7 +57,7 @@ namespace IModule.FDLPT.ViewModel.Page
             //PLC连接
             _service.PLC.ConnectStatusChanged += MachineStatuChanged;
             progress.Report(ISplashInfo.CreateInstance(50, "PLC加载"));
-            _service.PLC.ConnectServer();
+            var op = await _service.PLC.ConnectServer();
 
             LogManager.GetInstance();
             SingletonRegistry.RegisterSingletons();
@@ -263,20 +264,5 @@ namespace IModule.FDLPT.ViewModel.Page
         }
 
         public HWindow HWindow { get; set; }
-        [RelayCommand]
-        private async void Test()
-        {
-            try
-            {
-
-                //HWindow.AttachBackgroundToWindow(new HImage(@"C:\Users\Lenovo\Downloads\modified_image_corrected.png"));
-
-                HelperWindowModel.GetInstance().Show<FindCameraView>();
-            }
-            catch (Exception ex)
-            {
-
-            }
-        }
     }
 }

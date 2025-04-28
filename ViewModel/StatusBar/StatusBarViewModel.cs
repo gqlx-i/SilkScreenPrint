@@ -43,7 +43,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
         }
         public void OnInfoChanged(object obj, string info)
         {
-            Info += info;
+            Info = info;
         }
 
         [RelayCommand]

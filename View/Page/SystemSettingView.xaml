@@ -42,12 +42,22 @@
                         Width="auto"
                         Margin="5"
                         hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Placeholder="请输入本地IP地址"
+                        hc:InfoElement.Title="本地IP地址"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding SystemConfig.LocalIP}" />
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
                         hc:InfoElement.Placeholder="请输入目标IP地址"
                         hc:InfoElement.Title="目标IP地址"
                         hc:InfoElement.TitlePlacement="Left"
                         hc:InfoElement.TitleWidth="130"
                         Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding SystemConfig.IP}" />
+                        Text="{Binding SystemConfig.RemoteIP}" />
                     <hc:NumericUpDown
                         Margin="5"
                         hc:InfoElement.Necessary="True"
@@ -230,7 +240,6 @@
             </GroupBox>
             <UniformGrid Columns="2" HorizontalAlignment="Right">
                 <ComboBox Width="100" Margin="5,5,10,5" SelectedIndex="{Binding SelectedIndex}">
-                    <ComboBoxItem Content="PLC"/>
                     <ComboBoxItem Content="冷水机"/>
                     <ComboBoxItem Content="测高仪"/>
                 </ComboBox>

@@ -23,9 +23,9 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// PLC的IP地址
         /// </summary>
-        public Lazy<string> IPAddr { get; set; } = new Lazy<string>(() =>
+        public Lazy<string> RemoteIPAddr { get; set; } = new Lazy<string>(() =>
         {
-            return IPlatformService.Default.GetSingleton<GlobalService>().SystemConfig.IP;
+            return IPlatformService.Default.GetSingleton<GlobalService>().SystemConfig.RemoteIP;
         });
 
         /// <summary>
@@ -38,6 +38,7 @@ namespace IModule.FDLPT.PLC
 
         public bool IsConnected { get; set; } = false;
 
+        public CancellationTokenSource CancellationTokenSource { get; set; }
         /// <summary>
         /// 设备状态改变后触发事件
         /// </summary>

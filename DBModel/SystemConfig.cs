@@ -23,14 +23,23 @@ namespace IModule.FDLPT.DBModel
         public int ProductId { get; set; }
 
         #region PLC
-        private string _ip;
+        private string _localIP;
+        /// <summary>
+        /// 本地 IP地址
+        /// </summary>
+        public string LocalIP
+        {
+            get => _localIP;
+            set => SetProperty(ref _localIP, value);
+        }
+        private string _remoteIP;
         /// <summary>
         /// PLC IP地址
         /// </summary>
-        public string IP
+        public string RemoteIP
         {
-            get => _ip;
-            set => SetProperty(ref _ip, value);
+            get => _remoteIP;
+            set => SetProperty(ref _remoteIP, value);
         }
 
         private double _port;
