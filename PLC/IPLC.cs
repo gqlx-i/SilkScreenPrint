@@ -20,10 +20,10 @@ namespace IModule.FDLPT.PLC
         public Dictionary<string, PLCDataInfo> PLCHashTable { get; set; }
         public Task<OperateResult> ConnectServer();
         public OperateResult ConnectClose();
-        public OperateResult<T> Read<T>(string address);
-        public Task<OperateResult<T>> ReadAsync<T>(string address);
-        public OperateResult Write<T>(string address, T value);
-        public Task<OperateResult> WriteAsync<T>(string address, T value);
+        public OperateResult<T> Read<T>(string address, int priority = 1);
+        public Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1);
+        public OperateResult Write<T>(string address, T value, int priority = 1);
+        public Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
         public List<string> GetPLCLabelByKey(string key);
     }
 }

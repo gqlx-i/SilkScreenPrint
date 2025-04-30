@@ -16,13 +16,11 @@ namespace IModule.FDLPT.Common
             AutoInitTables();
         }
 
-        
-
-        public static SqlSugarClient DB = new SqlSugarClient(new ConnectionConfig()
+        public static SqlSugarScope DB = new SqlSugarScope(new ConnectionConfig()
         {
             ConnectionString = $"datasource={DBName}",
             DbType = DbType.Sqlite,
-            IsAutoCloseConnection = false,
+            IsAutoCloseConnection = true,
             //ConfigureExternalServices = new ConfigureExternalServices()
             //{
             //    EntityService = (property, column) =>
@@ -61,7 +59,7 @@ namespace IModule.FDLPT.Common
             {
                 db.Aop.OnLogExecuting = (sql, pars) =>
                 {
-                    Debug.WriteLine(sql, pars);
+                    //Debug.WriteLine(sql, pars);
                 };
             });
 

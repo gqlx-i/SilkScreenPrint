@@ -28,7 +28,7 @@
 
             <TabControl.ContentTemplate>
                 <DataTemplate>
-                    <DataGrid ItemsSource="{Binding Data}" AutoGenerateColumns="False">
+                    <DataGrid ItemsSource="{Binding Data}" Background="White" AutoGenerateColumns="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Name" Binding="{Binding Label}" Width="*"/>
                             <DataGridTextColumn Header="Local Value" Binding="{Binding Data}" Width="*"/>

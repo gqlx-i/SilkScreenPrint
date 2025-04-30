@@ -17,7 +17,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition/>
-            <RowDefinition Height="40"/>
+            <RowDefinition Height="80"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="4*"/>
@@ -60,7 +60,7 @@
             </DataGrid>
         </GroupBox>
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Orientation="Horizontal">
-            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Width="100"/>
+            <Button Content="退出" Command="{Binding ExitCommand}" Margin="10,5" Style="{StaticResource ButtonWarning}" Width="100"/>
         </StackPanel>
     </Grid>
 </UserControl>

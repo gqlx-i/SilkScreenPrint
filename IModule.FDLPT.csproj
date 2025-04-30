@@ -33,6 +33,8 @@
 
   <ItemGroup>
     <Compile Remove="Class1.cs" />
+    <Compile Remove="PLC\ModbusTcp.cs" />
+    <Compile Remove="PLC\OPC.cs" />
   </ItemGroup>
 
   <ItemGroup>

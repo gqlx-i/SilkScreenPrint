@@ -11,4 +11,9 @@ namespace IModule.FDLPT.Model
         string Title { get; set; }
         ECustomWindowSize Size { get; set; }
     }
+    public interface IHandle
+    {
+        public EventHandler Load();
+        public EventHandler Unload();
+    }
 }

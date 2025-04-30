@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using Microsoft.VisualBasic;
 using SqlSugar;
 using System;
@@ -70,6 +71,16 @@ namespace IModule.FDLPT.DBModel
         {
             get => _readInterval;
             set => SetProperty(ref _readInterval, value);
+        }
+
+        private bool _isCheckConnectError;
+        /// <summary>
+        /// 检查连接异常
+        /// </summary>
+        public bool IsCheckConnectError
+        {
+            get => _isCheckConnectError;
+            set => SetProperty(ref _isCheckConnectError, value);
         }
         #endregion
 
@@ -207,23 +218,23 @@ namespace IModule.FDLPT.DBModel
             get => _inProductTable;
             set => SetProperty(ref _inProductTable, value);
         }
-        private bool _tableMissCornerDetect;
+        private bool _isTableMissCornerDetect;
         /// <summary>
         /// 台面缺角检测
         /// </summary>
-        public bool TableMissCornerDetect
+        public bool IsTableMissCornerDetect
         {
-            get => _tableMissCornerDetect;
-            set => SetProperty(ref _tableMissCornerDetect, value);
+            get => _isTableMissCornerDetect;
+            set => SetProperty(ref _isTableMissCornerDetect, value);
         }
-        private bool _sizeDetect;
+        private bool _isSizeDetect;
         /// <summary>
         /// 尺寸检测
         /// </summary>
-        public bool SizeDetect
+        public bool IsSizeDetect
         {
-            get => _sizeDetect;
-            set => SetProperty(ref _sizeDetect, value);
+            get => _isSizeDetect;
+            set => SetProperty(ref _isSizeDetect, value);
         }
         #endregion
     }

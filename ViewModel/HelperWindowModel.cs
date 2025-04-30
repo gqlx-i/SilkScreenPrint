@@ -114,12 +114,23 @@ namespace IModule.FDLPT.ViewModel
         /// <typeparam name="T">注册单例的用户控件</typeparam>
         public void Show<T>() where T : UserControl, ICustomWindow
         {
+            if (_window != null && _window.IsVisible)
+            {
+                _window.Topmost = true;
+                _window.Show();
+                _window.Topmost = false;
+                return;
+            }
             ICustomWindow view = SingletonRegistry.GetView<T>();
             _window.Width = _width * (int)view.Size;
             _window.Height = _height * (int)view.Size;
             CenterToScreenFix();
             _window.Title = view.Title;
             ContentView = (UserControl)view;
+            if (ContentView.DataContext is IHandle handle)
+            {
+                handle.Load();
+            }
             _window.Topmost = true;
             _window.Show();
             _window.Topmost = false;
@@ -133,6 +144,10 @@ namespace IModule.FDLPT.ViewModel
         public void HideWindow()
         {
             _window.Close();
+            if (ContentView.DataContext is IHandle handle)
+            {
+                handle.Unload();
+            }
         }
 
         /// <summary>

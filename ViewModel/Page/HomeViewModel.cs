@@ -3,6 +3,7 @@ using IModule.FDLPT.Camera;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using Master.Core;
@@ -239,6 +240,14 @@ namespace IModule.FDLPT.ViewModel.Page
             HelperWindowModel.GetInstance().Show<IOView>();
         }
         /// <summary>
+        /// 打开测高窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenHeightMeasureWindow()
+        {
+            HelperWindowModel.GetInstance().Show<HeightMeasureView>();
+        }
+        /// <summary>
         /// 打开印刷参数（全）界面
         /// </summary>
         [RelayCommand]
@@ -247,12 +256,36 @@ namespace IModule.FDLPT.ViewModel.Page
             HelperWindowModel.GetInstance().Show<PrintParamSetView>();
         }
         /// <summary>
+        /// 打开运动设置窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenMoveParameterWindow()
+        {
+            HelperWindowModel.GetInstance().Show<MoveParameterView>();
+        }
+        /// <summary>
+        /// 打开皮带参数窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenBeltParameterWindow()
+        {
+            HelperWindowModel.GetInstance().Show<BeltParameterView>();
+        }
+        /// <summary>
         /// 下发参数窗口
         /// </summary>
         [RelayCommand]
         public void OpenPLCDataInteractionWindow()
         {
             HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
+        }
+        /// <summary>
+        /// 打开寻找相机窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenFindCameraWindow()
+        {
+            HelperWindowModel.GetInstance().Show<FindCameraView>();
         }
         /// <summary>
         /// 标定窗口

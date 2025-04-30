@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using IModule.FDLPT.Model;
 using Master.Core.Module;
 using Newtonsoft.Json;
 using System;

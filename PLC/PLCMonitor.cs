@@ -3,6 +3,7 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Master.Core.Module;
+using OpenTK.Platform.Windows;
 using System;
 using System.Collections.Generic;
 using System.Timers;
@@ -20,15 +21,17 @@ namespace IModule.FDLPT.PLC
         private readonly int _pollInterval;
         private T _plcValue;
         private string _addr;
+        private int _id;
 
         public event EventHandler<T> ValueChanged;
 
-        public PLCMonitor(string addr, int pollInterval = 100)
+        public PLCMonitor(string addr, int id, int pollInterval = 100)
         {
             _pollInterval = pollInterval;
             _pollTimer = new Timer(_pollInterval);
             _pollTimer.Elapsed += PollPLCValue;
             _addr = addr;
+            _id = id;
         }
 
         public void Start()
@@ -45,7 +48,7 @@ namespace IModule.FDLPT.PLC
         {
             try
             {
-                var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(_addr);
+                var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(_addr, _id);
                 if (op != null && op.IsSuccess)
                 {
                     var newValue = op.Content;
@@ -76,15 +79,17 @@ namespace IModule.FDLPT.PLC
     public class PLCArrayMonitor<T> : IDisposable
     {
         private readonly Timer _pollTimer;
-        private List<PLCDataInfo> dataInfos;
+        private List<PLCDataInfo> _dataInfos;
+        private int _id;
 
         public event EventHandler<Tuple<string, T>> ValueChanged;
 
-        public PLCArrayMonitor(List<PLCDataInfo> infos, int pollInterval = 100)
+        public PLCArrayMonitor(List<PLCDataInfo> infos, int id, int pollInterval = 100)
         {
             _pollTimer = new Timer(pollInterval);
             _pollTimer.Elapsed += PollPLCValue;
-            dataInfos = infos;
+            _dataInfos = infos;
+            _id = id;
         }
 
         public void Start()
@@ -101,9 +106,9 @@ namespace IModule.FDLPT.PLC
         {
             try
             {
-                foreach (var item in dataInfos)
+                foreach (var item in _dataInfos)
                 {
-                    var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(item.ByteAddr);
+                    var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(item.ByteAddr, _id);
                     if (op != null && op.IsSuccess)
                     {
                         var newValue = op.Content;

@@ -17,6 +17,7 @@ using IModule.FDLPT.Model;
 using System.ComponentModel;
 using System.Reflection;
 using HandyControl.Data;
+using System.ComponentModel.DataAnnotations;
 
 namespace IModule.FDLPT.Common
 {
@@ -1396,6 +1397,17 @@ namespace IModule.FDLPT.Common
         {
             op.IsSuccess = false;
             op.Message = message;
+        }
+        public static string GetDisplayName<T>(this T obj, string propertyName)
+        {
+            var prop = typeof(T).GetProperty(propertyName);
+            var attr = prop?.GetCustomAttribute<DisplayAttribute>();
+            return attr?.Name ?? propertyName;
+        }
+        public static string GetDisplayName(this PropertyInfo prop)
+        {
+            var attr = prop.GetCustomAttribute<DisplayAttribute>();
+            return attr?.Name ?? prop.Name;
         }
     }
 }

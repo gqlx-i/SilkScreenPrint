@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using IModule.FDLPT.Model;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -48,44 +49,6 @@ namespace IModule.FDLPT.Common
                 CamToExtrinsicCalibration[table] = new TableExtrinsicData(table);
             }
         }
-    }
-
-    /// <summary>
-    /// 相机枚举
-    /// </summary>
-    public enum CameraId
-    {
-        Camera1 = 1,
-        Camera3 = 3,
-        Camera4 = 4,
-        Camera5 = 5,
-        Camera7 = 7,
-        Camera9 = 9
-    }
-    /// <summary>
-    /// 台面枚举
-    /// </summary>
-    public enum TableSide
-    {
-        /// <summary>
-        /// 台盘左侧
-        /// </summary>
-        Left,
-        /// <summary>
-        /// 台盘右侧
-        /// </summary>
-        Right
-    }
-
-    /// <summary>
-    /// 台面枚举
-    /// </summary>
-    public enum TableId
-    {
-        A,
-        B,
-        C,
-        D,
     }
 
     // 标定类型

@@ -18,7 +18,7 @@ namespace IModule.FDLPT.Log
     {
         Channel<LogInfo> channel = Channel.CreateUnbounded<LogInfo>(new UnboundedChannelOptions()
         {
-             SingleReader = true,
+            SingleReader = true,
         });
 
         private static readonly Lazy<LogManager> _instance = new Lazy<LogManager>(() => new LogManager());
@@ -67,7 +67,7 @@ namespace IModule.FDLPT.Log
         /// <param name="args"></param>
         public void Log(ELogType type, string message, params object?[] args)
         {
-            
+
             switch (type)
             {
                 case ELogType.Info:

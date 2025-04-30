@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.Vision;
 using Master.Core;

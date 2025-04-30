@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using Master.Core;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,8 @@ namespace IModule.FDLPT.Instrument
 {
     public abstract class MachineBase
     {
+        private static readonly CoolWaterMachine coolWaterMachine = new CoolWaterMachine();
+        private static readonly Altimeter altimeter = new Altimeter();
         public SerialPort sp = new SerialPort();
         public abstract string MachineName { get; set; }
         public abstract string SerialPort { get; set; }
@@ -117,6 +120,19 @@ namespace IModule.FDLPT.Instrument
             }
             LogManager.GetInstance().LogInfo(sp.PortName + " is not open");
             return false;
+        }
+
+        public static MachineBase GetMachine<T>() where T : MachineBase
+        {
+            if (typeof(T) == typeof(CoolWaterMachine))
+            {
+                return coolWaterMachine;
+            }
+            else if(typeof(T) == typeof(Altimeter))
+            {
+                return altimeter;
+            }
+            return null;
         }
     }
 }

@@ -74,7 +74,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型</typeparam>
         /// <param name="address">地址</param>
         /// <returns>包含读取结果的泛型操作结果</returns>
-        public abstract OperateResult<T> Read<T>(string address);
+        public abstract OperateResult<T> Read<T>(string address, int priority = 1);
 
         /// <summary>
         /// 异步读取指定地址的数据
@@ -82,7 +82,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型</typeparam>
         /// <param name="address">地址</param>
         /// <returns>包含读取结果的泛型操作结果的异步任务</returns>
-        public abstract Task<OperateResult<T>> ReadAsync<T>(string address);
+        public abstract Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1);
 
         /// <summary>
         /// 写入数据到指定地址
@@ -91,7 +91,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="value">要写入的值</param>
         /// <returns>操作结果</returns>
-        public abstract OperateResult Write<T>(string address, T value);
+        public abstract OperateResult Write<T>(string address, T value, int priority = 1);
 
         /// <summary>
         /// 异步写入数据到指定地址
@@ -100,7 +100,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="value">要写入的值</param>
         /// <returns>操作结果的异步任务</returns>
-        public abstract Task<OperateResult> WriteAsync<T>(string address, T value);
+        public abstract Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
 
         /// <summary>
         /// 解析PLC文件
@@ -109,6 +109,10 @@ namespace IModule.FDLPT.PLC
         {
             // 注册编码提供程序，否则读取中文会乱码
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            if (!Path.Exists(CommonInfo.PLCFile))
+            {
+                return;
+            }
 
             FileStream fileStream = new FileStream(CommonInfo.PLCFile, FileMode.Open, FileAccess.Read);
             StreamReader streamReader = new StreamReader(fileStream, Encoding.GetEncoding("GB2312"));

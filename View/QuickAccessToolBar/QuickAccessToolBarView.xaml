@@ -13,27 +13,7 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
-        <Border Width="200" Background="White">
-            <ComboBox SelectedIndex="{Binding Index}">
-                <ComboBoxItem Content="bool"/>
-                <ComboBoxItem Content="short"/>
-                <ComboBoxItem Content="float"/>
-                <ComboBoxItem Content="string"/>
-                <ComboBoxItem Content="bool[]"/>
-                <ComboBoxItem Content="string()"/>
-                <ComboBoxItem Content="wstring"/>
-                <ComboBoxItem Content="long"/>
-                <ComboBoxItem Content="double"/>
-                <ComboBoxItem Content="int"/>
-                <ComboBoxItem Content="string[]"/>
-                <ComboBoxItem Content="int[]"/>
-            </ComboBox>
-        </Border>
-        <CheckBox IsChecked="{Binding Read}"/>
         <Button Content="测试" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding TestCommand}"/>
-        <Border Width="100" Background="White">
-            <TextBlock Text="{Binding Value}"/>
-        </Border>
         <Button Content="运行目录" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding OpenBaseDirectoryCommand}"/>
         <Button Content="日志" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding OpenLogWindowCommand}"/>
         <Button Content="报警" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding OpenAlarmWindowCommand}"/>

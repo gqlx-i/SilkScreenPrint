@@ -12,6 +12,7 @@ using Master.Core;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using Opc.Ua;
+using OpenTK.Audio.OpenAL;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -21,6 +22,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace IModule.FDLPT.ViewModel.Page
 {
@@ -29,12 +31,19 @@ namespace IModule.FDLPT.ViewModel.Page
         [ObservableProperty]
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         [ObservableProperty]
-        private int _selectedIndex = 0;
+        private int _selectedMachineIndex = 0;
 
         [ObservableProperty]
-        private string _pLCLabel;
+        private string _pLCLabel = "application__GVL10__a";
         [ObservableProperty]
-        private object _pLCValue;
+        private string _pLCValue;
+
+        [ObservableProperty]
+        public ushort _elementCount = 1;
+        [ObservableProperty]
+        private int _selectedTypeIndex = 0;
+        [ObservableProperty]
+        private bool _isArray;
         public SystemSettingViewModel()
         {
             IPlatformService.Default.OnLogionChanged += LoginInfoChanged;
@@ -163,6 +172,15 @@ namespace IModule.FDLPT.ViewModel.Page
         #endregion
 
         /// <summary>
+        /// 刷新通讯配置命令
+        /// </summary>
+        [RelayCommand]
+        public void Refresh()
+        {
+            var config = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
+            Service.SystemConfig = config;
+        }
+        /// <summary>
         /// 保存通讯配置命令
         /// </summary>
         [RelayCommand]
@@ -178,12 +196,12 @@ namespace IModule.FDLPT.ViewModel.Page
         public async Task Connect()
         {
             bool res = true;
-            if (SelectedIndex == 0)
+            if (SelectedMachineIndex == 0)
             {
                 try
                 {
-                    CoolWaterMachine.GetInstance().Open();
-                    IPlatformService.Default.ShowAlertMessage(CoolWaterMachine.GetInstance().IsConnected.ToString(), AlertMessageType.Success);
+                    MachineBase.GetMachine<CoolWaterMachine>().Open();
+                    IPlatformService.Default.ShowAlertMessage(MachineBase.GetMachine<CoolWaterMachine>().IsConnected.ToString(), AlertMessageType.Success);
                 }
                 catch (Exception ex)
                 {
@@ -196,8 +214,8 @@ namespace IModule.FDLPT.ViewModel.Page
             {
                 try
                 {
-                    Altimeter.GetInstance().Open();
-                    IPlatformService.Default.ShowAlertMessage(Altimeter.GetInstance().IsConnected.ToString(), AlertMessageType.Success);
+                    MachineBase.GetMachine<CoolWaterMachine>().Open();
+                    IPlatformService.Default.ShowAlertMessage(MachineBase.GetMachine<CoolWaterMachine>().IsConnected.ToString(), AlertMessageType.Success);
                 }
                 catch (Exception ex)
                 {
@@ -207,44 +225,240 @@ namespace IModule.FDLPT.ViewModel.Page
                 }
             }
         }
-
-        /// <summary>
-        /// 刷新通讯配置命令
-        /// </summary>
-        [RelayCommand]
-        public void Refresh()
-        {
-            
-        }
+        
         /// <summary>
         /// PLC测试-读取标签命令
         /// </summary>
         [RelayCommand]
         async Task PLCReadSymbolVal(string item)
         {
-
+            EIP plc = (EIP)IPlatformService.Default.GetSingleton<IPLC>();
             try
             {
-                
+                if (IsArray)
+                {
+                    if (SelectedTypeIndex == 0)
+                    {
+                        var op = plc.ReadArray<bool>(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 1)
+                    {
+                        var op = plc.ReadArray<short>(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 2)
+                    {
+                        var op = plc.ReadArray<int>(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 3)
+                    {
+                        var op = plc.ReadArray<float>(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 4)
+                    {
+                        var op = plc.ReadArray<double>(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 5)
+                    {
+                        var op = plc.ReadArray<long>(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 6)
+                    {
+                        var op = plc.ReadStringArray(PLCLabel, ElementCount);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                }
+                else
+                {
+                    if (SelectedTypeIndex == 0)
+                    {
+                        var op = plc.Read<bool>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 1)
+                    {
+                        var op = plc.Read<short>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 2)
+                    {
+                        var op = plc.Read<int>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 3)
+                    {
+                        var op = plc.Read<float>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 4)
+                    {
+                        var op = plc.Read<double>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 5)
+                    {
+                        var op = plc.Read<long>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content.ToJsonString();
+                        }
+                    }
+                    else if (SelectedTypeIndex == 6)
+                    {
+                        var op = plc.Read<string>(PLCLabel);
+                        if (op.IsSuccess)
+                        {
+                            PLCValue = op.Content;
+                        }
+                    }
+                }
             }
             catch (System.Exception ex)
             {
-
                 IPlatformService.Default.ShowToastMessage("读取异常");
-                LogManager.GetInstance().Log(ELogType.Error, $"读取PLC标签{item}失败\n{ex}");
+                LogManager.GetInstance().Log(ELogType.Error, $"读取PLC标签{PLCLabel}失败\n{ex}");
             }
         }
-
         /// <summary>
         /// PLC测试-写入标签命令
         /// </summary>
         [RelayCommand]
         async Task PLCWriteSymbolVal(string item)
         {
-
+            EIP plc = (EIP)IPlatformService.Default.GetSingleton<IPLC>();
             try
             {
-                
+                if (IsArray)
+                {
+                    if (SelectedTypeIndex == 0)
+                    {
+                        var arr = PLCValue.FromJSON<bool[]>();
+                        var res = plc.WriteArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 1)
+                    {
+                        var arr = PLCValue.FromJSON<short[]>();
+                        var res = plc.WriteArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 2)
+                    {
+                        var arr = PLCValue.FromJSON<int[]>();
+                        var res = plc.WriteArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 3)
+                    {
+                        var arr = PLCValue.FromJSON<float[]>();
+                        var res = plc.WriteArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 4)
+                    {
+                        var arr = PLCValue.FromJSON<double[]>();
+                        var res = plc.WriteArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 5)
+                    {
+                        var arr = PLCValue.FromJSON<long[]>();
+                        var res = plc.WriteArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else
+                    {
+                        var arr = PLCValue.FromJSON<string[]>();
+                        var res = plc.WriteStringArray(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                }
+                else
+                {
+                    if (SelectedTypeIndex == 0)
+                    {
+                        var arr = PLCValue.FromJSON<bool>();
+                        var res = plc.Write(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 1)
+                    {
+                        var arr = PLCValue.FromJSON<short>();
+                        var res = plc.Write(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 2)
+                    {
+                        var arr = PLCValue.FromJSON<int>();
+                        var res = plc.Write(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 3)
+                    {
+                        var arr = PLCValue.FromJSON<float>();
+                        var res = plc.Write(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 4)
+                    {
+                        var arr = PLCValue.FromJSON<double>();
+                        var res = plc.Write(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else if (SelectedTypeIndex == 5)
+                    {
+                        var arr = PLCValue.FromJSON<long>();
+                        var res = plc.Write(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                    else
+                    {
+                        var arr = PLCValue.FromJSON<string>();
+                        var res = plc.WriteString(PLCLabel, arr);
+                        IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
+                    }
+                }
             }
             catch (System.Exception ex)
             {

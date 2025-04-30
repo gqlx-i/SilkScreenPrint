@@ -14,9 +14,9 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition/>
-            <RowDefinition Height="70"/>
+            <RowDefinition Height="80"/>
         </Grid.RowDefinitions>
-        <GroupBox DataContext="{Binding PrintParamSet}" Header="{Binding Side}" HeaderStringFormat="印刷头{0}" Style="{StaticResource GroupBoxTab}" Margin="10,2">
+        <GroupBox DataContext="{Binding PrintParamSet}" Background="White" Header="{Binding Side}" HeaderStringFormat="印刷头{0}" Style="{StaticResource GroupBoxTab}" Margin="10,2">
             <UniformGrid Columns="8">
                 <TextBlock VerticalAlignment="Center" Text="印刷压力:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding PrintPressure}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>

@@ -4,6 +4,7 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.View;
+using Master.Core.Extensions;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -49,7 +50,7 @@ namespace IModule.FDLPT.ViewModel
                     Axis axis = new Axis();
                     axis.AxisPositions = new ObservableCollection<AxisPosition>();
                     axis.AxisId = (int)item;
-                    axis.AxisName = item.ToString();
+                    axis.AxisName = item.GetDescription();
                     AxisPosition position = new AxisPosition();
                     position.AxisId = (int)item;
                     position.Id = (int)item * 10000;

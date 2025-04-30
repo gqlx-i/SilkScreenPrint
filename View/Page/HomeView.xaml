@@ -9,7 +9,7 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
-             xmlns:com="clr-namespace:IModule.FDLPT.Common"
+             xmlns:model="clr-namespace:IModule.FDLPT.Model"
              xmlns:HalconDonNet="http://schemas.mvtec.com/halcondotnet"
              d:DataContext="{d:DesignInstance vm:HomeViewModel}"
              mc:Ignorable="d"
@@ -20,7 +20,7 @@
 
         <ObjectDataProvider x:Key="TableId" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="com:TableId"/>
+                <x:Type TypeName="model:TableId"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
     </UserControl.Resources>
@@ -74,12 +74,12 @@
                         <Button Content="调试" Command="{Binding SwitchDebugModeCommand}" Background="{Binding IsDebugMode, Converter={StaticResource Bool2ColorConverter}}" Height="80" Width="80"/>
                         <Button Content="电机" Command="{Binding OpenAxisControlWindowCommand}" Height="80" Width="80"/>
                         <Button Content="IO" Command="{Binding OpenIOMonitorWindowCommand}" Height="80" Width="80"/>
-                        <Button Content="测高" Height="80" Width="80"/>
+                        <Button Content="测高" Command="{Binding OpenHeightMeasureWindowCommand}" Height="80" Width="80"/>
                         <Button Content="印刷参数" Command="{Binding OpenPrintParamSetWindowCommand}" Height="80" Width="80"/>
-                        <Button Content="运动" Height="80" Width="80"/>
-                        <Button Content="皮带参数" Height="80" Width="80"/>
+                        <Button Content="运动" Command="{Binding OpenMoveParameterWindowCommand}" Height="80" Width="80"/>
+                        <Button Content="皮带参数" Command="{Binding OpenBeltParameterWindowCommand}" Height="80" Width="80"/>
                         <Button Content="下发参数" Command="{Binding OpenPLCDataInteractionWindowCommand}" Height="80" Width="80"/>
-                        <Button Content="相机查找" Height="80" Width="80"/>
+                        <Button Content="相机查找" Command="{Binding OpenFindCameraWindowCommand}" Height="80" Width="80"/>
                         <Button Content="相机标定" Command="{Binding OpenCalibrationWindowCommand}" Height="80" Width="80"/>
                         <Button Content="丝网矫正" Height="80" Width="80"/>
                         <Button Content="印刷实验" Height="80" Width="80"/>

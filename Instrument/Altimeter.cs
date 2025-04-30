@@ -12,9 +12,7 @@ namespace IModule.FDLPT.Instrument
 {
     public class Altimeter : MachineBase
     {
-        private static readonly Lazy<Altimeter> _instance = new Lazy<Altimeter>(() => new Altimeter());
-        public static Altimeter GetInstance() => _instance.Value;
-        public override string MachineName { get; set; }
+        public override string MachineName { get; set; } = "测高仪";
         public override string SerialPort { get; set; }
         public override int BaudRate { get; set; }
         public override int DataBits { get; set; }
@@ -29,11 +27,11 @@ namespace IModule.FDLPT.Instrument
         public Altimeter()
         {
             var config = IPlatformService.Default.GetSingleton<GlobalService>().SystemConfig;
-            SerialPort = $"COM{config.CWMSerialPort}";
-            BaudRate = (int)config.CWMBaudRate;
-            DataBits = (int)config.CWMDataBits;
-            Parity = config.CWMParity;
-            StopBits = config.CWMStopBits;
+            SerialPort = $"COM{config.AltimeterSerialPort}";
+            BaudRate = (int)config.AltimeterBaudRate;
+            DataBits = (int)config.AltimeterDataBits;
+            Parity = config.AltimeterParity;
+            StopBits = config.AltimeterStopBits;
             Timer = new System.Timers.Timer(100);
             Timer.Elapsed += StartGrabData;
             readBytes = Encoding.ASCII.GetBytes(TestCommand);

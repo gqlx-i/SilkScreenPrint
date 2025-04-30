@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using Master.Core;
 
 namespace IModule.FDLPT.Vision

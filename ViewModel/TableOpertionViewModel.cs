@@ -5,6 +5,7 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -67,12 +68,12 @@ namespace IModule.FDLPT.ViewModel
         {
             WeakReferenceMessenger.Default.Register<string, string>(this, "TableClick", OnTableInfoChanged);
             List<PLCDataInfo> dataInfos = new List<PLCDataInfo>();
-            dataInfos.Add(new PLCDataInfo("", 0, 1, nameof(LeftVacuumStatus)));
-            dataInfos.Add(new PLCDataInfo("", 0, 1, nameof(RightVacuumStatus)));
-            dataInfos.Add(new PLCDataInfo("", 0, 1, nameof(InProductValveStatus)));
-            dataInfos.Add(new PLCDataInfo("", 0, 1, nameof(LightStatus)));
-            dataInfos.Add(new PLCDataInfo("", 0, 1, nameof(TableStatus)));
-            PLCArrayMonitor<bool> monitor = new PLCArrayMonitor<bool>(dataInfos);
+            dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(LeftVacuumStatus))));
+            dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(RightVacuumStatus))));
+            dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(InProductValveStatus))));
+            dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(LightStatus))));
+            dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(TableStatus))));
+            PLCArrayMonitor<bool> monitor = new PLCArrayMonitor<bool>(dataInfos, ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).OperationId);
             monitor.ValueChanged += Monitor_ValueChanged;
             if (!CommonInfo.Demo)
             {

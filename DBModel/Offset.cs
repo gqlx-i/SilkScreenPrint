@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using SqlSugar;
 using System;
 using System.Collections.Generic;

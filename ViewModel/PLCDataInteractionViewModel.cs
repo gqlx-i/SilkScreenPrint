@@ -1,6 +1,8 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using Master.Core;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using System.Collections;
 using System.Windows;
@@ -21,38 +23,35 @@ namespace IModule.FDLPT.ViewModel
         public PLCDataInteractionViewModel()
         {
             //工艺参数
-            var item = _service.PrintParamSet;
+            var print = _service.PrintParamSet;
             var print_param = new LabelData<List<LabelDataBase>>();
-            print_param.Label = "印刷头" + item.Side;
+            print_param.Label = "印刷头" + print.Side;
             print_param.Data = new List<LabelDataBase>();
-            ProcessProperties(item, print_param.Data);
+            ProcessProperties(print, print_param.Data);
             PLCDatas.Add(print_param);
             //轴原点状态
             var axis_staus = new LabelData<List<LabelDataBase>>();
             axis_staus.Label = "轴原点状态";
             axis_staus.Data = new List<LabelDataBase>();
-            foreach (var axis in Enum.GetValues<EAxisName>())
+            var axes = SqlSugarHelper.DB.Queryable<Axis>().ToList();
+            foreach (var axis in axes)
             {
-                axis_staus.Data.Add(new PLCDataInteractionModel<bool>(false, false) { Label = axis.ToString() });
+                axis_staus.Data.Add(new PLCDataInteractionModel<bool>(axis.IsHomed, false) { Label = axis.AxisName });
             }
             PLCDatas.Add(axis_staus);
             //皮带参数
+            var belt = SqlSugarHelper.DB.Queryable<BeltParameter>().Single();
             var belt_param = new LabelData<List<LabelDataBase>>();
             belt_param.Label = "皮带参数";
             belt_param.Data = new List<LabelDataBase>();
-            belt_param.Data.Add(new PLCDataInteractionModel<double>(0, 0) { Label = "CV1停片位置" });
-            belt_param.Data.Add(new PLCDataInteractionModel<double>(0, 0) { Label = "CV3停片位置" });
-            belt_param.Data.Add(new PLCDataInteractionModel<double>(0, 0) { Label = "CV4停片位置" });
-            belt_param.Data.Add(new PLCDataInteractionModel<double>(0, 0) { Label = "CV5停片位置" });
+            ProcessProperties(belt, belt_param.Data);
             PLCDatas.Add(belt_param);
             //系统参数
+            var system = SqlSugarHelper.DB.Queryable<MoveParameter>().Single();
             var system_param = new LabelData<List<LabelDataBase>>();
             system_param.Label = "系统参数";
             system_param.Data = new List<LabelDataBase>();
-            system_param.Data.Add(new PLCDataInteractionModel<int>(0, 0) { Label = "进片距离" });
-            system_param.Data.Add(new PLCDataInteractionModel<int>(0, 0) { Label = "进片速度" });
-            system_param.Data.Add(new PLCDataInteractionModel<int>(0, 0) { Label = "出片距离" });
-            system_param.Data.Add(new PLCDataInteractionModel<int>(0, 0) { Label = "接炉速度" });
+            ProcessProperties(system, system_param.Data);
             PLCDatas.Add(system_param);
 
             PLCDataItems = PLCDatas.Select(o => new ObjectSelect<string>(o.Label)).ToList();
@@ -95,6 +94,10 @@ namespace IModule.FDLPT.ViewModel
         /// <param name="dataList"></param>
         private void ProcessProperties(object obj, List<LabelDataBase> dataList)
         {
+            if (obj == null)
+            {
+                return;
+            }
             foreach (var property in obj.GetType().GetProperties())
             {
                 var value = property.GetValue(obj);
@@ -106,12 +109,12 @@ namespace IModule.FDLPT.ViewModel
                     ProcessCollection(property.Name, value, dataList);
                 }
                 // 基本类型直接创建PLCDataInteractionModel
-                else if (IsSimpleType(property.PropertyType))
+                else if (IsSimpleType(property.PropertyType) && property.Name != "Id")
                 {
                     var plcModel = CreatePLCModel(property.PropertyType, value);
                     if (plcModel != null)
                     {
-                        plcModel.Label = property.Name;
+                        plcModel.Label = property.GetDisplayName();
                         dataList.Add(plcModel);
                     }
                 }
@@ -186,7 +189,7 @@ namespace IModule.FDLPT.ViewModel
             if (param is string label)
             {
                 var data = PLCDatas[SelectedIndex].Data.FirstOrDefault(o => o.Label == label);
-                data.Write();
+                data?.Write();
                 //switch (data)
                 //{
                 //    case PLCDataInteractionModel<int> intData:
@@ -218,7 +221,7 @@ namespace IModule.FDLPT.ViewModel
             if (param is string label)
             {
                 var data = PLCDatas[SelectedIndex].Data.FirstOrDefault(o => o.Label == label);
-                data.Read();
+                data?.Read();
                 //switch (data)
                 //{
                 //    case PLCDataInteractionModel<int> intData:
