@@ -12,6 +12,17 @@ namespace IModule.FDLPT.ViewModel
         private DateTime _startDateTime;
         [ObservableProperty]
         private DateTime _endDateTime;
+
+        [ObservableProperty]
+        int _pageIndex = 1;
+        int _pageSize = 100;
+
+        partial void OnPageIndexChanged(int value)
+        {
+            List<LogInfo> temp = ReadHistoryFromDB();
+            HistoryLogs = new ObservableCollection<LogInfo>(temp);
+        }
+
         /// <summary>
         /// 查询关键字
         /// </summary>
@@ -45,7 +56,7 @@ namespace IModule.FDLPT.ViewModel
         private List<LogInfo> ReadHistoryFromDB(ELogType type = ELogType.All)
         {
             return (type == ELogType.All) ?
-                SqlSugarHelper.DB.Queryable<LogInfo>().ToList() :
+                SqlSugarHelper.DB.Queryable<LogInfo>().ToOffsetPage(PageIndex, _pageSize) :
                 SqlSugarHelper.DB.Queryable<LogInfo>().Where(o => o.Type == SelectedType).ToList();
         }
 
@@ -80,6 +91,21 @@ namespace IModule.FDLPT.ViewModel
                 list = list.Where((o) => o.Info.Contains(QueryKey)).ToList();
             }
             HistoryLogs = new ObservableCollection<LogInfo>(list);
+        }
+
+        [RelayCommand]
+        public void JumpLastPage()
+        {
+            if (PageIndex > 1)
+            {
+                PageIndex -= 1;
+            };
+        }
+        [RelayCommand]
+        public void JumpNextPage()
+        {
+            //可以添加最大页数（超过1000万条数据不建议）
+            PageIndex += 1;
         }
 
         /// <summary>

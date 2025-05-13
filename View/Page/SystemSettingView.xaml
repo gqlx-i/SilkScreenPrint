@@ -274,7 +274,7 @@
                 Header="印刷机选择"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <ComboBox SelectedIndex="0" Width="80" Height="35" ItemsSource="{Binding Source={StaticResource EPrintMachineType}, Converter={StaticResource Enum2EnumDescription}}"/>
+                <ComboBox SelectedIndex="0" Width="80" Height="35" SelectedItem="{Binding SystemConfig.PrintMachineType}" ItemsSource="{Binding Source={StaticResource EPrintMachineType}, Converter={StaticResource Enum2EnumDescription}}"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -283,7 +283,7 @@
                 Header="模式设置"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <ComboBox SelectedIndex="0" ItemsSource="{Binding Source={StaticResource ETapeDirection},Converter={StaticResource Enum2EnumDescription}}" Width="120" Height="35"/>
+                <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.TapeDirection}" ItemsSource="{Binding Source={StaticResource ETapeDirection},Converter={StaticResource Enum2EnumDescription}}" Width="120" Height="35"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -292,7 +292,7 @@
                 Header="丝网检知"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <CheckBox Content="忽略检知" Width="100"/>
+                <CheckBox IsChecked="{Binding SystemConfig.IsIgnoreSilkCheck}" Content="忽略检知" Width="100"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -301,7 +301,7 @@
                 Header="硅片四角角度显示"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <CheckBox Content="显示四角角度" Width="100"/>
+                <CheckBox IsChecked="{Binding SystemConfig.IsShowCornerAngle}" Content="显示四角角度" Width="100"/>
             </GroupBox>
             <GroupBox
                  Margin="5"
@@ -310,7 +310,7 @@
                  Header="网距监控控制"
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
-                <CheckBox Content="网距监控开启" Width="100"/>
+                <CheckBox IsChecked="{Binding SystemConfig.IsMonitorSilkGap}" Content="网距监控开启" Width="100"/>
             </GroupBox>
             <GroupBox
                  Margin="5"
@@ -319,7 +319,7 @@
                  Header="触发模式"
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
-                <CheckBox Content="软触发" Width="80"/>
+                <CheckBox IsChecked="{Binding SystemConfig.IsSoftTrigger}" Content="软触发" Width="80"/>
             </GroupBox>
             <GroupBox
                  Margin="5"
@@ -327,8 +327,8 @@
                  Background="White"
                  Header="接炉设置"
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
-                 Style="{StaticResource GroupBoxTab}">  
-                <CheckBox Content="接炉子" Width="100"/>
+                 Style="{StaticResource GroupBoxTab}">
+                <CheckBox IsChecked="{Binding SystemConfig.IsConnectStove}" Content="接炉子" Width="100"/>
             </GroupBox>
             <GroupBox
                  Margin="5"
@@ -337,7 +337,7 @@
                  Header="PLC连接异常"
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
-                <CheckBox Content="开启PLC通讯异常检测" Width="150"/>
+                <CheckBox IsChecked="{Binding SystemConfig.IsCheckConnectError}" Content="开启PLC通讯异常检测" Width="150"/>
             </GroupBox>
             <GroupBox
                  Margin="5"
@@ -347,8 +347,8 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                    <CheckBox Content="冷水机启用" Width="100"/>
-                    <CheckBox Content="冷水机监控启用" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsCWMEnable}" Content="冷水机启用" Width="100"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsCWMMonitorEnable}" Content="冷水机监控启用" Width="120" Margin="10"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -359,8 +359,8 @@
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical">
-                    <CheckBox Content="叠印" Width="80" Margin="10"/>
-                    <CheckBox Content="单晶" Width="80" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsOverPrint}" Content="叠印" Width="80" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsSingleCrystal}" Content="单晶" Width="80" Margin="10"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -371,8 +371,8 @@
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical">
-                    <CheckBox Content="AOI检测启用" Width="120" Margin="10"/>
-                    <CheckBox Content="AOI检测顶起" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsAOICheck}" Content="AOI检测启用" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsAOILift}" Content="AOI检测顶起" Width="120" Margin="10"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -383,8 +383,8 @@
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical">
-                    <CheckBox Content="相机日志开启" Width="120" Margin="10"/>
-                    <CheckBox Content="印刷补偿日志开启" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsLogCamInfo}" Content="相机日志开启" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsLogPrintOffset}" Content="印刷补偿日志开启" Width="120" Margin="10"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -395,8 +395,8 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical">
-                    <CheckBox Content="Mark点异常图片保存" Width="150" Margin="10"/>
-                    <CheckBox Content="记录Mark间距" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsSaveNGImage}" Content="Mark点异常图片保存" Width="150" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsLogMarkDistance}" Content="记录Mark间距" Width="120" Margin="10"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -407,8 +407,8 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical">
-                    <CheckBox Content="启用连续轮廓定位" Width="150" Margin="10"/>
-                    <hc:NumericUpDown hc:InfoElement.Title="连续片数:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsContinueLayoutLocation}" Content="启用连续轮廓定位" Width="150" Margin="10"/>
+                    <hc:NumericUpDown Value="{Binding SystemConfig.ContinueLayoutLocationNum}" hc:InfoElement.Title="连续片数:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -419,9 +419,9 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                    <ComboBox SelectedIndex="0" Height="35" Width="120" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="进片台面" hc:InfoElement.TitlePlacement="Left" ItemsSource="{Binding Source={StaticResource ETableId}}"/>
-                    <CheckBox Content="称重功能开启" Width="150" Margin="10"/>
-                    <hc:NumericUpDown hc:InfoElement.Title="称重间补偿值:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
+                    <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.InProductTable}" Height="35" Width="120" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="进片台面" hc:InfoElement.TitlePlacement="Left" ItemsSource="{Binding Source={StaticResource ETableId}}"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsWeighing}" Content="称重功能开启" Width="150" Margin="10"/>
+                    <hc:NumericUpDown Value="{Binding SystemConfig.WeighingOffset}" hc:InfoElement.Title="称重间补偿值:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -433,8 +433,8 @@
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                     <hc:NumericUpDown hc:InfoElement.Title="设备号:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
-                    <CheckBox Content="相机" Width="100" Margin="10"/>
-                    <CheckBox Content="无片印刷" Width="100" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsCameraOpen}" Content="相机启用" Width="100" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsNoProductPrint}" Content="无片印刷" Width="100" Margin="10"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -445,10 +445,10 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical">
-                    <CheckBox Content="空闲超时启用" Width="120" Margin="10"/>
-                    <CheckBox Content="运行超时启用" Width="120" Margin="10"/>
-                    <hc:NumericUpDown hc:InfoElement.Title="空闲超时设置:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
-                    <hc:NumericUpDown hc:InfoElement.Title="运行超时设置:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsIdleOver}" Content="空闲超时启用" Width="120" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsRunOver}" Content="运行超时启用" Width="120" Margin="10"/>
+                    <hc:NumericUpDown Value="{Binding SystemConfig.IdleOverTime}" hc:InfoElement.Title="空闲超时设置:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
+                    <hc:NumericUpDown Value="{Binding SystemConfig.RunOverTime}" hc:InfoElement.Title="运行超时设置:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
                 </StackPanel>
             </GroupBox>
             <GroupBox
@@ -459,12 +459,12 @@
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
                 <UniformGrid Columns="2">
-                    <ComboBox SelectedIndex="0" Height="35" ItemsSource="{Binding Source={StaticResource EPrintType}, Converter={StaticResource Enum2EnumDescription}}"/>
-                    <CheckBox Content="皮带清洁" Margin="5"/>
-                    <CheckBox Content="只能缓存" Margin="5"/>
-                    <CheckBox Content="允许未印出片" Margin="5"/>
-                    <CheckBox Content="直通" Margin="5"/>
-                    <CheckBox Content="排空" Margin="5"/>
+                    <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.PrintType}" Height="35" ItemsSource="{Binding Source={StaticResource EPrintType}, Converter={StaticResource Enum2EnumDescription}}"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsBeltClear}" Content="皮带清洁" Margin="5"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsSmartCache}" Content="只能缓存" Margin="5"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsCanUnprintOut}" Content="允许未印出片" Margin="5"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsDirectPass}" Content="直通" Margin="5"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsDisCharge}" Content="排空" Margin="5"/>
                 </UniformGrid>
             </GroupBox>
             <GroupBox
@@ -475,8 +475,8 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                    <CheckBox Content="尺寸检测" Width="100" Margin="10"/>
-                    <CheckBox Content="台面缺角检测" Width="100" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsSizeDetect}" Content="尺寸检测" Width="100" Margin="10"/>
+                    <CheckBox IsChecked="{Binding SystemConfig.IsTableMissCornerDetect}" Content="台面缺角检测" Width="100" Margin="10"/>
                 </StackPanel>
             </GroupBox>
         </WrapPanel>

@@ -41,6 +41,9 @@
                         <hc:DateTimePicker DisplayDateTime="{Binding StartDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="10,5" hc:InfoElement.Title="起始时间" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource DateTimePickerExtend}"/>
                         <hc:DateTimePicker DisplayDateTime="{Binding EndDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="10,5" hc:InfoElement.Title="结束时间" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource DateTimePickerExtend}"/>
                         <Button Width="100" Content="查询" Margin="10,25,0,0" Command="{Binding QuaryAlarmByTimeSpanCommand}" VerticalAlignment="Center"/>
+                        <Button Width="80" Content="上一页" Margin="10,25,0,0" Command="{Binding JumpLastPageCommand}" VerticalAlignment="Center"/>
+                        <hc:NumericUpDown Value="{Binding PageIndex,Delay=500}" VerticalAlignment="Center" Margin="10,3,0,0" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.Title="当前页码" />
+                        <Button Width="80" Content="下一页" Margin="10,25,0,0" Command="{Binding JumpNextPageCommand}" VerticalAlignment="Center"/>
                         <!--<Button Width="100" Content="条件置空" Margin="10,25,0,0" Command="{Binding QuaryAllAlarmCommand}" VerticalAlignment="Center"/>-->
                     </StackPanel>
                     <Grid Grid.Row="1" VerticalAlignment="Center">
@@ -53,7 +56,7 @@
                                 <DataGridTextColumn Width="*" Header="Id" Binding="{Binding Id}"/>
                                 <DataGridTextColumn Width="*" Header="日志类型" Binding="{Binding Type}"/>
                                 <DataGridTextColumn Width="5*" Header="日志信息" Binding="{Binding Info}"/>
-                                <DataGridTextColumn Width="*" Header="日志记录时间" Binding="{Binding CreateTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"/>
+                                <DataGridTextColumn Width="1.5*" Header="日志记录时间" Binding="{Binding CreateTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss:ff}}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>

@@ -13,14 +13,14 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private MoveParameter _moveParameter;
-        public EventHandler Load()
+        public void Load()
         {
-            return null;
+            
         }
 
-        public EventHandler Unload()
+        public void Unload()
         {
-            return null;
+            
         }
 
         public MoveParameterViewModel()

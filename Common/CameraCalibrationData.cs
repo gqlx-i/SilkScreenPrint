@@ -32,12 +32,18 @@ namespace IModule.FDLPT.Common
         /// </summary>
         public Dictionary<TableId, TableExtrinsicData> CamToExtrinsicCalibration { get; set; }
 
+        /// <summary>
+        /// 基准位置示教
+        /// </summary>
+        public Dictionary<TableId, TableBenchmarkTeachingData> TableBenchmarkTeachingData { get; set; }
+
         public CameraCalibrationData()
         {
             //IntrinsicParams = new Dictionary<CameraId, IntrinsicParameters>();
             CamToRotateCalibration = new RotateCalibrationData() { CameraId = CameraId.Camera4 };
             CamToNineCalibration = new NineCalibrationData() { CameraId = CameraId.Camera4 };
             CamToExtrinsicCalibration = new Dictionary<TableId, TableExtrinsicData>();
+            TableBenchmarkTeachingData = new Dictionary<TableId, TableBenchmarkTeachingData>();
             InitializeSystem();
         }
 
@@ -47,6 +53,7 @@ namespace IModule.FDLPT.Common
             foreach (TableId table in Enum.GetValues<TableId>())
             {
                 CamToExtrinsicCalibration[table] = new TableExtrinsicData(table);
+                TableBenchmarkTeachingData[table] = new TableBenchmarkTeachingData(table);
             }
         }
     }
@@ -209,7 +216,7 @@ namespace IModule.FDLPT.Common
     {
         public TableId TableId { get; set; }
         [ObservableProperty]
-        private ObservableCollection<ExtrinsicCalibrationData> _CameraExtrinsicDatas;
+        private ObservableCollection<ExtrinsicCalibrationData> _cameraExtrinsicDatas;
 
 
         public TableExtrinsicData()
@@ -318,6 +325,37 @@ namespace IModule.FDLPT.Common
         public ExtrinsicCalibrationData(CameraId cameraId)
         {
             CameraId = cameraId;
+        }
+    }
+
+    public partial class TableBenchmarkTeachingData : ObservableObject
+    {
+        public TableId TableId { get; set; }
+
+        [ObservableProperty]
+        private List<BenchmarkTeachingData> _benchmarkTeachingDatas;
+
+        public TableBenchmarkTeachingData(TableId tableId)
+        {
+            TableId = tableId;
+            BenchmarkTeachingDatas = new List<BenchmarkTeachingData>();
+            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera1));
+            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera3));
+            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera7));
+            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera9));
+        }
+    }
+
+    public partial class BenchmarkTeachingData : ObservableObject
+    {
+        public CameraId CameraId { get; set; }
+        [ObservableProperty]
+        private HPointRC _basePosition;
+
+        public BenchmarkTeachingData(CameraId cameraId)
+        {
+            CameraId = cameraId;
+            BasePosition = new HPointRC();
         }
     }
 

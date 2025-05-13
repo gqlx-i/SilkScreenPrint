@@ -137,7 +137,7 @@ namespace IModule.FDLPT.ViewModel
             _window.Focus();
             LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
         }
-        
+
         /// <summary>
         /// 单例窗口隐藏
         /// </summary>

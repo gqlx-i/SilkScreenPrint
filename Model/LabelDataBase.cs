@@ -61,6 +61,11 @@ namespace IModule.FDLPT.Model
         {
             _data = data;
         }
+        public LabelData(string label, T data)
+        {
+            Label = label;
+            _data = data;
+        }
 
         public LabelData()
         {

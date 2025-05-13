@@ -18,7 +18,7 @@ namespace IModule.FDLPT.Instrument
         public override int DataBits { get; set; }
         public override Parity Parity { get; set; }
         public override StopBits StopBits { get; set; }
-        public override string TestCommand { get; set; } = "SR,01,519,CRLF";
+        public override string TestCommand { get; set; } = "SR,01,519\r\n";
 
         private byte[] readBytes;
         public EventHandler<double> ValueChaned;

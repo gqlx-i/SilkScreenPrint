@@ -47,8 +47,9 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
         [RelayCommand]
         private async void Test()
         {
-            //((EIP)IPlatformService.Default.GetSingleton<IPLC>()).readtest();
-            HelperWindowModel.GetInstance().Show<MoveParameterView>();
+            //var x = ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).ReadStruct("application__GVL10__STTest");
+            //double[] y = ((LabelData<double[]>)x.Content[3]).Data;
+            HelperWindowModel.GetInstance().Show<BenchmarkTeachingView>("ass", ECustomWindowSize.L);
         }
     }
 }

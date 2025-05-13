@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Drawing.Printing;
 using Axis = LiveChartsCore.SkiaSharpView.Axis;
 
 namespace IModule.FDLPT.ViewModel
@@ -47,14 +48,33 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private ObservableCollection<AlarmInfo> _filterHistoryAlarms;
 
+        [ObservableProperty]
+        int _pageIndex = 1;
+        int _pageSize = 10;
+
+        partial void OnPageIndexChanged(int value)
+        {
+            int start = (PageIndex - 1) * _pageSize ;
+            if (PageIndex < 1 || start > HistoryAlarms.Count)
+            {
+                FilterHistoryAlarms = new ObservableCollection<AlarmInfo>();
+                return;
+            };
+            int over = (HistoryAlarms.Count - start);
+            int end = over > _pageSize ? _pageSize : over; 
+            var temp = Enumerable.Range(start, end).Select(o => HistoryAlarms[o]).ToList();
+            FilterHistoryAlarms = new ObservableCollection<AlarmInfo>(temp);
+        }
+
         public AlarmViewModel()
         {
             Inital();
             HistoryAlarmsChart = new Dictionary<string, int>();
 
             //读取数据库中记录的历史报警
-            ReadHistoryFromDB();
-            HistoryAlarms = new ObservableCollection<AlarmInfo>(ReadHistoryFromDB());
+            var temp = ReadHistoryFromDB();
+            HistoryAlarms = new ObservableCollection<AlarmInfo>(temp);
+            FilterHistoryAlarms = new ObservableCollection<AlarmInfo>(temp);
             UpdateAlarmChart();
         }
 
@@ -109,15 +129,7 @@ namespace IModule.FDLPT.ViewModel
         }
 
         private void UpdateAlarmChart()
-        {
-            //HistoryAlarmsChart = HistoryAlarms.GroupBy(o => o.ErrorCode) //根据字段分组
-            //         .OrderBy((o)=>o.Key)
-            //         .ToDictionary(
-            //             group => group.Key.ToString(),
-            //             group => group.Count()
-            //         );
-            //Series[0].Values = HistoryAlarmsChart.Values;
-            //XAxes[0].Labels = HistoryAlarmsChart.Keys.ToList();
+        {          
             try
             {
                 // 更新报警统计
@@ -182,6 +194,24 @@ namespace IModule.FDLPT.ViewModel
 
             HistoryAlarms = new ObservableCollection<AlarmInfo>(temp);
             UpdateAlarmChart();
+        }
+
+        [RelayCommand]
+        public void JumpLastPage()
+        {
+            if (PageIndex > 1)
+            {
+                PageIndex -= 1;
+            };
+        }
+        [RelayCommand]
+        public void JumpNextPage()
+        {
+            //可以添加最大页数（超过1000万条数据不建议）
+            if (PageIndex * _pageSize < HistoryAlarms.Count)
+            {
+                PageIndex += 1;
+            }
         }
 
         [RelayCommand]

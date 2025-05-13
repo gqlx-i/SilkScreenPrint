@@ -23,6 +23,10 @@
                 <x:Type TypeName="model:TableId"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
+
+        <ContextMenu x:Key="HalconWindowMenu">
+            <MenuItem Header="保存图像" Width="120" Command="{Binding SaveCurImageCommand}" CommandParameter="{Binding PlacementTarget,RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+        </ContextMenu>
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -81,8 +85,8 @@
                         <Button Content="下发参数" Command="{Binding OpenPLCDataInteractionWindowCommand}" Height="80" Width="80"/>
                         <Button Content="相机查找" Command="{Binding OpenFindCameraWindowCommand}" Height="80" Width="80"/>
                         <Button Content="相机标定" Command="{Binding OpenCalibrationWindowCommand}" Height="80" Width="80"/>
-                        <Button Content="丝网矫正" Height="80" Width="80"/>
-                        <Button Content="印刷实验" Height="80" Width="80"/>
+                        <Button Content="丝网矫正" Command="{Binding OpenBenchmarkTeachingWindowCommand}" Height="80" Width="80"/>
+                        <Button Visibility="Collapsed" Content="印刷实验" Height="80" Width="80"/>
                     </StackPanel>
                 </Grid>
             </TabItem>
@@ -92,14 +96,14 @@
                         <RowDefinition Height="80"/>
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left" Background="LightGray">
-                        <Button Content="最新裂片" Height="80" Width="80"/>
-                        <Button Content="产能统计" Height="80" Width="80"/>
-                        <Button Content="运动时间" Height="80" Width="80"/>
-                        <Button Content="辅助监控" Height="80" Width="80"/>
-                        <Button Content="中文" Height="80" Width="80"/>
-                        <Button Content="英文" Height="80" Width="80"/>
-                        <Button Content="关于" Height="80" Width="80"/>
-                        <Button Content="文档" Command="{Binding OpenLogWindowCommand}" Height="80" Width="80"/>
+                        <Button Content="最新裂片" Command="{Binding OpenLatestSplintersWindowCommand}" Height="80" Width="80"/>
+                        <Button Content="产能统计" Command="{Binding OpenProductionStatisticsWindowCommand}" Height="80" Width="80"/>
+                        <Button Content="运动时间" Command="{Binding OpenRunTimeWindowCommand}" Height="80" Width="80"/>
+                        <Button Visibility="Collapsed"  Content="辅助监控" Height="80" Width="80"/>
+                        <Button Visibility="Collapsed" Content="中文" Height="80" Width="80"/>
+                        <Button Visibility="Collapsed" Content="英文" Height="80" Width="80"/>
+                        <Button Visibility="Collapsed" Content="关于" Height="80" Width="80"/>
+                        <Button Visibility="Collapsed" Content="文档" Height="80" Width="80"/>
                     </StackPanel>
                 </Grid>
             </TabItem>
@@ -120,8 +124,32 @@
                 <local:QuickOperationView/>
             </GroupBox>
         </Grid>
-        <Grid Grid.Column="1" Background="Aqua" Grid.RowSpan="3">
-            <HalconDonNet:HSmartWindowControlWPF x:Name="HControl" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+        <Grid Grid.Column="1" Background="White" Grid.RowSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <GroupBox Header="相机1" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Grid.Column="0" Style="{StaticResource GroupBoxTab}" Background="White">
+                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl1" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+            </GroupBox>
+            <GroupBox Header="相机3" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Grid.Column="2" Style="{StaticResource GroupBoxTab}" Background="White">
+                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl3" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+            </GroupBox>
+            <GroupBox Header="相机5" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="1" Grid.Column="1" Style="{StaticResource GroupBoxTab}" Background="White">
+                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl5" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+            </GroupBox>
+            <GroupBox Header="相机7" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="2" Grid.Column="0" Style="{StaticResource GroupBoxTab}" Background="White">
+                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl7" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+            </GroupBox>
+            <GroupBox Header="相机9" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="2" Grid.Column="2" Style="{StaticResource GroupBoxTab}" Background="White">
+                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl9" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+            </GroupBox>
         </Grid>
     </Grid>
 </UserControl>

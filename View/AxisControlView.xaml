@@ -54,7 +54,7 @@
                     <DataGridTemplateColumn Header="使能" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse Width="16" Height="16" Fill="{Binding IsEnabled, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsEnabled, Converter={StaticResource Bool2ColorConverter}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -65,7 +65,7 @@
                     <DataGridTemplateColumn Header="回零" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse Width="16" Height="16" Fill="{Binding IsHomed, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsHomed, Converter={StaticResource Bool2ColorConverter}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -77,7 +77,7 @@
                     <DataGridTemplateColumn Header="正限" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse Width="16" Height="16" Fill="{Binding IsPositiveLimit, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsPositiveLimit, Converter={StaticResource Bool2ColorConverter}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -88,7 +88,7 @@
                     <DataGridTemplateColumn Header="负限" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse Width="16" Height="16" Fill="{Binding IsNegativeLimit, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsNegativeLimit, Converter={StaticResource Bool2ColorConverter}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>

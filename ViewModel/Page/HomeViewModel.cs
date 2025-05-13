@@ -295,7 +295,68 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             HelperWindowModel.GetInstance().Show<CalibrationView>();
         }
+        /// <summary>
+        /// 丝网矫正窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenBenchmarkTeachingWindow()
+        {
+            HelperWindowModel.GetInstance().Show<BenchmarkTeachingView>();
+        }
+        /// <summary>
+        /// 最新裂片窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenLatestSplintersWindow()
+        {
+            HelperWindowModel.GetInstance().Show<LatestSplintersView>();
+        }
+        /// <summary>
+        /// 产能统计窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenProductionStatisticsWindow()
+        {
+            HelperWindowModel.GetInstance().Show<ProductionStatisticsView>();
+        }
+        /// <summary>
+        /// 运动时间窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenRunTimeWindow()
+        {
+            HelperWindowModel.GetInstance().Show<RunTimeView>();
+        }
+        public HWindow HWindow1 { get; set; }
+        public HWindow HWindow3 { get; set; }
+        public HWindow HWindow5 { get; set; }
+        public HWindow HWindow7 { get; set; }
+        public HWindow HWindow9 { get; set; }
+        
+        /// <summary>
+        /// 保存当前图像
+        /// </summary>
+        [RelayCommand]
+        public void SaveCurImage(object parameter)
+        {
+            if (parameter is HSmartWindowControlWPF halconWindow)
+            {
+                string name = halconWindow.Name; // 获取控件名称（如HControl1、HControl3等）
 
-        public HWindow HWindow { get; set; }
+                // 根据控件名称确定是哪个相机
+                int cameraIndex = 0;
+                switch (name)
+                {
+                    case "HControl1": cameraIndex = 1; break;
+                    case "HControl3": cameraIndex = 3; break;
+                    case "HControl5": cameraIndex = 5; break;
+                    case "HControl7": cameraIndex = 7; break;
+                    case "HControl9": cameraIndex = 9; break;
+                }
+
+                // 使用相机索引保存相应的图像
+                //SaveCameraImage(cameraIndex);
+            }
+        }
     }
 }

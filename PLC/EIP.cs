@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
 using System.Runtime.InteropServices;
 using IModule.FDLPT.Log;
 using System.Windows.Controls;
@@ -19,6 +18,7 @@ using Org.BouncyCastle.Asn1.X509.Qualified;
 using System.Runtime.CompilerServices;
 using Master.ProtocolHub.Profinet.Siemens.S7PlusHelper;
 using IModule.FDLPT.Model;
+using Org.BouncyCastle.Utilities;
 
 namespace IModule.FDLPT.PLC
 {
@@ -181,13 +181,14 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override OperateResult<T> Read<T>(string tagName, int priority = 1)
         {
+
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
             int id = priority == 0 ? VisionId : OperationId;
             try
             {
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<T>();
+                TAG_TYPE tagType = GetType<T>();
                 bool isString = tagType == TAG_TYPE.TAG_TYPE_STRING;
                 // 分配内存
                 int dataSize = isString ? 20 : Unsafe.SizeOf<T>();
@@ -253,7 +254,7 @@ namespace IModule.FDLPT.PLC
             try
             {
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<T>();
+                TAG_TYPE tagType = GetType<T>();
                 // 分配内存
                 int dataSize = Unsafe.SizeOf<T>() * elementCount;
                 byte[] dest = new byte[dataSize];
@@ -302,7 +303,7 @@ namespace IModule.FDLPT.PLC
             try
             {
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<string>();
+                TAG_TYPE tagType = GetType<string>();
                 // 分配内存
                 int dataSize = maxLength;
                 byte[] dest = new byte[dataSize];
@@ -349,7 +350,7 @@ namespace IModule.FDLPT.PLC
             try
             {
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<string>();
+                TAG_TYPE tagType = GetType<string>();
                 // 分配内存
                 int dataSize = maxLength;
                 op.Content = new string[elementCount];
@@ -381,6 +382,171 @@ namespace IModule.FDLPT.PLC
                 return op;
             }
         }
+
+        /// <summary>
+        /// 读取数据
+        /// </summary>
+        /// <param name="tagName">标签名</param>
+        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <returns></returns>
+        public OperateResult<List<LabelDataBase>> ReadStruct(string tagName, int priority = 1)
+        {
+            OperateResult<List<LabelDataBase>> op = new OperateResult<List<LabelDataBase>>();
+            op.IsSuccess = true;
+            int id = priority == 0 ? VisionId : OperationId;
+            try
+            {
+                tagTagReadDataBase[] dataBases = new tagTagReadDataBase[1];
+                dataBases[0].pName = tagName;
+                dataBases[0].nElementCount = 1;
+                tagTagRetValue[] retVal = new tagTagRetValue[1];
+
+                ERROR_NO result;
+
+                unsafe
+                {
+                    // 读取标签
+                    result = EipReadTagExt2(id, dataBases, ref retVal[0]);
+                }
+                //op.Content = new List<LabelDataBase>();
+                //op.Content.Add(new LabelData<int>(1));
+                //op.Content.Add(new LabelData<bool>(true));
+                //op.Content.Add(new LabelData<float>(1f));
+                //op.Content.Add(new LabelData<double[]>(new double[] { 1,2,3,4,5 }));
+                //return op;
+
+                if (result == ERROR_NO.SUCCESS)
+                {
+                    op.Content = new List<LabelDataBase>();
+                    int length = retVal[0].nDataLength;
+                    byte[] bytes = new byte[length];
+                    Marshal.Copy(retVal[0].pData, bytes, 0, length);
+                    SplitStructData(ref op, PLCHashTable[tagName].Members, bytes);
+                    return op;
+                }
+                else
+                {
+                    op.SetFailure("读取标签失败\n" + ((ERROR_NO)result).GetDescription());
+                    return op;
+                }
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        public void SplitStructData(ref OperateResult<List<LabelDataBase>> op, List<PlcTag> members, byte[] bytes)
+        {
+            int i = -1;
+            foreach (var item in members)
+            {
+                i += 1;
+
+                if (item.ElemenCount > 1)
+                {
+                    if (item.DataType == PlcDataType.Bool)
+                    {
+                        List<bool> list = new List<bool>();
+                        for (int j = 0; j < item.ElemenCount; j++)
+                        {
+                            list.Add(BitConverter.ToBoolean(bytes, item.Offset + j * item.ByteLength));
+                        }
+                        op.Content.Add(new LabelData<bool[]>(item.Tag, list.ToArray()));
+                    }
+                    else if (item.DataType == PlcDataType.Short)
+                    {
+                        List<short> list = new List<short>();
+                        for (int j = 0; j < item.ElemenCount; j++)
+                        {
+                            list.Add(BitConverter.ToInt16(bytes, item.Offset + j * item.ByteLength));
+                        }
+                        op.Content.Add(new LabelData<short[]>(item.Tag, list.ToArray()));
+                    }
+                    else if (item.DataType == PlcDataType.Int)
+                    {
+                        List<int> list = new List<int>();
+                        for (int j = 0; j < item.ElemenCount; j++)
+                        {
+                            list.Add(BitConverter.ToInt32(bytes, item.Offset + j * item.ByteLength));
+                        }
+                        op.Content.Add(new LabelData<int[]>(item.Tag, list.ToArray()));
+                    }
+                    else if (item.DataType == PlcDataType.Float)
+                    {
+                        List<float> list = new List<float>();
+                        for (int j = 0; j < item.ElemenCount; j++)
+                        {
+                            list.Add(BitConverter.ToSingle(bytes, item.Offset + j * item.ByteLength));
+                        }
+                        op.Content.Add(new LabelData<float[]>(item.Tag, list.ToArray()));
+                    }
+                    else if (item.DataType == PlcDataType.Double)
+                    {
+                        List<double> list = new List<double>();
+                        for (int j = 0; j < item.ElemenCount; j++)
+                        {
+                            list.Add(BitConverter.ToDouble(bytes, item.Offset + j * item.ByteLength));
+                        }
+                        op.Content.Add(new LabelData<double[]>(item.Tag, list.ToArray()));
+                    }
+                    else if (item.DataType == PlcDataType.Long)
+                    {
+                        List<long> list = new List<long>();
+                        for (int j = 0; j < item.ElemenCount; j++)
+                        {
+                            list.Add(BitConverter.ToInt64(bytes, item.Offset + j * item.ByteLength));
+                        }
+                        op.Content.Add(new LabelData<long[]>(item.Tag, list.ToArray()));
+                    }
+                    else if (item.DataType == PlcDataType.String)
+                    {
+                        throw new ArgumentException("Unsupported type");
+                    }
+                    else if (item.DataType == PlcDataType.Struct)
+                    {
+                        throw new ArgumentException("Unsupported type");
+                    }
+                }
+                else
+                {
+                    if (item.DataType == PlcDataType.Bool)
+                    {
+                        op.Content.Add(new LabelData<bool>(item.Tag, BitConverter.ToBoolean(bytes, item.Offset)));
+                    }
+                    else if (item.DataType == PlcDataType.Short)
+                    {
+                        op.Content.Add(new LabelData<short>(item.Tag, BitConverter.ToInt16(bytes, item.Offset)));
+                    }
+                    else if (item.DataType == PlcDataType.Int)
+                    {
+                        op.Content.Add(new LabelData<int>(item.Tag, BitConverter.ToInt32(bytes, item.Offset)));
+                    }
+                    else if (item.DataType == PlcDataType.Float)
+                    {
+                        op.Content.Add(new LabelData<float>(item.Tag, BitConverter.ToSingle(bytes, item.Offset)));
+                    }
+                    else if (item.DataType == PlcDataType.Double)
+                    {
+                        op.Content.Add(new LabelData<double>(item.Tag, BitConverter.ToDouble(bytes, item.Offset)));
+                    }
+                    else if (item.DataType == PlcDataType.Long)
+                    {
+                        op.Content.Add(new LabelData<long>(item.Tag, BitConverter.ToInt64(bytes, item.Offset)));
+                    }
+                    else if (item.DataType == PlcDataType.String)
+                    {
+                        throw new ArgumentException("Unsupported type");
+                    }
+                    else if (item.DataType == PlcDataType.Struct)
+                    {
+                        throw new ArgumentException("Unsupported type");
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// 写数据到PLC
         /// </summary>
@@ -397,7 +563,7 @@ namespace IModule.FDLPT.PLC
             try
             {
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<T>();
+                TAG_TYPE tagType = GetType<T>();
                 bool isString = tagType == TAG_TYPE.TAG_TYPE_STRING;
                 var d = GetBytes(value);
                 byte[] source = d;
@@ -433,7 +599,7 @@ namespace IModule.FDLPT.PLC
             {
                 ushort elementCount = (ushort)arr.Length;
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<T>();
+                TAG_TYPE tagType = GetType<T>();
                 var d = MemoryMarshal.Cast<T, byte>(arr).ToArray();
                 byte[] source = d;
                 //获取元素字节大小
@@ -472,7 +638,7 @@ namespace IModule.FDLPT.PLC
             try
             {
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<string>();
+                TAG_TYPE tagType = GetType<string>();
                 var d = Encoding.GetEncoding(codingName.ToString()).GetBytes(value);
                 byte[] source = d;
                 int dataLength = d.Length;
@@ -506,7 +672,7 @@ namespace IModule.FDLPT.PLC
             {
                 ushort elementCount = (ushort)value.Length;
                 // 获取数据类型
-                TAG_TYPE tagType = GetTagType<string>();
+                TAG_TYPE tagType = GetType<string>();
                 for (uint i = 0; i < elementCount; i++)
                 {
                     if (!CheckLength(value[i], valueLength))
@@ -555,7 +721,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">C#数据类型</typeparam>
         /// <returns>PLC数据类型</returns>
         /// <exception cref="ArgumentException">不支持该类型</exception>
-        private TAG_TYPE GetTagType<T>()
+        private TAG_TYPE GetType<T>()
         {
             if (typeof(T) == typeof(bool)) return TAG_TYPE.TAG_TYPE_BOOL;
             if (typeof(T) == typeof(sbyte)) return TAG_TYPE.TAG_TYPE_SINT;
@@ -574,6 +740,26 @@ namespace IModule.FDLPT.PLC
         }
 
         /// <summary>
+        /// 获取PLC数据类型
+        /// </summary>
+        /// <typeparam name="T">C#数据类型</typeparam>
+        /// <returns>PLC数据类型</returns>
+        /// <exception cref="ArgumentException">不支持该类型</exception>
+        private TAG_TYPE GetType(PlcDataType type)
+        {
+            if (type == PlcDataType.Bool) return TAG_TYPE.TAG_TYPE_BOOL;
+            if (type == PlcDataType.Short) return TAG_TYPE.TAG_TYPE_INT;
+            if (type == PlcDataType.Int) return TAG_TYPE.TAG_TYPE_DINT;
+            if (type == PlcDataType.Long) return TAG_TYPE.TAG_TYPE_LINT;
+            if (type == PlcDataType.Float) return TAG_TYPE.TAG_TYPE_REAL;
+            if (type == PlcDataType.Double) return TAG_TYPE.TAG_TYPE_LREAL;
+            if (type == PlcDataType.String) return TAG_TYPE.TAG_TYPE_STRING;
+            if (type == PlcDataType.Struct) return TAG_TYPE.TAG_TYPE_STRUCT;
+
+            throw new ArgumentException("Unsupported type");
+        }
+
+        /// <summary>
         /// 获取数据字节
         /// </summary>
         /// <typeparam name="T">数据类型</typeparam>
@@ -586,9 +772,9 @@ namespace IModule.FDLPT.PLC
             if (typeof(T) == typeof(short)) return BitConverter.GetBytes((short)(object)value);
             if (typeof(T) == typeof(int)) return BitConverter.GetBytes((int)(object)value);
             if (typeof(T) == typeof(long)) return BitConverter.GetBytes((long)(object)value);
-            if (typeof(T) == typeof(ushort)) return BitConverter.GetBytes((ushort)(object)value);
-            if (typeof(T) == typeof(uint)) return BitConverter.GetBytes((uint)(object)value);
-            if (typeof(T) == typeof(ulong)) return BitConverter.GetBytes((ulong)(object)value);
+            //if (typeof(T) == typeof(ushort)) return BitConverter.GetBytes((ushort)(object)value);
+            //if (typeof(T) == typeof(uint)) return BitConverter.GetBytes((uint)(object)value);
+            //if (typeof(T) == typeof(ulong)) return BitConverter.GetBytes((ulong)(object)value);
             if (typeof(T) == typeof(float)) return BitConverter.GetBytes((float)(object)value);
             if (typeof(T) == typeof(double)) return BitConverter.GetBytes((double)(object)value);
             if (typeof(T) == typeof(string)) return Encoding.ASCII.GetBytes((string)(object)value); ;

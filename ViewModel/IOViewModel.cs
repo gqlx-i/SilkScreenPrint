@@ -1,5 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,53 +19,16 @@ namespace IModule.FDLPT.ViewModel
 
         public IOViewModel()
         {
-            //var in_labels = GlobalService.PLC.GetPLCLabelByKey("input");
-            var in_labels = new List<string>()
+            var in_labels = IPlatformService.Default.GetSingleton<IPLC>().GetTagInfoByGroup("Input");
+            foreach (var tag in in_labels)
             {
-                "1213",
-                "1213131",
-                "lamc",
-                "acvd"
-            };
-            foreach (var label in in_labels)
-            {
-                var item = new LabelData<bool> { Label = label, Data = false };
-                if (label == "lamc")
-                {
-                    item.Data = true;
-                    item.IsReadOnly = true;
-                }
-                else
-                {
-                    item.IsReadOnly = false;
-                }
+                var item = new LabelData<bool> { Label = tag.Description, Data = false, IsReadOnly = true, Address = tag.Tag };
                 Input.Add(item);
             }
-            //var out_labels = GlobalService.PLC.GetPLCLabelByKey("output");
-            var out_labels = new List<string>()
+            var out_labels = IPlatformService.Default.GetSingleton<IPLC>().GetTagInfoByGroup("Output");
+            foreach (var tag in out_labels)
             {
-                "1213",
-                "1213131",
-                "lamc",
-                "acvd",
-                "ss",
-                "das",
-                "lkg",
-                "domclv",
-                "obj"
-            };
-            foreach (var label in out_labels)
-            {
-                var item = new LabelData<bool> { Label = label, Data = false };
-                if (label == "lamc")
-                {
-                    item.Data = true;
-                    item.IsReadOnly = false;
-                }
-                else
-                {
-                    item.IsReadOnly = true;
-                }
+                var item = new LabelData<bool> { Label = tag.Description, Data = false, IsReadOnly = true, Address = tag.Tag };
                 Output.Add(item);
             }
         }

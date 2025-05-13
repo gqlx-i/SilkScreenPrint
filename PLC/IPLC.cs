@@ -17,13 +17,14 @@ namespace IModule.FDLPT.PLC
         /// 设备状态改变后触发事件
         /// </summary>
         public event Action<string, MachineConnectStatus>? ConnectStatusChanged;
-        public Dictionary<string, PLCDataInfo> PLCHashTable { get; set; }
+        public Dictionary<string, PlcTag> PLCHashTable { get; set; }
         public Task<OperateResult> ConnectServer();
         public OperateResult ConnectClose();
         public OperateResult<T> Read<T>(string address, int priority = 1);
         public Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1);
         public OperateResult Write<T>(string address, T value, int priority = 1);
         public Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
-        public List<string> GetPLCLabelByKey(string key);
+        public List<PlcTag> GetTagInfoByGroup(string group);
+        public PlcTag GetTagInfoByTag(string tag);
     }
 }

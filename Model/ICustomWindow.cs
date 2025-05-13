@@ -13,7 +13,7 @@ namespace IModule.FDLPT.Model
     }
     public interface IHandle
     {
-        public EventHandler Load();
-        public EventHandler Unload();
+        public void Load();
+        public void Unload();
     }
 }

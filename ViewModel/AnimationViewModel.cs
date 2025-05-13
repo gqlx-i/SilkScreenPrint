@@ -18,7 +18,7 @@ namespace IModule.FDLPT.ViewModel
         public ObservableCollection<ProductGroup> InBeltProductInfo { get; set; } = new ObservableCollection<ProductGroup>();
         public ObservableCollection<ProductGroup> TableProductInfo { get; set; } = new ObservableCollection<ProductGroup>();
         public ObservableCollection<ProductGroup> OutBeltProductInfo { get; set; } = new ObservableCollection<ProductGroup>();
-        private int posNum = 15;
+        private int posNum = 8;
 
         [ObservableProperty]
         private double _value = 0;
@@ -42,61 +42,33 @@ namespace IModule.FDLPT.ViewModel
                 //test
                 var cellInfo = new ProductGroup()
                 {
-                    //ProductLeft = new ProductItem()
-                    //{
-                    //    Id = Random.Shared.Next(0, 100).ToString(),
-                    //},
+                    ProductLeft = new ProductItem()
+                    {
+                        Id = Random.Shared.Next(0, 100).ToString(),
+                    },
                     ProductRight = new ProductItem()
                     {
                         Id = Random.Shared.Next(0, 100).ToString(),
                     }
                 };
-                //cellInfo.ProductLeft.Status = (EProductStatus)Random.Shared.Next(4);
+                cellInfo.ProductLeft.Status = EProductStatus.UnPrint;
                 cellInfo.ProductRight.Status = (EProductStatus)Random.Shared.Next(4);
-                if (i == 0)
+                if (i < 2)
                 {
-                    cellInfo.Pos = $"CV1";
-                    InBeltProductInfo.Add(cellInfo);
+                    cellInfo.Pos = $"CV{i}";
+                    InBeltProductInfo.Insert(0, cellInfo);
                 }
-                else if (i < 7)
-                {
-                    cellInfo.Pos = $"CV2_{i}";
-                    InBeltProductInfo.Add(cellInfo);
-                }
-                else if (i == 7)
-                {
-                    cellInfo.Pos = $"CV3";
-                    InBeltProductInfo.Add(cellInfo);
-                }
-                else if (i > 7 && i < 12)
+                else if (i > 1 && i < 6)
                 {
                     cellInfo.Pos = table.Dequeue();
                     TableProductInfo.Add(cellInfo);
                 }
                 else
                 {
-                    cellInfo.Pos = $"CV_{i - 8}";
-                    OutBeltProductInfo.Add(cellInfo);
+                    cellInfo.Pos = $"CV{i - 4}";
+                    OutBeltProductInfo.Insert(0, cellInfo);
                 }        
             }
-
-
-            WeakReferenceMessenger.Default.Register<string, string>(this, "ValueChanged", OnValueChange);
-        }
-
-        private void AnimationViewModel_ValueChanged(string name, object value, DateTime timestamp, Opc.Ua.StatusCode status)
-        {
-            Value = (double)value;
-        }
-
-        private void OnValueChange(object obj, string val)
-        {
-            Value -= double.Parse(val);
-        }
-
-        private void TurntableAngleChanged(object? sender, double e)
-        {
-            Value = e;
         }
 
         /// <summary>
@@ -122,3 +94,4 @@ namespace IModule.FDLPT.ViewModel
         }
     }
 }
+ 

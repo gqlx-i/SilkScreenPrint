@@ -25,7 +25,7 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// PLC解析文件的地址
         /// </summary>
-        public static string PLCFile { get; set; } = "D:\\hpc\\FDLPT_M\\IModule.FDLPT\\PLC.csv";
+        public static string PLCFile { get; set; } = "C:\\Users\\Lenovo\\Desktop\\新建.csv";
 
         /// <summary>
         /// PLC数据首地址

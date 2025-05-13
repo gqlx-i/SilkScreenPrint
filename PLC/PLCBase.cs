@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using Master.Core;
 using Master.Core.Module;
@@ -47,11 +48,11 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// PLC数据点位信息字典，键为标签名，值为数据点位信息
         /// </summary>
-        public Dictionary<string, PLCDataInfo> PLCHashTable { get; set; }
+        public Dictionary<string, PlcTag> PLCHashTable { get; set; }
 
         public PLCBase()
         {
-            PLCHashTable = new Dictionary<string, PLCDataInfo>();
+            PLCHashTable = new Dictionary<string, PlcTag>();
             //解析PLC文件
             ParsePLCFile();
         }
@@ -103,48 +104,137 @@ namespace IModule.FDLPT.PLC
         public abstract Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
 
         /// <summary>
-        /// 解析PLC文件
+        /// 解析PLC标签文件
         /// </summary>
         public void ParsePLCFile()
         {
-            // 注册编码提供程序，否则读取中文会乱码
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-            if (!Path.Exists(CommonInfo.PLCFile))
+            if (!File.Exists(CommonInfo.PLCFile))
             {
                 return;
             }
 
-            FileStream fileStream = new FileStream(CommonInfo.PLCFile, FileMode.Open, FileAccess.Read);
-            StreamReader streamReader = new StreamReader(fileStream, Encoding.GetEncoding("GB2312"));
-            string text;
-            while ((text = streamReader.ReadLine()) != null)
+            string[] allLines = File.ReadAllLines(CommonInfo.PLCFile, Encoding.GetEncoding("GB2312"));
+            //1为标签数据起始行
+            int lineIndex = 1;
+            while (lineIndex < allLines.Length)
             {
-                string[] array = text.Split(new char[]
+                PlcTag tag = ParseTag(allLines, ref lineIndex);
+                if (tag != null)
                 {
-                    ','
-                });
-                if (array[0].Length > 0)
-                {
-                    PLCDataInfo plcdataInfo = new PLCDataInfo(array[1], ushort.Parse(array[2]), ushort.Parse(array[3]), array[4]);
-                    PLCHashTable.Add(array[0], plcdataInfo);
-                    if (array[0].Contains("ERROR_PLC"))
-                    {
-                        //AlarmManager.AlarmLabels.Add(array[0]);
-                    }
+                    PLCHashTable[tag.Tag] = tag;
                 }
             }
-            streamReader.Close();
-            fileStream.Close();
+        }
+
+        private PlcTag ParseTag(string[] lines, ref int lineIndex, PlcTag? parent = null)
+        {
+            if (lineIndex >= lines.Length)
+                return null;
+
+            string line = lines[lineIndex];
+            string[] parts = line.Split(',');
+
+            // 跳过空行或无效行
+            if (parts.Length < 6 || string.IsNullOrWhiteSpace(parts[1]))
+            {
+                lineIndex++;
+                return null;
+            }
+
+            // 检查是否是结构体成员
+            if (parent?.DataType == PlcDataType.Struct && !parts[1].StartsWith('.'))
+            {
+                return null;
+            }
+
+            // 检查是否是数组成员
+            if (parent?.ElemenCount > 1 && !parts[1].StartsWith('['))
+            {
+                return null;
+            }
+
+            // 解析标签基本信息
+            if (!TryParseTagInfo(parts, out PlcTag tag, parent))
+            {
+                lineIndex++;
+                return null;
+            }
+
+            lineIndex++;
+
+            // 处理结构体或数组
+            if (tag.DataType == PlcDataType.Struct || tag.ElemenCount > 1)
+            {
+                ParseMembers(lines, ref lineIndex, tag);
+            }
+
+            return tag;
+        }
+
+        private bool TryParseTagInfo(string[] parts, out PlcTag tag, PlcTag? parent)
+        {
+            tag = new PlcTag();
+
+            if (parent != null && parent.ElemenCount > 1)
+            {
+                tag.DataType = parent.DataType;
+                tag.ByteLength = parent.ByteLength;
+                tag.ElemenCount = 1;
+            }
+            else
+            {
+                if (!int.TryParse(parts[2], out int typeInt) ||
+                !ushort.TryParse(parts[4], out ushort elemCount))
+                {
+                    return false;
+                }
+                tag.DataType = (PlcDataType)typeInt;
+                tag.ElemenCount = elemCount;
+                tag.ByteLength = int.TryParse(parts[3], out int length) ? length : -1;
+                
+            }
+            tag.Group = parts[0] ?? parent?.Group;
+            tag.TagPrefix = parent?.TagPrefix + parent?.Tag;
+            tag.Tag = parts[1];
+            tag.Offset = int.TryParse(parts[5], out int offset) ? offset : -1;
+            tag.Description = parts[6];
+            tag.Members = new List<PlcTag>();
+            
+            return true;
+        }
+
+        private void ParseMembers(string[] lines, ref int lineIndex, PlcTag parent)
+        {
+            while (lineIndex < lines.Length)
+            {
+                PlcTag member = ParseTag(lines, ref lineIndex, parent);
+                if (member == null)
+                {
+                    break;
+                }
+                parent.Members.Add(member);
+            }
         }
 
         /// <summary>
         /// 通过关键字获取集合内所有相关标签
         /// </summary>
-        /// <param name="key"></param>
+        /// <param name="group">分组名</param>
         /// <returns></returns>
-        public List<string> GetPLCLabelByKey(string key)
+        public List<PlcTag> GetTagInfoByGroup(string group)
         {
-            return PLCHashTable.Keys.Where(o => o.Contains(key)).ToList();
+            return PLCHashTable.Values.Where(o => o.Group == group).ToList();
+        }
+
+        /// <summary>
+        /// 通过标签获取标签信息
+        /// </summary>
+        /// <param name="tag">标签名</param>
+        /// <returns></returns>
+        public PlcTag GetTagInfoByTag(string tag)
+        {
+            return PLCHashTable[tag];
         }
 
         /// <summary>
