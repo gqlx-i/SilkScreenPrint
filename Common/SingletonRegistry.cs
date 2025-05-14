@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -38,6 +39,7 @@ namespace IModule.FDLPT.Common
                         if (type.BaseType == typeof(UserControl))
                         {
                             _views[type] = (UserControl)instance;
+                            Debug.WriteLine(type.Name);
                         }
                         else
                         {

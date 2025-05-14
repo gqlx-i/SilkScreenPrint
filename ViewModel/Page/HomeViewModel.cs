@@ -8,6 +8,7 @@ using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using Master.Core;
 using Master.Core.Module;
+using System.Windows;
 using static MVSDK_Net.IMVDefine;
 
 namespace IModule.FDLPT.ViewModel.Page
@@ -49,6 +50,7 @@ namespace IModule.FDLPT.ViewModel.Page
 
         public async void OnInit(IProgress<ISplashInfo> progress)
         {
+            SingletonRegistry.RegisterSingletons();
             //初始化
             LogManager.GetInstance().Log(ELogType.Operation, "模块初始化");
             //初始化相机
@@ -61,7 +63,10 @@ namespace IModule.FDLPT.ViewModel.Page
             var op = await _service.PLC.ConnectServer();
 
             LogManager.GetInstance();
-            SingletonRegistry.RegisterSingletons();
+            //Application.Current.Dispatcher.Invoke(() =>
+            //{
+            //    SingletonRegistry.RegisterSingletons();
+            //});
         }
 
         public void OnRelease()

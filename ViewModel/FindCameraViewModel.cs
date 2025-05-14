@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.Camera;
 using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class FindCameraViewModel : ObservableRecipient
+    public partial class FindCameraViewModel : ObservableRecipient, IHandle
     {
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         [ObservableProperty]
@@ -17,7 +18,7 @@ namespace IModule.FDLPT.ViewModel
 
         public FindCameraViewModel()
         {
-            _cameras = _service.Cameras.Where(o => o.IsConnected).ToList();
+           
         }
 
         /// <summary>
@@ -27,6 +28,16 @@ namespace IModule.FDLPT.ViewModel
         public void Exit()
         {
             HelperWindowModel.GetInstance().HideWindow();
+        }
+
+        public void Load()
+        {
+            _cameras = _service.Cameras.Where(o => o.IsConnected).ToList();
+        }
+
+        public void Unload()
+        {
+            
         }
     }
 }

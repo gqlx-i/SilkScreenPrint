@@ -310,14 +310,16 @@ namespace IModule.FDLPT.ViewModel
                     MessageBox.Show("标定数据文件不存在。");
                     return;
                 }
-
+                
                 var jsonData = File.ReadAllText(_calibrationFilePath);
-                var loadedData = JsonConvert.DeserializeObject<NineCalibrationData>(jsonData);
+                NineCalibrationData? loadedData = JsonConvert.DeserializeObject<NineCalibrationData>(jsonData);
 
                 if (loadedData != null)
                 {
                     _service.CameraCalibrationData.CamToNineCalibration = loadedData;
+
                     CurrentNineCalibrationData = loadedData;
+
 
                     OnPropertyChanged(nameof(CurrentNineCalibrationData));
 

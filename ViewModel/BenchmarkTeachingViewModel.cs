@@ -18,7 +18,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class BenchmarkTeachingViewModel : ObservableRecipient
     {
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "BenchmarkTeachingData.json");
-        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+        private GlobalService _service;// = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
         private TableBenchmarkTeachingData _currentTableBenchmarkTeachingData;
@@ -32,6 +32,7 @@ namespace IModule.FDLPT.ViewModel
         private CancellationTokenSource cts = new CancellationTokenSource();
         public BenchmarkTeachingViewModel()
         {
+            _service = IPlatformService.Default.GetSingleton<GlobalService>();
             // 初始化当前标定数据
             _selectedTableId = TableId.A;
             _service.CameraCalibrationData.TableBenchmarkTeachingData.TryGetValue(SelectedTableId, out TableBenchmarkTeachingData tableBenchmarkTeachingData);

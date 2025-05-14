@@ -75,7 +75,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPlatformConfig, PlatformConfig>();
         //注册模块
         services.AddIModules();
-       
+
+        //SingletonRegistry.RegisterSingletons();
+
         return services;
     }
 

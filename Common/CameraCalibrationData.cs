@@ -19,7 +19,7 @@ namespace IModule.FDLPT.Common
 {
     public partial class CameraCalibrationData : ObservableObject
     {
-        //public Dictionary<CameraId, IntrinsicParameters> IntrinsicParams { get; set; }
+       // public Dictionary<CameraId, IntrinsicParameters> IntrinsicParams { get; set; }
 
         // 旋转中心标定（仅相机4、6）
         public RotateCalibrationData CamToRotateCalibration { get; set; }
@@ -230,6 +230,7 @@ namespace IModule.FDLPT.Common
             CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera1));
             CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera3));
             CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera4));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera5));
             CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera7));
             CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera9));
         }
