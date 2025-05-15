@@ -232,7 +232,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         async Task PLCReadSymbolVal(string item)
         {
-            EIP plc = (EIP)IPlatformService.Default.GetSingleton<IPLC>();
+            OPC plc = (OPC)IPlatformService.Default.GetSingleton<IPLC>();
             try
             {
                 if (IsArray)
@@ -287,7 +287,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 6)
                     {
-                        var op = plc.ReadStringArray(PLCLabel, ElementCount);
+                        var op = plc.ReadArray<string>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -356,8 +356,7 @@ namespace IModule.FDLPT.ViewModel.Page
             }
             catch (System.Exception ex)
             {
-                IPlatformService.Default.ShowToastMessage("读取异常");
-                LogManager.GetInstance().Log(ELogType.Error, $"读取PLC标签{PLCLabel}失败\n{ex}");
+                IPlatformService.Default.ShowToastMessage($"读取PLC标签{PLCLabel}失败\n{ex}");
             }
         }
         /// <summary>

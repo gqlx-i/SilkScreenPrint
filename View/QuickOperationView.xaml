@@ -9,17 +9,75 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
+        <convert:Bool2IconConverter x:Key="Bool2IconConverter"
+                                    TrueValue="M511.5 1023C229.006 1023 0 793.994 0 511.5S229.006 0 511.5 0 1023 229.006 1023 511.5 793.994 1023 511.5 1023zM844 286c-15.753-15.745-38.394-18.644-50.57-6.474l-380.173 380-138.5-138.433c-14.818-14.812-37.147-16.506-49.874-3.785l-5.377 5.374c-12.727 12.722-11.032 35.041 3.786 49.853L390.543 739.7c14.819 14.812 37.148 16.506 49.875 3.785l2.286-2.284a24.788 24.788 0 0 0 8.447-5.51L850.48 336.547c12.176-12.17 9.276-34.801-6.48-50.547z"
+                                    FalseValue="M512 51.2c-253.952 0-460.8 206.848-460.8 460.8s206.848 460.8 460.8 460.8S972.8 765.952 972.8 512s-206.848-460.8-460.8-460.8zM747.52 532.48h-450.56c-12.288 0-20.48-8.192-20.48-20.48s8.192-20.48 20.48-20.48h450.56c12.288 0 20.48 8.192 20.48 20.48s-8.192 20.48-20.48 20.48z"/>
         <convert:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
+        <convert:Bool2TextConverter x:Key="Bool2TextConverter"/>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:QuickOperationViewModel/>
     </UserControl.DataContext>
     <UniformGrid Columns="3">
-        <Button Content="更换墨刀头" Command="{Binding ReplaceScraperInkBladeCommand}" Width="100" Height="100"/>
-        <Button Content="夹紧丝网" Command="{Binding ClampingWireMeshCommand}" Width="100" Height="100"/>
-        <Button Content="转台旋转" Command="{Binding TurntableActionCommand}" Width="100" Height="100"/>
-        <Button Content="刮刀墨刀回位" Command="{Binding ResetScraperInkBladeCommand}" Width="100" Height="100"/>
-        <Button Content="更换丝网" Command="{Binding ReplaceWireMeshCommand}" Width="100" Height="100"/>
-        <Button Content="进片" Command="{Binding NoNeedProductCommand}" Width="100" Height="100" Background="{Binding IsNeedProduct,Converter={StaticResource Bool2ColorConverter}}"/>
+        <Button Command="{Binding ReplaceScraperInkBladeCommand}" Width="100" Height="100">
+            <Button.Content>
+                <StackPanel>
+                    <Viewbox Height="75" Width="75">
+                        <Path Fill="LightGray" Stretch="Uniform" Data="M360.2432 512H102.4l409.6 512 409.6-512H703.7952C625.152 57.1392 310.9888 0 195.8912 0 113.7664 0 48.4352 10.6496 0 31.9488c7.168 0 19.456 5.4272 36.864 16.384 301.4656 170.3936 324.4032 390.2464 324.4032 435.712 0 8.2944-0.3072 17.6128-1.024 27.9552z"/>
+                    </Viewbox>
+                    <TextBlock Text="更换墨刀头" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button.Content>
+        </Button>
+        <Button Command="{Binding ClampingWireMeshCommand}" Width="100" Height="100">
+            <Button.Content>
+                <StackPanel>
+                    <Viewbox Height="75" Width="75">
+                        <Path Fill="LightGray" Stretch="Uniform" Data="M510.72 11.559385c277.346462 0 502.153846 224.807385 502.153846 502.153846 0 277.326769-224.807385 502.153846-502.153846 502.153846-277.326769 0-502.153846-224.827077-502.153846-502.153846 0-277.346462 224.827077-502.153846 502.153846-502.153846z m173.764923 94.444307l-14.828308 192.59077a19.692308 19.692308 0 0 1-19.63323 18.195692H371.416615a19.692308 19.692308 0 0 1-19.63323-18.195692l-14.808616-192.59077A444.652308 444.652308 0 0 0 102.4 341.425231l173.528615 13.351384a19.692308 19.692308 0 0 1 18.176 19.633231V652.996923a19.692308 19.692308 0 0 1-18.176 19.633231l-173.528615 13.351384A444.652308 444.652308 0 0 0 336.974769 921.403077l14.808616-192.610462a19.692308 19.692308 0 0 1 19.63323-18.176H650.043077a19.692308 19.692308 0 0 1 19.633231 18.176l14.828307 192.59077A444.652308 444.652308 0 0 0 919.04 686.020923l-173.528615-13.351385a19.692308 19.692308 0 0 1-18.195693-19.63323V374.409846a19.692308 19.692308 0 0 1 18.195693-19.633231l173.528615-13.351384A444.652308 444.652308 0 0 0 684.484923 106.003692z M707.643077 316.790154a19.692308 19.692308 0 0 1 19.692308 19.692308v354.461538a19.692308 19.692308 0 0 1-19.692308 19.692308h-393.846154a19.692308 19.692308 0 0 1-19.692308-19.692308v-354.461538a19.692308 19.692308 0 0 1 19.692308-19.692308h393.846154z m-39.384615 59.076923h-315.076924v275.692308h315.076924v-275.692308z"/>
+                    </Viewbox>
+                    <TextBlock Text="夹紧丝网" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button.Content>
+        </Button>
+        <Button Command="{Binding TurntableActionCommand}" Width="100" Height="100">
+            <Button.Content>
+                <StackPanel>
+                    <Viewbox Height="75" Width="75">
+                        <Path Fill="LightGray" Stretch="Uniform" Data="M150.587012 149.387692A512.047038 512.047038 0 0 1 1019.998213 448.0018h-126.20382A384.051278 384.051278 0 0 0 243.063949 241.032656l208.057108 206.457161H136.571476L136.507478 448.0018H3.967869v-0.511983H0V0.016639l150.587012 149.371053z m722.792057 725.223976A512.047038 512.047038 0 0 1 3.967869 575.99756h126.203819a384.051278 384.051278 0 0 0 650.730445 206.969144L572.845025 576.445545h314.54958l0.063998-0.511983h132.53961v0.511983H1023.966081V1023.982721l-150.587012-149.371053z"/>
+                    </Viewbox>
+                    <TextBlock Text="转台旋转" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button.Content>
+        </Button>
+        <Button Command="{Binding ResetScraperInkBladeCommand}" Width="100" Height="100">
+            <Button.Content>
+                <StackPanel>
+                    <Viewbox Height="75" Width="75">
+                        <Path Fill="LightGray" Stretch="Uniform" Data="M-360.2432-512H-102.4l-409.6-512-409.6 512H-703.7952C-625.152-57.1392-310.9888 0-195.8912 0-113.7664 0-48.4352-10.6496-0-31.9488c-7.168 0-19.456-5.4272-36.864-16.384-301.4656-170.3936-324.4032-390.2464-324.4032-435.712-0-8.2944.3072-17.6128 1.024-27.9552z"/>
+                    </Viewbox>
+                    <TextBlock Text="刮刀墨刀回位" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button.Content>
+        </Button>
+        <Button Command="{Binding ReplaceWireMeshCommand}" Width="100" Height="100">
+            <Button.Content>
+                <StackPanel>
+                    <Viewbox Height="75" Width="75">
+                        <Path Fill="LightGray" Stretch="Uniform" Data="M381.6 48H108.8C77.6 48 52 73.6 52 104.8v272.8c0 31.2 25.6 56.8 56.8 56.8h272.8c31.2 0 56.8-25.6 56.8-56.8v-272c0-32-25.6-57.6-56.8-57.6z m-12 318.4H120V116.8h249.6v249.6z m544 175.2h-320c-31.2 0-56.8 25.6-56.8 56.8v320c0 31.2 25.6 56.8 56.8 56.8h320c31.2 0 56.8-25.6 56.8-56.8v-320c0-31.2-25.6-56.8-56.8-56.8z m-12 365.6H604.8V610.4h297.6v296.8z m-530.4 0c-84.8 0-154.4-68.8-154.4-153.6v-76h94.4l-128.8-128-128.8 128H148v76c0 122.4 100 221.6 223.2 221.6 19.2 0 34.4-15.2 34.4-34.4s-15.2-33.6-34.4-33.6z m287.2-790.4c84.8 0 154.4 68.8 154.4 153.6v76h-93.6L848 475.2l128-128.8h-94.4v-76C881.6 148 781.6 48 658.4 48 639.2 48 624 63.2 624 82.4s16 34.4 34.4 34.4z"/>
+                    </Viewbox>
+                    <TextBlock Text="更换丝网" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button.Content>
+        </Button>
+        <Button Command="{Binding NoNeedProductCommand}" Width="100" Height="100">
+            <Button.Content>
+                <StackPanel>
+                    <Viewbox Height="75" Width="75">
+                        <Path Fill="{Binding IsNeedProduct,Converter={StaticResource Bool2ColorConverter}}" Stretch="Uniform" Data="{Binding IsNeedProduct,Converter={StaticResource Bool2IconConverter}}"/>
+                    </Viewbox>
+                    <TextBlock Text="{Binding IsNeedProduct,Converter={StaticResource Bool2TextConverter},StringFormat={}{0}进片}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button.Content>
+        </Button>
     </UniformGrid>
 </UserControl>

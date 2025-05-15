@@ -34,7 +34,6 @@
   <ItemGroup>
     <Compile Remove="Class1.cs" />
     <Compile Remove="PLC\ModbusTcp.cs" />
-    <Compile Remove="PLC\OPC.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -104,33 +103,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\Image\Adjusting.png" />
-    <Resource Include="Resources\Image\BellParam.png" />
-    <Resource Include="Resources\Image\BreakProduct.png" />
-    <Resource Include="Resources\Image\CameraCali.png" />
-    <Resource Include="Resources\Image\Change.png" />
-    <Resource Include="Resources\Image\Clear.png" />
-    <Resource Include="Resources\Image\logger.png" />
-    <Resource Include="Resources\Image\MeasureHeight.png" />
-    <Resource Include="Resources\Image\Motor.png" />
-    <Resource Include="Resources\Image\Move.png" />
-    <Resource Include="Resources\Image\MoveTime.png" />
-    <Resource Include="Resources\Image\PrinterParam.png" />
-    <Resource Include="Resources\Image\PrintParam.png" />
-    <Resource Include="Resources\Image\ReelingPaper.png" />
-    <Resource Include="Resources\Image\Refuse.png" />
-    <Resource Include="Resources\Image\Reset.png" />
-    <Resource Include="Resources\Image\Roll_CW.png" />
-    <Resource Include="Resources\Image\SendParam.png" />
-    <Resource Include="Resources\Image\UnLock.png" />
-    <Resource Include="Resources\Image\FindCam.png" />
-    <Resource Include="Resources\Image\IO.png" />
-    <Resource Include="Resources\Image\Lock.png" />
     <Resource Include="Resources\Image\Nife.png" />
-    <Resource Include="Resources\Image\Statis.png" />
-    <Resource Include="Resources\Image\Weight.png" />
-    <Resource Include="Resources\Image\Zero.png" />
-    <Resource Include="Resources\Image\调试.gif" />
   </ItemGroup>
 
   <ItemGroup>

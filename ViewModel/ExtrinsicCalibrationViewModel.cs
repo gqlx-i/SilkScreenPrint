@@ -55,7 +55,7 @@ namespace IModule.FDLPT.ViewModel
             _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
             CurrentTableExtrinsicData = tableExtrinsicData;
             //更新相机组
-            Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
+            Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId) { IsChecked = true }).ToList();
         }
 
         #region Method

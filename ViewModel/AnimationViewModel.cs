@@ -24,14 +24,6 @@ namespace IModule.FDLPT.ViewModel
         private double _value = 0;
         public AnimationViewModel()
         {
-            //转台角度监控
-            PLCMonitor<double> monitor = new PLCMonitor<double>("", ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).OperationId); //转台角度地址、长度、刷新时间
-            //绑定数值变化事件
-            //monitor.ValueChanged += TurntableAngleChanged;
-            //if (!CommonInfo.Demo)
-            //{
-            //    monitor.Start();
-            //}
             //SubscribeModel model = new SubscribeModel("TurntableAngle", "ns=2;s=通道 1.设备 2.angle");
             //((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Subscribe(model);
             //((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ValueChanged += AnimationViewModel_ValueChanged;

@@ -176,7 +176,7 @@
             </GroupBox>
             <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
                 <UniformGrid VerticalAlignment="Center">
-                    <Button Content="吸真空" Width="100" Height="40" Margin="5"/>
+                    <Button Content="吸真空" Command="{Binding OpenVacuumCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="破真空" Width="100" Command="{Binding CloseVacuumCommand}" Height="40" Margin="5"/>
                     <Button Content="转台转动" Width="100" Height="40" Margin="5"/>
                 </UniformGrid>

@@ -59,7 +59,7 @@ namespace IModule.FDLPT.ViewModel
         {
             _isProductDataParams = isProductDataParams;
 
-            HOperatorSet.SetSystem("clip_region", "false");
+            //HOperatorSet.SetSystem("clip_region", "false");
             if (image != null)
             {
                 Image = image;

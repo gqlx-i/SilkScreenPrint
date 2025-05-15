@@ -5,6 +5,7 @@ using Master.Core;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -55,6 +56,8 @@ namespace IModule.FDLPT.PLC
             PLCHashTable = new Dictionary<string, PlcTag>();
             //解析PLC文件
             ParsePLCFile();
+            Debug.WriteLine(RemoteIPAddr);
+            Debug.WriteLine(Port);
         }
 
         /// <summary>

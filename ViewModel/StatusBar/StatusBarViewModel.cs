@@ -3,17 +3,19 @@ using IModule.FDLPT.Model;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace IModule.FDLPT.ViewModel.StatusBar
 {
     public partial class StatusBarViewModel : ObservableRecipient
     {
         [ObservableProperty]
-        private List<LabelData<bool>> _machineStatusList = new List<LabelData<bool>>();
+        private ObservableCollection<LabelData<bool>> _machineStatusList = new ObservableCollection<LabelData<bool>>();
         [ObservableProperty]
         private string _info = string.Empty;
 
@@ -31,15 +33,19 @@ namespace IModule.FDLPT.ViewModel.StatusBar
 
         public void OnMachineStatusChanged(object obj, LabelData<bool> info)
         {
-            var machine = MachineStatusList.FirstOrDefault(o => o.Label == info.Label);
-            if (machine == null)
+            Application.Current.Dispatcher.Invoke(() =>
             {
-                MachineStatusList.Add(info);
-            }
-            else
-            {
-                machine.Data = info.Data;
-            }
+                var machine = MachineStatusList.FirstOrDefault(o => o.Label == info.Label);
+                if (machine == null)
+                {
+                    MachineStatusList.Add(info);
+                }
+                else
+                {
+                    machine.Data = info.Data;
+                }
+                OnPropertyChanged(nameof(MachineStatusList));
+            });
         }
         public void OnInfoChanged(object obj, string info)
         {
@@ -49,7 +55,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
         [RelayCommand]
         public void Clear()
         {
-            
+            Info = "";
         }
     }
 }

@@ -73,12 +73,12 @@ namespace IModule.FDLPT.ViewModel
             dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(InProductValveStatus))));
             dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(LightStatus))));
             dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(TableStatus))));
-            PLCArrayMonitor<bool> monitor = new PLCArrayMonitor<bool>(dataInfos, ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).OperationId);
-            monitor.ValueChanged += Monitor_ValueChanged;
-            if (!CommonInfo.Demo)
-            {
-                monitor.Start();
-            }
+            //PLCArrayMonitor<bool> monitor = new PLCArrayMonitor<bool>(dataInfos, ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).OperationId);
+            //monitor.ValueChanged += Monitor_ValueChanged;
+            //if (!CommonInfo.Demo)
+            //{
+            //    monitor.Start();
+            //}
         }
 
         private void Monitor_ValueChanged(object? sender, Tuple<string, bool> e)

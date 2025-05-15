@@ -27,6 +27,12 @@ namespace IModule.FDLPT.PLC
         /// </summary>
         public event ValueChangedEventHandler ValueChanged;
 
+        public OPC()
+        {
+
+        }
+
+
         /// <summary>
         /// 关闭连接
         /// </summary>
@@ -141,15 +147,17 @@ namespace IModule.FDLPT.PLC
 
 
                 // 选择终结点
-                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{IPAddr}:{Port}", useSecurity: true);
-                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr}:{Port}", useSecurity: false);
+                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://192.168.1.88:4840", useSecurity: false);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://127.0.0.1:49320", useSecurity: true);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
 
                 // 配置终结点
                 var endpointConfiguration = EndpointConfiguration.Create(config);
                 var endpoint = new ConfiguredEndpoint(null, selectedEndpoint, endpointConfiguration);
 
                 // 创建用户身份令牌
-                var userIdentity = new UserIdentity(userName, passWord);
+                IUserIdentity userIdentity = new UserIdentity(userName, passWord);
 
                 // 创建会话
                 session = await Session.Create(
@@ -159,7 +167,7 @@ namespace IModule.FDLPT.PLC
                     false,
                     "DataCollector",
                     60000,
-                    userIdentity,
+                    null,
                     null);
             }
             catch (Exception ex)
@@ -187,10 +195,11 @@ namespace IModule.FDLPT.PLC
 
                         // 开始重连
                         reconnectHandler = new SessionReconnectHandler();
-                        reconnectHandler.BeginReconnect(session, 10000, Client_ReconnectComplete);
+                        reconnectHandler.BeginReconnect(session, 1000, Client_ReconnectComplete);
                     }
                 }
             }
+            //Write<string>("ns=3;s=1008", "123", 1);
         }
 
         /// <summary>
@@ -205,7 +214,7 @@ namespace IModule.FDLPT.PLC
             session.KeepAlive += Session_KeepAlive;
             //关闭原有会话
             temp.KeepAlive -= Session_KeepAlive;
-            temp.Close();
+            //temp.Close();
             temp = null;
             reconnectHandler = null;
             OnConnectStatusChanged(MachineConnectStatus.Connecting);
@@ -251,11 +260,11 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="nodeId">节点</param>
         /// <returns></returns>
-        public override OperateResult<T> Read<T>(string nodeId)
+        public override OperateResult<T> Read<T>(string nodeId, int p = 1)
         {
             if (!IsConnected)
             {
-                return null;
+                //return null;
             }
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
@@ -274,12 +283,40 @@ namespace IModule.FDLPT.PLC
         }
 
         /// <summary>
+        /// 数据读取
+        /// </summary>
+        /// <typeparam name="T">数据类型</typeparam>
+        /// <param name="nodeId">节点</param>
+        /// <returns></returns>
+        public OperateResult<T[]> ReadArray<T>(string nodeId, int p = 1)
+        {
+            if (!IsConnected)
+            {
+                //return null;
+            }
+            OperateResult<T[]> op = new OperateResult<T[]>();
+            op.IsSuccess = true;
+            try
+            {
+                NodeId node = NodeId.Parse(nodeId);
+                DataValue value = session.ReadValue(node);
+                op.Content = (T[])value.Value;
+            }
+            catch (Exception ex)
+            {
+                op.IsSuccess = false;
+                LogManager.GetInstance().Log(ELogType.Error, $"读取节点:{0}失败: {1}", nodeId, ex.Message);
+            }
+            return op;
+        }
+
+        /// <summary>
         /// 异步数据读取
         /// </summary>
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="nodeId">节点</param>
         /// <returns></returns>
-        public override async Task<OperateResult<T>> ReadAsync<T>(string nodeId)
+        public override async Task<OperateResult<T>> ReadAsync<T>(string nodeId, int p)
         {
             if (!IsConnected)
             {
@@ -308,11 +345,11 @@ namespace IModule.FDLPT.PLC
         /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
         /// <param name="value">写入的目标值</param>
         /// <returns></returns>
-        public override OperateResult Write<T>(string nodeId, T value)
+        public override OperateResult Write<T>(string nodeId, T value, int p)
         {
             if (!IsConnected)
             {
-                return null;
+                //return null;
             }
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
@@ -341,7 +378,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
         /// <param name="value">写入的目标值</param>
         /// <returns></returns>
-        public override async Task<OperateResult> WriteAsync<T>(string nodeId, T value)
+        public override async Task<OperateResult> WriteAsync<T>(string nodeId, T value, int p)
         {
             if (!IsConnected)
             {
@@ -393,7 +430,7 @@ namespace IModule.FDLPT.PLC
                 {
                     PublishingInterval = model.SamplingInterval,
                     KeepAliveCount = 10,
-                    LifetimeCount = 100,
+                    LifetimeCount = 30,
                     MaxNotificationsPerPublish = 1000,
                     Priority = 100,
                     PublishingEnabled = true
