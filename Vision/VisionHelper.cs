@@ -1,6 +1,9 @@
-﻿using IModule.FDLPT.Common;
+﻿using HandyControl.Controls;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
 using Master.Core;
+using System.Data.Common;
+using System.Drawing;
 
 namespace IModule.FDLPT.Vision
 {
@@ -38,6 +41,182 @@ namespace IModule.FDLPT.Vision
                 R = 0
             };
             return p;
+        }
+        
+
+        /// <summary>
+        /// 计算旋转中心
+        /// </summary>
+        /// <param name="rows">像素行集合</param>
+        /// <param name="columns">像素列集合</param>
+        /// <param name="radius">半径</param>
+        /// <param name="distances">像素点到圆心距离</param>
+        /// <param name="angles">相邻两个像素点到圆心连线的夹角</param>
+        /// <returns>旋转中心</returns>
+        public static OperateResult<HPointRC> CalRotateCenter(List<double?> rows, List<double?> columns, out HTuple radius, out HTuple distances, out HTuple angles)
+        {
+            OperateResult<HPointRC> op = new OperateResult<HPointRC>();
+            op.IsSuccess = true;
+            HalconSourceCode.cal_rotate_center(new HTuple(rows), new HTuple(columns), out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out angles);
+            if (centerRow.Length == 0)
+            {
+                op.SetFailure("计算旋转中心失败");
+                return op;
+            }
+            op.Content = new HPointRC(centerRow.D, centerColumn.D);
+            return op;
+        }
+
+        /// <summary>
+        /// 计算位姿
+        /// </summary>
+        /// <param name="camParam">内参</param>
+        /// <param name="worldXs">标定板坐标X</param>
+        /// <param name="worldYs">标定板坐标Y</param>
+        /// <param name="rows">像素坐标Row</param>
+        /// <param name="columns">像素坐标Column</param>
+        /// <param name="error">误差</param>
+        /// <returns>位姿</returns>
+        public static OperateResult<object[]> CalculatePose(HTuple camParam, List<double?> worldXs, List<double?> worldYs, List<double?> rows, List<double?> columns, out HTuple error)
+        {
+            OperateResult<object[]> op = new OperateResult<object[]>();
+            op.IsSuccess = true;
+            HalconSourceCode.cal_camera_pose(camParam, new HTuple(worldXs), new HTuple(worldYs), new HTuple(rows), new HTuple(columns), out HTuple pose, out error);
+            if (pose.Length == 0)
+            {
+                op.SetFailure("计算Pose失败");
+                return op;
+            }
+            op.Content = pose.ToOArr();
+            return op;
+        }
+
+        /// <summary>
+        /// 计算HomMat2D
+        /// </summary>
+        /// <param name="xs">机械坐标x集合</param>
+        /// <param name="ys">机械坐标y集合</param>
+        /// <param name="rows">像素行集合</param>
+        /// <param name="columns">像素列集合</param>
+        /// <param name="camParam">内参</param>
+        /// <param name="pose">位姿</param>
+        /// <returns>HomMat2D</returns>
+        public static OperateResult<double[]> CalculateHomMat2D(List<double?> xs, List<double?> ys, List<double?> rows, List<double?> columns, HTuple camParam, HTuple pose)
+        {
+            OperateResult<double[]> op = new OperateResult<double[]>();
+            op.IsSuccess = true;
+            HalconSourceCode.cal_calib_axis_homMat2D(new HTuple(xs), new HTuple(ys), new HTuple(rows), new HTuple(columns), camParam, pose, out HTuple homMat2D);
+            if (homMat2D.Length == 0)
+            {
+                op.SetFailure("计算HomMat2D失败");
+                return op;
+            }
+            op.Content = homMat2D.ToDArr();
+            return op;
+        }
+
+        public static OperateResult<HPointXY> CalOffsetAngle(List<double?> baseRows, List<double?> baseColumns, List<double?> curRows, List<double?> curColumns,
+            HTuple camParams, HTuple poses, HPointRC rotateCenter, HTuple bottomCamParam, HTuple bottomPose, HTuple homMat2D)
+        {
+            OperateResult<HPointXY> op = new OperateResult<HPointXY>();
+            op.IsSuccess = true;
+            HalconSourceCode.cal_offset_angle(new HTuple(baseRows), new HTuple(baseColumns), new HTuple(curRows), new HTuple(curColumns), camParams, poses,
+                rotateCenter.HRow, rotateCenter.HColumn, bottomCamParam, bottomPose, homMat2D, out HTuple x, out HTuple y, out HTuple angle, out HTuple info);
+
+            if (!op.IsSuccess)
+            {
+                op.SetFailure("计算偏移失败");
+                return op;
+            }
+            op.Content = new HPointXY(x, y) { R = angle };
+            //成功时取出Message信息
+            op.Message = info.S;
+            return op;
+        }
+
+        /// <summary>
+        /// 获取Mark像素点(基准)
+        /// </summary>
+        /// <param name="image"></param>
+        /// <param name="window"></param>
+        /// <returns></returns>
+        public static OperateResult<HPointRC> GetPrintMark(HImage image, HWindow window)
+        {
+            OperateResult<HPointRC> op = new OperateResult<HPointRC>();
+            op.IsSuccess = true;
+            HalconSourceCode.get_print_mark(image, window, out HTuple row, out HTuple column);
+            if (row.Length == 0)
+            {
+                op.SetFailure("未识别到Mark点");
+                return op;
+            }
+            op.Content = new HPointRC(row, column);
+            return op;
+        }
+
+        /// <summary>
+        /// 获取Mark像素点(产品)
+        /// </summary>
+        /// <param name="image"></param>
+        /// <param name="window"></param>
+        /// <returns></returns>
+        public static OperateResult<HPointRC> GetProductMark(HImage image, HWindow window)
+        {
+            OperateResult<HPointRC> op = new OperateResult<HPointRC>();
+            op.IsSuccess = true;
+            HalconSourceCode.get_product_mark(image, window, out HTuple row, out HTuple column);
+            if (row.Length == 0)
+            {
+                op.SetFailure("未识别到Mark点");
+                return op;
+            }
+            op.Content = new HPointRC(row, column);
+            return op;
+        }
+
+        /// <summary>
+        /// 获取Mark像素点（九点标定与旋转标定）
+        /// </summary>
+        /// <param name="image">图像</param>
+        /// <param name="window">窗口句柄</param>
+        /// <returns>Mark像素点</returns>
+        public static OperateResult<HPointRC> GetNineRotateMark(HImage image, HWindow window)
+        {
+            OperateResult<HPointRC> op = new OperateResult<HPointRC>();
+            op.IsSuccess = true;
+            HalconSourceCode.get_nine_rotate_mark(image, window, out HTuple row, out HTuple column);
+            if (row.Length == 0)
+            {
+                op.SetFailure("识别Mark失败");
+                return op;
+            }
+            op.Content = new HPointRC(row.D, column.D);
+            return op;
+        }
+
+        /// <summary>
+        /// 获取Mark像素点（标定板标定）
+        /// </summary>
+        /// <param name="image">图像</param>
+        /// <param name="window">窗口句柄</param>
+        /// <returns>Mark像素点</returns>
+        public static OperateResult<List<HPointRC>> GetBorderMark(HImage image, HWindow window)
+        {
+            OperateResult<List<HPointRC>> op = new OperateResult<List<HPointRC>>();
+            op.IsSuccess = true;
+            HalconSourceCode.get_calib_mark(image, window, out HTuple rows, out HTuple columns);
+            if (rows.Length != 0)
+            {
+                op.SetFailure("识别Mark失败");
+                return op;
+            }
+            List<HPointRC> pixs = new List<HPointRC>();
+            for (int i = 0; i < rows.Length; i++)
+            {
+                pixs.Add(new HPointRC(rows.DArr[i], columns.DArr[i]));
+            }
+            op.Content = pixs;
+            return op;
         }
     }
 }

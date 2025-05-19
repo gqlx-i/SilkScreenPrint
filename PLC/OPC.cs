@@ -147,8 +147,8 @@ namespace IModule.FDLPT.PLC
 
 
                 // 选择终结点
-                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr}:{Port}", useSecurity: false);
-                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://192.168.1.88:4840", useSecurity: false);
+                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr.Value}:{Port.Value}", useSecurity: false, 1 * 1000);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://192.168.1.88:4840", useSecurity: false, 2 * 1000);
                 //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://127.0.0.1:49320", useSecurity: true);
                 //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
 
@@ -191,6 +191,7 @@ namespace IModule.FDLPT.PLC
                 {
                     if (reconnectHandler == null)
                     {
+                        IsConnected = false;
                         OnConnectStatusChanged(MachineConnectStatus.Disconnect);
 
                         // 开始重连
@@ -217,6 +218,7 @@ namespace IModule.FDLPT.PLC
             //temp.Close();
             temp = null;
             reconnectHandler = null;
+            IsConnected = true;
             OnConnectStatusChanged(MachineConnectStatus.Connecting);
         }
         /// <summary>
@@ -234,6 +236,7 @@ namespace IModule.FDLPT.PLC
                 if (session != null && session.Connected)
                 {
                     op.Message = "连接成功！";
+                    IsConnected = true;
                     // 添加会话保持处理
                     session.KeepAlive += Session_KeepAlive;
                     OnConnectStatusChanged(MachineConnectStatus.Connecting);
@@ -264,7 +267,7 @@ namespace IModule.FDLPT.PLC
         {
             if (!IsConnected)
             {
-                //return null;
+                return null;
             }
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
@@ -292,7 +295,7 @@ namespace IModule.FDLPT.PLC
         {
             if (!IsConnected)
             {
-                //return null;
+                return null;
             }
             OperateResult<T[]> op = new OperateResult<T[]>();
             op.IsSuccess = true;
@@ -349,7 +352,7 @@ namespace IModule.FDLPT.PLC
         {
             if (!IsConnected)
             {
-                //return null;
+                return null;
             }
             OperateResult op = new OperateResult();
             op.IsSuccess = true;

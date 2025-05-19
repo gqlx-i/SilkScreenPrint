@@ -1,8 +1,12 @@
-﻿using IModule.FDLPT.Common;
+﻿using HandyControl.Expression.Media;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
 using IModule.FDLPT.ViewModel.Page;
+using IModule.FDLPT.Vision;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using Master.ProtocolHub;
 using Newtonsoft.Json;
@@ -22,9 +26,15 @@ namespace IModule.FDLPT.ViewModel
         #region ObservableProperty
         [ObservableProperty]
         private NineCalibrationData _currentNineCalibrationData;
+        [ObservableProperty]
+        private TableId _selectedTableId;
+        [ObservableProperty]
+        private bool _isSave = false; // 是否保存图像
         #endregion
 
         public HWindow HWindow { get; set; }
+        int index;
+        IPLC plc;
 
         // 创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -32,6 +42,7 @@ namespace IModule.FDLPT.ViewModel
         {
             // 初始化当前标定数据
             CurrentNineCalibrationData = _service.CameraCalibrationData.CamToNineCalibration;
+            plc = IPlatformService.Default.GetSingleton<IPLC>();
         }
         #region Method
         /// <summary>
@@ -106,7 +117,7 @@ namespace IModule.FDLPT.ViewModel
 
                 LogManager.GetInstance().Log(ELogType.Debug, $"开始九点标定采集，点数：{numPointsX}x{numPointsY}");
 
-                int pointIndex = 1;
+                index = 1;
                 for (int i = 0; i < numPointsX && !cts.Token.IsCancellationRequested; i++)
                 {
                     for (int j = 0; j < numPointsY && !cts.Token.IsCancellationRequested; j++)
@@ -120,20 +131,25 @@ namespace IModule.FDLPT.ViewModel
                                 return;
                             }
 
-                            double x = CurrentNineCalibrationData.StartX + i * CurrentNineCalibrationData.IntervalX;
-                            double y = CurrentNineCalibrationData.StartY + j * CurrentNineCalibrationData.IntervalY;
+                            //double x = CurrentNineCalibrationData.StartX + i * CurrentNineCalibrationData.IntervalX;
+                            //double y = CurrentNineCalibrationData.StartY + j * CurrentNineCalibrationData.IntervalY;
 
                             // TODO: 移动到指定位置
                             await Task.Delay(500, cts.Token); // 等待移动完成，添加取消令牌
 
                             // 获取图像点和物理坐标
-                            var pointRC = await CaptureImagePoint(CurrentNineCalibrationData.CameraId);
-                            var pointXY = new HPointXY { X = x, Y = y };
+                            var pointRC = CaptureImagePoint(CurrentNineCalibrationData.CameraId);
+                            if (pointRC == null)
+                            {
+                                IPlatformService.Default.ShowToastMessage("获取图像点失败");
+                                return;
+                            }
+                            var pointXY = await GetCurrentPosition();
 
                             // 创建新的标定点
                             var point = new CalibrationPoint
                             {
-                                Index = pointIndex++,
+                                Index = index++,
                                 CaptureTime = DateTime.Now,
                                 PointRC = pointRC,
                                 PointXY = pointXY
@@ -147,7 +163,7 @@ namespace IModule.FDLPT.ViewModel
                             }, System.Windows.Threading.DispatcherPriority.Normal, cts.Token);
 
                             LogManager.GetInstance().Log(ELogType.Debug,
-                                $"采集点 ({x}, {y}): PointRC({pointRC.Row}, {pointRC.Column})");
+                                $"采集点 ({pointXY.X}, {pointXY.Y}): PointRC({pointRC.Row}, {pointRC.Column})");
                         }
                         catch (OperationCanceledException)
                         {
@@ -225,17 +241,31 @@ namespace IModule.FDLPT.ViewModel
                 }
 
                 // 准备标定数据
-                var pixelPoints = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => new { p.PointRC.Row, p.PointRC.Column })
+                // 准备标定数据
+                var pixelRows = CurrentNineCalibrationData.CalibrationPoints
+                    .Select(p => p.PointRC.Row)
+                    .ToList();
+                var pixelColumns = CurrentNineCalibrationData.CalibrationPoints
+                    .Select(p => p.PointRC.Column)
+                    .ToList();
+                var xs = CurrentNineCalibrationData.CalibrationPoints
+                    .Select(p => p.PointXY.X)
+                    .ToList();
+                var ys = CurrentNineCalibrationData.CalibrationPoints
+                    .Select(p => p.PointXY.Y)
                     .ToList();
 
-                var worldPoints = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => new { p.PointXY.X, p.PointXY.Y })
-                    .ToList();
-
-                // TODO: 实现九点标定算法
-                // 1. 计算单应性矩阵
-                // CurrentNineCalibrationData.HomographyMatrix = CalculateHomography(pixelPoints, worldPoints);
+                foreach (var item in Enum.GetValues<TableId>())
+                {
+                    // 1. 计算单应性矩阵
+                    var res = VisionHelper.CalculateHomMat2D(xs, ys, pixelRows, pixelColumns, _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].CamParam, _service.CameraCalibrationData.CamToTableCalibration[item].Pose);
+                    if (!res.IsSuccess)
+                    {
+                        IPlatformService.Default.ShowToastMessage($"计算HomMat2D矩阵失败: {res.Message}");
+                        return;
+                    }
+                    _service.CameraCalibrationData.CamToTableCalibration[item].Result = res.Content;
+                }
 
                 LogManager.GetInstance().Log(ELogType.Debug, "完成九点标定计算");
             }
@@ -343,11 +373,11 @@ namespace IModule.FDLPT.ViewModel
         /// 拍照
         /// </summary>
         [RelayCommand]
-        public void ReadImage(object param)
+        public void ReadImage()
         {
             try
             {
-                var camId = CurrentNineCalibrationData.CameraId.ToString();
+                var camId = CurrentNineCalibrationData.CameraId.GetDescription();
                 var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
                 var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                 var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
@@ -355,9 +385,9 @@ namespace IModule.FDLPT.ViewModel
                 {
                     HWindow.DetachBackgroundFromWindow();
                     HWindow.AttachBackgroundToWindow(op.Content);
-                    if ((bool)param)
+                    if (IsSave)
                     {
-                        op.Content.WriteImage("png", 0, camId);
+                        op.Content.WriteImage("png", 0, $"Nine_Temp_{camId}");
                     }
                     op.Content.Dispose();
                 }
@@ -372,33 +402,43 @@ namespace IModule.FDLPT.ViewModel
 
         #region 测试
         // 辅助方法：获取图像点坐标
-        private async Task<HPointRC> CaptureImagePoint(CameraId cameraId)
+        private HPointRC CaptureImagePoint(CameraId cameraId)
         {
-            // 添加随机延迟模拟实际采集过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
-
-            // TODO: 实现图像获取和处理逻辑
-            // 示例：返回模拟数据
-            return new HPointRC
+            var camId = cameraId.GetDescription();
+            var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
+            var op = cam.ReadSoftTriggerHImageWithExposureTime(1000);
+            if (!op.IsSuccess)
             {
-                Row = Random.Shared.Next(100),    // 替换为实际的图像处理结果
-                Column = Random.Shared.Next(100)  // 替换为实际的图像处理结果
-            };
+                IPlatformService.Default.ShowToastMessage("取图失败");
+                return null;
+            }
+            if (IsSave)
+            {
+                op.Content.WriteImage("png", 0, $"Nine_{camId}_{index}");
+            }
+            var res = VisionHelper.GetNineRotateMark(op.Content, HWindow);
+            if (!res.IsSuccess)
+            {
+                IPlatformService.Default.ShowToastMessage("获取Mark点失败");
+                return null;
+            }
+            return res.Content;
         }
 
         // 辅助方法：获取当前位置
         private async Task<HPointXY> GetCurrentPosition()
         {
             // 添加随机延迟模拟实际获取过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
+            var x = plc.ReadAsync<double>("tagx");
+            var y = plc.ReadAsync<double>("tagy");
 
+            Task.WaitAll(x, y);
             // TODO: 实现运动系统位置获取逻辑
             // 示例：返回模拟数据
             return new HPointXY
             {
-                X = Random.Shared.Next(100),  // 替换为实际的位置数据
-                Y = Random.Shared.Next(100),  // 替换为实际的位置数据
-                R = Random.Shared.Next(100)   // 替换为实际的位置数据
+                X = x.Result.Content,  // 替换为实际的位置数据
+                Y = y.Result.Content,  // 替换为实际的位置数据
             };
         }
         #endregion

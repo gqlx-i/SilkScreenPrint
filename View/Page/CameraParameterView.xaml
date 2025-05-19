@@ -1,30 +1,23 @@
-﻿<UserControl
-    x:Class="IModule.FDLPT.View.Page.CameraParameterView"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:halcon="http://schemas.mvtec.com/halcondotnet"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:hc="https://handyorg.github.io/handycontrol"
-    xmlns:local="clr-namespace:IModule.FDLPT.View"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel.Page"
-    xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
-    d:DataContext="{d:DesignInstance vm:CameraParameterViewModel}"
-    mc:Ignorable="d">
+﻿<UserControl x:Class="IModule.FDLPT.View.Page.CameraParameterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:halcon="http://schemas.mvtec.com/halcondotnet"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel.Page"
+             xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
+             d:DesignHeight="450"
+             d:DesignWidth="800"
+             d:DataContext="{d:DesignInstance vm:CameraParameterViewModel}"
+             mc:Ignorable="d">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="600" />
         </Grid.ColumnDefinitions>
-        <GroupBox
-    Margin="5"
-    Background="White"
-  
-    Header="{Binding ElementName=comb_camera, Path=Text, Mode=OneWay}"
-    Style="{StaticResource GroupBoxTab}">
-
+        <GroupBox Margin="5" Background="White"  Header="{Binding ElementName=comb_camera, Path=Text, Mode=OneWay}" Style="{StaticResource GroupBoxTab}">
             <halcon:HSmartWindowControlWPF HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" x:Name="imagewindow" HDraw="fill">
                 <hc:Interaction.Triggers>
                     <hc:EventTrigger EventName="HInitWindow" SourceObject="{Binding ElementName=imagewindow}">
@@ -50,122 +43,107 @@
                         <RowDefinition Height="auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <ComboBox
-                x:Name="comb_camera"
-                Margin="5"
-                hc:InfoElement.Necessary="True"
-                hc:InfoElement.Placeholder="请选择相机"
-                hc:InfoElement.Title="相机列表"
-                hc:InfoElement.TitlePlacement="Left"
-                hc:InfoElement.TitleWidth="150"
-                DisplayMemberPath="Name"
-                IsEnabled="{Binding CanSelectCamera, Mode=OneWay}"
-                ItemsSource="{Binding CameraParmList, Mode=OneWay}"
-                SelectedIndex="{Binding SelectedCameraParmID}"
-                Style="{StaticResource ComboBoxExtend}" />
+                    <ComboBox x:Name="comb_camera"
+                              Margin="5"
+                              hc:InfoElement.Necessary="True"
+                              hc:InfoElement.Placeholder="请选择相机"
+                              hc:InfoElement.Title="相机列表"
+                              hc:InfoElement.TitlePlacement="Left"
+                              hc:InfoElement.TitleWidth="150"
+                              DisplayMemberPath="Name"
+                              IsEnabled="{Binding CanSelectCamera, Mode=OneWay}"
+                              ItemsSource="{Binding CameraParmList, Mode=OneWay}"
+                              SelectedIndex="{Binding SelectedCameraParmID}"
+                              Style="{StaticResource ComboBoxExtend}" />
                     <Separator Grid.Row="1" />
-                    <hc:ScrollViewer
-                Grid.Row="2"
-                hc:ScrollViewerAttach.Orientation="Vertical"
-                IsInertiaEnabled="True"
-                VerticalScrollBarVisibility="Visible">
+                    <hc:ScrollViewer Grid.Row="2" hc:ScrollViewerAttach.Orientation="Vertical" IsInertiaEnabled="True" VerticalScrollBarVisibility="Visible">
                         <StackPanel>
-
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入相机名称"
-                        hc:InfoElement.Title="相机名称"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        IsReadOnly="True"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.Name}" />
-
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入相机名称"
+                                hc:InfoElement.Title="相机名称"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                IsReadOnly="True"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.Name}" />
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入曝光时间(μs)"
-                        hc:InfoElement.Title="默认曝光时间(μs)"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.ExposureDefault}" />
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入曝光时间(μs)"
+                                hc:InfoElement.Title="默认曝光时间(μs)"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.ExposureDefault}" />
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入增益值"
-                        hc:InfoElement.Title="增益值"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.AnalogGain}" />
-
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入增益值"
+                                hc:InfoElement.Title="增益值"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.AnalogGain}" />
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入触发延时(μs）"
-                        hc:InfoElement.Title="触发延时(μs）"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.TriggerDelay}" />
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入触发延时(μs）"
+                                hc:InfoElement.Title="触发延时(μs）"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.TriggerDelay}" />
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入行频"
-                        hc:InfoElement.Title="行频"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.LineRate}"
-                        Visibility="Collapsed" />
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入行频"
+                                hc:InfoElement.Title="行频"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.LineRate}"
+                                Visibility="Collapsed" />
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入图像高度"
-                        hc:InfoElement.Title="图像高度"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        IsReadOnly="True"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.Height, Mode=OneWay}" />
-
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入图像高度"
+                                hc:InfoElement.Title="图像高度"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                IsReadOnly="True"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.Height, Mode=OneWay}" />
                             <TextBox
-                        Margin="5"
-                        hc:InfoElement.Necessary="True"
-                        hc:InfoElement.Placeholder="请输入图像宽度"
-                        hc:InfoElement.Title="图像宽度"
-                        hc:InfoElement.TitlePlacement="Left"
-                        hc:InfoElement.TitleWidth="150"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        IsReadOnly="True"
-                        Style="{StaticResource TextBoxExtend}"
-                        Text="{Binding ElementName=comb_camera, Path=SelectedValue.Width, Mode=OneWay}" />
+                                Margin="5"
+                                hc:InfoElement.Necessary="True"
+                                hc:InfoElement.Placeholder="请输入图像宽度"
+                                hc:InfoElement.Title="图像宽度"
+                                hc:InfoElement.TitlePlacement="Left"
+                                hc:InfoElement.TitleWidth="150"
+                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                IsReadOnly="True"
+                                Style="{StaticResource TextBoxExtend}"
+                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.Width, Mode=OneWay}" />
                             <Separator />
-
-
-                            <ItemsControl
-                        AlternationCount="100"
-                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                        ItemsSource="{Binding ExposureValueList, Mode=OneWay}">
-
+                            <ItemsControl AlternationCount="100" IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}" ItemsSource="{Binding ExposureValueList, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <TextBox
-                                    Margin="5"
-                                    hc:InfoElement.Necessary="True"
-                                    hc:InfoElement.Title="{Binding Path=(ItemsControl.AlternationIndex), Converter={x:Static cvtr:Index2ExposureDescConverter.Instance}, RelativeSource={RelativeSource TemplatedParent}}"
-                                    hc:InfoElement.TitlePlacement="Left"
-                                    hc:InfoElement.TitleWidth="150"
-                                    Style="{StaticResource TextBoxExtend}"
-                                    Text="{Binding Path=Value}" />
+                                            Margin="5"
+                                            hc:InfoElement.Necessary="True"
+                                            hc:InfoElement.Title="{Binding Path=(ItemsControl.AlternationIndex), Converter={x:Static cvtr:Index2ExposureDescConverter.Instance}, RelativeSource={RelativeSource TemplatedParent}}"
+                                            hc:InfoElement.TitlePlacement="Left"
+                                            hc:InfoElement.TitleWidth="150"
+                                            Style="{StaticResource TextBoxExtend}"
+                                            Text="{Binding Path=Value}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -175,7 +153,6 @@
                 </Grid>
             </GroupBox>
             <Grid Grid.Row="1">
-
                 <Grid.RowDefinitions>
                     <RowDefinition />
                     <RowDefinition />
@@ -183,94 +160,42 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
                 <Separator />
-                <StackPanel
-            Grid.Row="1"
-            Height="40"
-            HorizontalAlignment="Left"
-            Orientation="Horizontal"
-            Visibility="Visible">
-
+                <StackPanel Grid.Row="1" Height="40" HorizontalAlignment="Left" Orientation="Horizontal" Visibility="Visible">
                     <ToggleButton
-                Width="auto"
-                Height="auto"
-                Margin="5"
-                Content="视频模式"
-                IsChecked="{Binding IsVideMode, Mode=TwoWay}"
-                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled, Mode=OneWay}"
-                Style="{StaticResource ToggleButtonSwitch}" />
-
+                        Width="auto"
+                        Height="auto"
+                        Margin="5"
+                        Content="视频模式"
+                        IsChecked="{Binding IsVideMode, Mode=TwoWay}"
+                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled, Mode=OneWay}"
+                        Style="{StaticResource ToggleButtonSwitch}" />
                     <hc:Divider Orientation="Vertical" />
                     <ComboBox
-                x:Name="comb_selectedExposure"
-                Width="300"
-                Margin="5"
-                hc:InfoElement.Necessary="True"
-                hc:InfoElement.Title="曝光值选择"
-                hc:InfoElement.TitlePlacement="Left"
-                hc:InfoElement.TitleWidth="80"
-                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled, Mode=OneWay}"
-                ItemsSource="{x:Static cvtr:Index2ExposureDescConverter.ExposureDescs2}"
-                SelectedIndex="{Binding SelectedExposureIndex, Mode=TwoWay}"
-                Style="{StaticResource ComboBoxExtend}" />
-
+                        x:Name="comb_selectedExposure"
+                        Width="300"
+                        Margin="5"
+                        hc:InfoElement.Necessary="True"
+                        hc:InfoElement.Title="曝光值选择"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="80"
+                        IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled, Mode=OneWay}"
+                        ItemsSource="{x:Static cvtr:Index2ExposureDescConverter.ExposureDescs2}"
+                        SelectedIndex="{Binding SelectedExposureIndex, Mode=TwoWay}"
+                        Style="{StaticResource ComboBoxExtend}" />
                 </StackPanel>
-                <StackPanel
-            Grid.Row="1"
-            HorizontalAlignment="Right"
-            Orientation="Horizontal"
-            Visibility="Visible">
-
-
-
-                    <Button
-                x:Name="btn_acq"
-                Margin="5"
-                Command="{Binding AcquisitionImageCommand}"
-                CommandParameter="{Binding ElementName=comb_selectedExposure, Path=SelectedIndex}"
-                Content="采集图像"
-                Style="{StaticResource ButtonSuccess}" />
-
-
-                    <Button
-                Margin="5"
-                Command="{Binding SaveImageCommand}"
-                Content="保存图像"
-                Style="{StaticResource ButtonInfo}" />
+                <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal" Visibility="Visible">
+                    <Button x:Name="btn_acq" Margin="5" Command="{Binding AcquisitionImageCommand}" CommandParameter="{Binding ElementName=comb_selectedExposure, Path=SelectedIndex}" Content="采集图像" Style="{StaticResource ButtonSuccess}" />
+                    <Button Margin="5" Command="{Binding SaveImageCommand}" Content="保存图像" Style="{StaticResource ButtonInfo}" />
                 </StackPanel>
                 <Separator Grid.Row="2" />
-                <StackPanel
-            Grid.Row="3"
-            HorizontalAlignment="Right"
-            Orientation="Horizontal">
-
-                    <Button
-                Margin="5"
-                Command="{Binding ReLoadCameraParamCommand}"
-                Content="刷新参数" />
-                    <Button
-                x:Name="btn_save"
-                Margin="5"
-                Command="{Binding SaveCameraParmCommand}"
-                Content="保存参数"
-                Style="{StaticResource ButtonPrimary}" />
+                <StackPanel Grid.Row="3" HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Margin="5" Command="{Binding ReLoadCameraParamCommand}" Content="刷新参数" />
+                    <Button x:Name="btn_save" Margin="5" Command="{Binding SaveCameraParmCommand}" Content="保存参数" Style="{StaticResource ButtonPrimary}" />
                 </StackPanel>
-
-                <StackPanel
-            Grid.Row="3"
-            HorizontalAlignment="Left"
-            Orientation="Horizontal">
-                    <CheckBox
-                x:Name="chk_cross"
-                Margin="5,0,5,0"
-                Content="十字辅助线"
-                IsChecked="{Binding IsShowCorssLine, Mode=TwoWay}" />
-
+                <StackPanel Grid.Row="3" HorizontalAlignment="Left" Orientation="Horizontal">
+                    <CheckBox x:Name="chk_cross" Margin="5,0,5,0" Content="十字辅助线" IsChecked="{Binding IsShowCorssLine, Mode=TwoWay}" />
                 </StackPanel>
             </Grid>
-
         </Grid>
-
-
-
     </Grid>
 </UserControl>

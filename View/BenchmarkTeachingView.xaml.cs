@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.CustomAttribute;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,30 @@ namespace IModule.FDLPT.View
         public BenchmarkTeachingView()
         {
             InitializeComponent();
+            HControl1.HInitWindow += HControl1_HInitWindow;
+            HControl3.HInitWindow += HControl3_HInitWindow;
+            HControl7.HInitWindow += HControl7_HInitWindow;
+            HControl9.HInitWindow += HControl9_HInitWindow;
+        }
+
+        private void HControl9_HInitWindow(object sender, EventArgs e)
+        {
+            ((BenchmarkTeachingViewModel)DataContext).HWindow9 = HControl9.HalconWindow;
+        }
+
+        private void HControl7_HInitWindow(object sender, EventArgs e)
+        {
+            ((BenchmarkTeachingViewModel)DataContext).HWindow7 = HControl7.HalconWindow;
+        }
+
+        private void HControl3_HInitWindow(object sender, EventArgs e)
+        {
+            ((BenchmarkTeachingViewModel)DataContext).HWindow3 = HControl3.HalconWindow;
+        }
+
+        private void HControl1_HInitWindow(object sender, EventArgs e)
+        {
+            ((BenchmarkTeachingViewModel)DataContext).HWindow1 = HControl1.HalconWindow;
         }
     }
 }

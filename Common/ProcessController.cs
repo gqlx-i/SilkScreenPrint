@@ -4,6 +4,7 @@ using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.Vision;
 using Master.Core;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using System.Collections.Concurrent;
 
@@ -335,12 +336,9 @@ namespace IModule.FDLPT.Common
         {
             var op = new OperateResult<HImage>();
             op.IsSuccess = true;
-            op.Content = new HImage();
-            return op;
-
             try
             {
-                var camera = _service.Cameras.FirstOrDefault(o => cameraId.ToString() == o.CameraParam.Name);
+                var camera = _service.Cameras.FirstOrDefault(o => cameraId.GetDescription() == o.CameraParam.Name);
                 if (camera == null)
                 {
                     op.IsSuccess = false;

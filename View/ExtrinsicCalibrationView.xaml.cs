@@ -12,22 +12,12 @@ namespace IModule.FDLPT.View
         public ExtrinsicCalibrationView()
         {
             InitializeComponent();
-            HControl1.HInitWindow += HControl1_HInitWindow;
-            HControl2.HInitWindow += HControl2_HInitWindow;
-            HControl3.HInitWindow += HControl3_HInitWindow;
+            HControl.HInitWindow += HControl_HInitWindow;
         }
 
-        private void HControl1_HInitWindow(object sender, EventArgs e)
+        private void HControl_HInitWindow(object sender, EventArgs e)
         {
-            ((ExtrinsicCalibrationViewModel)DataContext).HWindow1 = HControl1.HalconWindow;
-        }
-        private void HControl2_HInitWindow(object sender, EventArgs e)
-        {
-            ((ExtrinsicCalibrationViewModel)DataContext).HWindow2 = HControl2.HalconWindow;
-        }
-        private void HControl3_HInitWindow(object sender, EventArgs e)
-        {
-            ((ExtrinsicCalibrationViewModel)DataContext).HWindow3 = HControl3.HalconWindow;
+            ((ExtrinsicCalibrationViewModel)DataContext).HWindow = HControl.HalconWindow;
         }
 
         int rowindex = 0;

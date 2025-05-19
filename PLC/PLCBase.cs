@@ -56,8 +56,6 @@ namespace IModule.FDLPT.PLC
             PLCHashTable = new Dictionary<string, PlcTag>();
             //解析PLC文件
             ParsePLCFile();
-            Debug.WriteLine(RemoteIPAddr);
-            Debug.WriteLine(Port);
         }
 
         /// <summary>

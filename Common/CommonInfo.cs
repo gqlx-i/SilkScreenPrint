@@ -28,11 +28,6 @@ namespace IModule.FDLPT.Common
         public static string PLCFile { get; set; } = "C:\\Users\\Lenovo\\Desktop\\新建.csv";
 
         /// <summary>
-        /// PLC数据首地址
-        /// </summary>
-        public static int StartAddr { get; set; }
-
-        /// <summary>
         /// 报警数据长度，单位：位 （可以从plc文件中解析）
         /// </summary>
         public static ushort AlarmDataLength { get; set; } = 10;
@@ -46,5 +41,7 @@ namespace IModule.FDLPT.Common
         /// 标定文件数据存放目录
         /// </summary>
         public static string CalibrationFileDirectory { get; set; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Calibration");
+
+        public static Dictionary<CameraId, List<HPointXY>> WorldPoint { get; set; }
     }
 }

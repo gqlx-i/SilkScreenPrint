@@ -2,10 +2,15 @@
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
+using IModule.FDLPT.Vision;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using Newtonsoft.Json;
+using OpenTK.Graphics.OpenGL4;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -22,7 +27,7 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private TableId _selectedTableId;
         [ObservableProperty]
-        private List<ObjectSelect<CameraId>> _cameras;
+        private bool _isSave = false; // 是否保存图像
 
         /// <summary>
         /// 所选台盘变化
@@ -31,31 +36,88 @@ namespace IModule.FDLPT.ViewModel
         partial void OnSelectedTableIdChanged(TableId value)
         {
             //更新台盘外参
-            _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(value, out var tableExtrinsicData);
-            CurrentTableExtrinsicData = tableExtrinsicData;
+            _service.CameraCalibrationData.CamToTableCalibration.TryGetValue(value, out var tableExtrinsicData);
+            CurrentTableData = tableExtrinsicData;
+            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
+        }
+
+        partial void OnSelectedCameraIdChanged(CameraId value)
+        {
+            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
+            CurrentIntrinsicData = _service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId];
         }
 
         [ObservableProperty]
-        private TableExtrinsicData _currentTableExtrinsicData;
+        private TableData _currentTableData;
+        [ObservableProperty]
+        private ExtrinsicCalibrationData _currentExtrinsicData;
+        [ObservableProperty]
+        private IntrinsicData _currentIntrinsicData;
         [ObservableProperty]
         private CameraId _selectedCameraId;
+        [ObservableProperty]
+        private double[] _error;
         #endregion
 
-        public HWindow HWindow1 { get; set; }
-        public HWindow HWindow2 { get; set; }
-        public HWindow HWindow3 { get; set; }
-
-        private List<HImage> HImages;
+        public HWindow HWindow { get; set; }
+        IPLC plc;
 
         //创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
         public ExtrinsicCalibrationViewModel()
         {
             //更新当前台盘外参
-            _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
-            CurrentTableExtrinsicData = tableExtrinsicData;
-            //更新相机组
-            Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId) { IsChecked = true }).ToList();
+            _service.CameraCalibrationData.CamToTableCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
+            CurrentTableData = tableExtrinsicData ?? new TableData();
+            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
+            _service.CameraCalibrationData.IntrinsicDatas.TryGetValue(SelectedCameraId, out IntrinsicData data);
+            CurrentIntrinsicData = data ?? new IntrinsicData();
+            plc = IPlatformService.Default.GetSingleton<IPLC>();
+
+            InitWorldPoint();
+        }
+        public void InitWorldPoint()
+        {
+            CommonInfo.WorldPoint = new Dictionary<CameraId, List<HPointXY>>();
+            CommonInfo.WorldPoint[CameraId.Camera1] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Camera3] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Camera5] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Camera7] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Camera9] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Camera4] = new List<HPointXY>();
+            GenerateWorldPoint(CameraId.Camera1, -40.75, 74.75);
+            GenerateWorldPoint(CameraId.Camera3, 20.75, 74.75);
+            GenerateWorldPoint(CameraId.Camera7, -40.75, -54.75);
+            GenerateWorldPoint(CameraId.Camera9, 20.75, -54.75);
+
+            //轮廓相机
+            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera1]);
+            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera3]);
+            GenerateWorldPoint(CameraId.Camera5, -10, 10);
+            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera7]);
+            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera9]);
+
+            //下相机
+            GenerateWorldPoint(CameraId.Camera4, -154.1, -112.8, 3, direction:_service.SystemConfig.TapeDirection);
+            //Debug.WriteLine("!!!!!!!!!!!");
+            //foreach (var item in CommonInfo.WorldPoint.Values)
+            //{
+            //    item.ForEach((o) => Debug.WriteLine($"{o.X},{o.Y}"));
+            //}
+        }
+        public void GenerateWorldPoint(CameraId id, double startX, double startY, int length = 5, double xInterval = 5, double yInterval = 5, ETapeDirection direction = ETapeDirection.RightInLeftOut)
+        {
+            if (direction == ETapeDirection.LeftInRightOut)
+            {
+                startX = Math.Abs(startX) - (length - 1) * xInterval;// 反向后需要找到左上角的点
+            }
+            for (int i = 0; i < length; i++)
+            {
+                for (int j = 0; j < length; j++)
+                {
+                    CommonInfo.WorldPoint[id].Add(new HPointXY(startX + i * xInterval, startY - j * yInterval));
+                }
+            }
         }
 
         #region Method
@@ -120,114 +182,82 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                if (CurrentTableExtrinsicData == null)
-                {
-                    MessageBox.Show("请先选择台盘！");
-                    return;
-                }
+                LogManager.GetInstance().Log(ELogType.Debug, $"开始采集");
 
-                // 获取选中的相机
-                var selectedCameras = Cameras.Where(c => c.IsChecked).ToList();
-                if (!selectedCameras.Any())
+                try
                 {
-                    MessageBox.Show("请至少选择一个相机！");
-                    return;
-                }
-
-                LogManager.GetInstance().Log(ELogType.Debug, $"开始采集，选中相机数量：{selectedCameras.Count}");
-
-                var tasks = selectedCameras.Select(async camera =>
-                {
-                    try
+                    // 检查是否取消
+                    if (cts.Token.IsCancellationRequested)
                     {
-                        // 检查是否取消
-                        if (cts.Token.IsCancellationRequested)
-                        {
-                            LogManager.GetInstance().Log(ELogType.Info, $"相机 {camera.Obj} 采集已取消");
-                            return;
-                        }
+                        LogManager.GetInstance().Log(ELogType.Info, $"相机 {SelectedCameraId} 采集已取消");
+                        return;
+                    }
 
-                        LogManager.GetInstance().Log(ELogType.Debug, $"正在处理相机 {camera.Obj}");
+                    LogManager.GetInstance().Log(ELogType.Debug, $"正在处理相机 {SelectedCameraId}");
 
-                        // 获取当前相机的标定数据
-                        var cameraData = CurrentTableExtrinsicData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == camera.Obj);
-                        if (cameraData == null)
-                        {
-                            LogManager.GetInstance().Log(ELogType.Error, $"未找到相机 {camera.Obj} 的数据");
-                            return;
-                        }
+                    // 获取当前相机的标定数据
+                    var cameraData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
+                    if (cameraData == null)
+                    {
+                        LogManager.GetInstance().Log(ELogType.Error, $"未找到相机 {SelectedCameraId} 的数据");
+                        return;
+                    }
 
-                        // 同时获取图像点和物理坐标
-                        var pointRC = await CaptureImagePoint(camera.Obj);
-                        
-                        // 检查是否取消
-                        if (cts.Token.IsCancellationRequested) return;
-                        
-                        var pointXY = await GetCurrentPosition();
+                    // 同时获取图像点和物理坐标
+                    var pointsRC = CaptureImagePoint(SelectedCameraId);
+                    var pointsXY = CommonInfo.WorldPoint[SelectedCameraId];
+                    if (pointsRC.Count != pointsXY.Count)
+                    {
+                        IPlatformService.Default.ShowToastMessage("数据点数量不对");
+                        return;
+                    }
 
-                        LogManager.GetInstance().Log(ELogType.Debug, 
-                            $"相机 {camera.Obj} 获取数据：PointRC({pointRC.Row}, {pointRC.Column}), PointXY({pointXY.X}, {pointXY.Y}, {pointXY.R})");
+                    // 检查是否取消
+                    if (cts.Token.IsCancellationRequested) return;
 
+
+                   for (int i = 0; i < pointsRC.Count; i++)
+                    {
                         // 创建新的标定点
                         var point = new CalibrationPoint
                         {
                             Index = cameraData.CalibrationPoints.Count + 1,
                             CaptureTime = DateTime.Now,
-                            PointRC = pointRC,
-                            PointXY = pointXY
+                            PointRC = pointsRC[i],
+                            PointXY = pointsXY[i]
                         };
-
                         // 在UI线程上添加数据
                         await Application.Current.Dispatcher.InvokeAsync(() =>
                         {
                             try
                             {
                                 cameraData.CalibrationPoints.Add(point);
-                                OnPropertyChanged(nameof(CurrentTableExtrinsicData));
+                                OnPropertyChanged(nameof(CurrentTableData));
                                 LogManager.GetInstance().Log(ELogType.Debug,
-                                    $"相机 {camera.Obj} 添加标定点 {point.Index} 成功");
+                                    $"相机 {SelectedCameraId} 添加标定点 {point.Index} 成功");
                             }
                             catch (Exception ex)
                             {
                                 LogManager.GetInstance().Log(ELogType.Error,
-                                    $"相机 {camera.Obj} 添加标定点失败: {ex.Message}");
+                                    $"相机 {SelectedCameraId} 添加标定点失败: {ex.Message}");
                                 throw;
                             }
                         }, System.Windows.Threading.DispatcherPriority.Normal, cts.Token);
                     }
-                    catch (OperationCanceledException)
-                    {
-                        LogManager.GetInstance().Log(ELogType.Info,
-                            $"相机 {camera.Obj} 采集已取消");
-                    }
-                    catch (Exception ex)
-                    {
-                        LogManager.GetInstance().Log(ELogType.Error,
-                            $"相机 {camera.Obj} 采集失败: {ex.Message}\n{ex.StackTrace}");
-                        if (!cts.Token.IsCancellationRequested)
-                        {
-                            throw;
-                        }
-                    }
-                });
-
-                try
-                {
-                    // 等待所有任务完成或取消
-                    await Task.WhenAll(tasks);
-                    
-                    if (cts.Token.IsCancellationRequested)
-                    {
-                        LogManager.GetInstance().Log(ELogType.Info, "采集已取消");
-                    }
-                    else
-                    {
-                        LogManager.GetInstance().Log(ELogType.Debug, "所有相机采集完成");
-                    }
                 }
                 catch (OperationCanceledException)
                 {
-                    LogManager.GetInstance().Log(ELogType.Info, "采集已取消");
+                    LogManager.GetInstance().Log(ELogType.Info,
+                        $"相机 {SelectedCameraId} 采集已取消");
+                }
+                catch (Exception ex)
+                {
+                    LogManager.GetInstance().Log(ELogType.Error,
+                        $"相机 {SelectedCameraId} 采集失败: {ex.Message}\n{ex.StackTrace}");
+                    if (!cts.Token.IsCancellationRequested)
+                    {
+                        throw;
+                    }
                 }
             }
             catch (Exception ex)
@@ -272,65 +302,48 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                // 获取选中的相机
-                var selectedCameras = Cameras.Where(c => c.IsChecked).ToList();
-                if (!selectedCameras.Any())
+                var cameraData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
+
+                // 检查标定点数量
+                if (cameraData.CalibrationPoints == null || cameraData.CalibrationPoints.Count < 3)
                 {
-                    MessageBox.Show("请至少选择一个相机！");
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        MessageBox.Show($"相机 {SelectedCameraId} 标定点数量不足，至少需要3个点！");
+                    });
                     return;
                 }
 
-                // 并行计算所有选中相机的标定结果
-                Parallel.ForEach(selectedCameras, camera =>
+                // 准备标定数据
+                var pixelRows = cameraData.CalibrationPoints
+                    .Select(p => p.PointRC.Row)
+                    .ToList();
+                var pixelColumns = cameraData.CalibrationPoints
+                    .Select(p => p.PointRC.Column)
+                    .ToList();
+                var worldXs = cameraData.CalibrationPoints
+                    .Select(p => p.PointXY.X)
+                    .ToList();
+                var worldYs = cameraData.CalibrationPoints
+                    .Select(p => p.PointXY.Y )
+                    .ToList();
+
+                // 计算位姿与误差
+                var op = VisionHelper.CalculatePose(_service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId].HCamParam, worldXs, worldYs, pixelRows, pixelColumns, out HTuple error);
+                if (!op.IsSuccess)
                 {
-                    try
-                    {
-                        var cameraData = CurrentTableExtrinsicData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == camera.Obj);
+                    IPlatformService.Default.ShowToastMessage("计算位姿失败");
+                    return;
+                }
+                CurrentTableData.Pose = op.Content;
+                Error = error.DArr;
 
-                        // 检查标定点数量
-                        if (cameraData.CalibrationPoints == null || cameraData.CalibrationPoints.Count < 3)
-                        {
-                            Application.Current.Dispatcher.Invoke(() =>
-                            {
-                                MessageBox.Show($"相机 {camera.Obj} 标定点数量不足，至少需要3个点！");
-                            });
-                            return;
-                        }
-
-                        // 准备标定数据
-                        var pixelPoints = cameraData.CalibrationPoints
-                            .Select(p => new { p.PointRC.Row, p.PointRC.Column })
-                            .ToList();
-
-                        var worldPoints = cameraData.CalibrationPoints
-                            .Select(p => new { p.PointXY.X, p.PointXY.Y, p.PointXY.R })
-                            .ToList();
-
-                        // 执行标定计算
-                        // TODO: 实现具体的标定算法
-                        // 1. 计算相机内参
-                        // cameraData.CamParam = CalculateCameraParams(pixelPoints, worldPoints);
-
-                        // 2. 计算位姿
-                        // cameraData.Pose = CalculatePose(pixelPoints, worldPoints, cameraData.CamParam);
-
-                        // 3. 计算重投影误差
-                        // cameraData.ReprojectionError = CalculateError(pixelPoints, worldPoints, 
-                        //     cameraData.CamParam, cameraData.Pose);
-
-                        LogManager.GetInstance().Log(ELogType.Debug,
-                            $"相机 {camera.Obj} 完成标定计算");
-                    }
-                    catch (Exception ex)
-                    {
-                        LogManager.GetInstance().Log(ELogType.Error,
-                            $"相机 {camera.Obj} 计算失败: {ex.Message}");
-                    }
-                });
+                LogManager.GetInstance().Log(ELogType.Debug,
+                    $"相机 {SelectedCameraId} 完成标定计算");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"计算失败: {ex.Message}");
+                IPlatformService.Default.ShowToastMessage($"计算失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"计算失败: {ex.Message}");
             }
         }
@@ -341,7 +354,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ClearData()
         {
-            foreach (var table in _service.CameraCalibrationData.CamToExtrinsicCalibration)
+            foreach (var table in _service.CameraCalibrationData.CamToTableCalibration)
             {
                 foreach (var camData in table.Value.CameraExtrinsicDatas)
                 {
@@ -373,7 +386,7 @@ namespace IModule.FDLPT.ViewModel
                     Formatting = Formatting.Indented,
                     ReferenceLoopHandling = ReferenceLoopHandling.Ignore
                 };
-                var jsonData = JsonConvert.SerializeObject(_service.CameraCalibrationData.CamToExtrinsicCalibration, jsonSettings);
+                var jsonData = JsonConvert.SerializeObject(_service.CameraCalibrationData.CamToTableCalibration, jsonSettings);
                 File.WriteAllText(_calibrationFilePath, jsonData);
 
                 MessageBox.Show("数据保存成功！");
@@ -406,19 +419,17 @@ namespace IModule.FDLPT.ViewModel
 
                 // 读取并反序列化数据
                 var jsonData = File.ReadAllText(_calibrationFilePath);
-                var loadedData = JsonConvert.DeserializeObject<Dictionary<TableId, TableExtrinsicData>>(jsonData);
+                var loadedData = JsonConvert.DeserializeObject<Dictionary<TableId, TableData>>(jsonData);
 
                 if (loadedData != null)
                 {
                     // 更新全局数据
-                    _service.CameraCalibrationData.CamToExtrinsicCalibration = loadedData;
+                    _service.CameraCalibrationData.CamToTableCalibration = loadedData;
                         
                     // 更新当前视图数据
-                    _service.CameraCalibrationData.CamToExtrinsicCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
-                    CurrentTableExtrinsicData = tableExtrinsicData;
-                        
-                    // 更新相机列表
-                    Cameras = CurrentTableExtrinsicData.CameraExtrinsicDatas.Select(o => new ObjectSelect<CameraId>(o.CameraId)).ToList();
+                    _service.CameraCalibrationData.CamToTableCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
+                    CurrentTableData = tableExtrinsicData;
+                    CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
 
                     MessageBox.Show("数据加载成功！");
                     LogManager.GetInstance().Log(ELogType.Debug, $"加载标定数据从: {_calibrationFilePath}");
@@ -455,7 +466,7 @@ namespace IModule.FDLPT.ViewModel
                     sb.AppendLine("序号,采集时间,像素X,像素Y,物理X,物理Y,物理R");
 
                     // 添加数据行
-                    foreach (var point in CurrentTableExtrinsicData.CameraExtrinsicDatas[(int)SelectedCameraId].CalibrationPoints)
+                    foreach (var point in CurrentTableData.CameraExtrinsicDatas[(int)SelectedCameraId].CalibrationPoints)
                     {
                         sb.AppendLine($"{point.Index}," +
                                     $"{point.CaptureTime:yyyy-MM-dd HH:mm:ss}," +
@@ -484,44 +495,23 @@ namespace IModule.FDLPT.ViewModel
         /// 拍照
         /// </summary>
         [RelayCommand]
-        public void ReadImage(object param)
+        public void ReadImage()
         {
             try
             {
-                Parallel.For(0, Cameras.Count, (i) =>
+                var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == SelectedCameraId.GetDescription());
+                var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
+                var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
+                if (op.IsSuccess)
                 {
-                    var curCam = Cameras[i];
-                    if (curCam.IsChecked)
+                    HWindow.DetachBackgroundFromWindow();
+                    HWindow.AttachBackgroundToWindow(op.Content);
+                    if (IsSave)
                     {
-                        var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == curCam.Obj.ToString());
-                        var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
-                        var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
-                        if (op.IsSuccess)
-                        {
-                            if (i == 0)
-                            {
-                                HWindow1.DetachBackgroundFromWindow();
-                                HWindow1.AttachBackgroundToWindow(op.Content);
-                            }
-                            else if (i == 1)
-                            {
-                                HWindow2.DetachBackgroundFromWindow();
-                                HWindow2.AttachBackgroundToWindow(op.Content);
-                            }
-                            else
-                            {
-                                HWindow3.DetachBackgroundFromWindow();
-                                HWindow3.AttachBackgroundToWindow(op.Content);
-                            }
-                            if ((bool)param)
-                            {
-                                op.Content.WriteImage("png", 0, curCam.Obj.ToString());
-                            }
-                            op.Content.Dispose();
-                        }
+                        op.Content.WriteImage("png", 0, $"Extri_Temp_{SelectedCameraId}");
                     }
+                    op.Content.Dispose();
                 }
-                );
             }
             catch (Exception ex)
             {
@@ -533,34 +523,28 @@ namespace IModule.FDLPT.ViewModel
 
         #region 测试
         // 辅助方法：获取图像点坐标
-        private async Task<HPointRC> CaptureImagePoint(CameraId cameraId)
+        private List<HPointRC> CaptureImagePoint(CameraId cameraId)
         {
+            var camId = cameraId.GetDescription();
+            var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
             // 添加随机延迟模拟实际采集过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
-
-            // TODO: 实现图像获取和处理逻辑
-            // 示例：返回模拟数据
-            return new HPointRC
+            var op = cam.ReadSoftTriggerHImageWithExposureTime(1000);
+            if (!op.IsSuccess)
             {
-                Row = Random.Shared.Next(100),    // 替换为实际的图像处理结果
-                Column = Random.Shared.Next(100)  // 替换为实际的图像处理结果
-            };
-        }
-
-        // 辅助方法：获取当前位置
-        private async Task<HPointXY> GetCurrentPosition()
-        {
-            // 添加随机延迟模拟实际获取过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
-
-            // TODO: 实现运动系统位置获取逻辑
-            // 示例：返回模拟数据
-            return new HPointXY
+                IPlatformService.Default.ShowToastMessage("取图失败");
+                return null;
+            }
+            if (IsSave)
             {
-                X = Random.Shared.Next(100),  // 替换为实际的位置数据
-                Y = Random.Shared.Next(100),  // 替换为实际的位置数据
-                R = Random.Shared.Next(100)   // 替换为实际的位置数据
-            };
+                op.Content.WriteImage("png", 0, $"Extri_{camId}");
+            }
+            var res = VisionHelper.GetBorderMark(op.Content, HWindow);
+            if (!res.IsSuccess)
+            {
+                IPlatformService.Default.ShowToastMessage("获取Mark点失败");
+                return null;
+            }
+            return res.Content;
         }
         #endregion
     }

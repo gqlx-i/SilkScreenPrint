@@ -274,7 +274,7 @@
                 Header="印刷机选择"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <ComboBox SelectedIndex="0" Width="80" Height="35" SelectedItem="{Binding SystemConfig.PrintMachineType}" ItemsSource="{Binding Source={StaticResource EPrintMachineType}, Converter={StaticResource Enum2EnumDescription}}"/>
+                <ComboBox SelectedIndex="0" Width="80" Height="35" SelectedItem="{Binding SystemConfig.PrintMachineType,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource EPrintMachineType}, Converter={StaticResource Enum2EnumDescription}}"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -283,7 +283,7 @@
                 Header="模式设置"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.TapeDirection}" ItemsSource="{Binding Source={StaticResource ETapeDirection},Converter={StaticResource Enum2EnumDescription}}" Width="120" Height="35"/>
+                <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.TapeDirection,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource ETapeDirection},Converter={StaticResource Enum2EnumDescription}}" Width="120" Height="35"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -459,7 +459,7 @@
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
                 <UniformGrid Columns="2">
-                    <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.PrintType}" Height="35" ItemsSource="{Binding Source={StaticResource EPrintType}, Converter={StaticResource Enum2EnumDescription}}"/>
+                    <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.PrintType,Converter={StaticResource Enum2EnumDescription}}" Height="35" ItemsSource="{Binding Source={StaticResource EPrintType}, Converter={StaticResource Enum2EnumDescription}}"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsBeltClear}" Content="皮带清洁" Margin="5"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsSmartCache}" Content="只能缓存" Margin="5"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsCanUnprintOut}" Content="允许未印出片" Margin="5"/>

@@ -22,12 +22,23 @@ namespace IModule.FDLPT.Converter
                 }
                return des;
             }
+            else if (value is Enum val)
+            {
+                return ((Enum)val).GetDescription();
+            }
             return value;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            throw new NotImplementedException();
+            foreach (var item in Enum.GetValues(targetType))
+            {
+                if (((Enum)item).GetDescription() == value.ToString())
+                {
+                    return item;
+                }
+            }
+            return null;
         }
     }
 }

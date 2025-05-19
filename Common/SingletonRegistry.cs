@@ -39,7 +39,6 @@ namespace IModule.FDLPT.Common
                         if (type.BaseType == typeof(UserControl))
                         {
                             _views[type] = (UserControl)instance;
-                            Debug.WriteLine(type.Name);
                         }
                         else
                         {

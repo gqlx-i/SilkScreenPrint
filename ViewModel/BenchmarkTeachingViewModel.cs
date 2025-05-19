@@ -2,6 +2,8 @@
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.Vision;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using Newtonsoft.Json;
 using System;
@@ -18,21 +20,25 @@ namespace IModule.FDLPT.ViewModel
     public partial class BenchmarkTeachingViewModel : ObservableRecipient
     {
         private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "BenchmarkTeachingData.json");
-        private GlobalService _service;// = IPlatformService.Default.GetSingleton<GlobalService>();
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
         private TableBenchmarkTeachingData _currentTableBenchmarkTeachingData;
         [ObservableProperty]
         private TableId _selectedTableId;
+        [ObservableProperty]
+        private bool _isSave;
         #endregion
 
-        public HWindow HWindow { get; set; }
+        public HWindow HWindow1 { get; set; }
+        public HWindow HWindow3 { get; set; }
+        public HWindow HWindow7 { get; set; }
+        public HWindow HWindow9 { get; set; }
 
         // 创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
         public BenchmarkTeachingViewModel()
         {
-            _service = IPlatformService.Default.GetSingleton<GlobalService>();
             // 初始化当前标定数据
             _selectedTableId = TableId.A;
             _service.CameraCalibrationData.TableBenchmarkTeachingData.TryGetValue(SelectedTableId, out TableBenchmarkTeachingData tableBenchmarkTeachingData);
@@ -109,27 +115,32 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
+                Parallel.ForEach(CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas, o =>
+                {
+                    var cam = _service.Cameras.FirstOrDefault(c => c.CameraParam.Name == o.CameraId.GetDescription());
+                    var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
+                    var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
+                    if (op.IsSuccess)
+                    {
+                        op.Content.GetImageSize(out HTuple width, out HTuple height);
+                        HWindow1.SetPart(0.0, 0, width - 1, height - 1);
+                        HWindow1.DetachBackgroundFromWindow();
+                        HWindow1.AttachBackgroundToWindow(op.Content);
 
-                // 准备标定数据
-                
-
-                // TODO: 实现旋转中心标定算法
-                // 1. 计算旋转中心
-                // var centerPoint = CalculateRotationCenter(points);
-                // CurrentRotateCalibrationData.CenterPoint = centerPoint;
-
-                // 2. 计算运动中的旋转中心
-                // var centerPointInMotion = CalculateMotionCenter(points);
-                // CurrentRotateCalibrationData.CenterPointInMotion = centerPointInMotion;
-
-                // 3. 计算角度补偿比率
-                // var angleRate = CalculateAngleRate(points);
-                // CurrentRotateCalibrationData.AngleRate = angleRate;
-
-                // 4. 计算标定角度
-                // var angle = CalculateCalibrationAngle(points);
-                // CurrentRotateCalibrationData.Angle = angle;
-
+                        if (IsSave)
+                        {
+                            op.Content.WriteImage("png", 0, o.CameraId.ToString());
+                        }
+                        var res = VisionHelper.GetPrintMark(op.Content, HWindow1);
+                        if (!res.IsSuccess)
+                        {
+                            res.SetFailure("识别Mark点失败");
+                            return;
+                        }
+                        o.BasePosition = res.Content;
+                        op.Content.Dispose();
+                    }
+                });
                 LogManager.GetInstance().Log(ELogType.Debug, "完成旋转中心标定计算");
             }
             catch (Exception ex)
@@ -213,12 +224,12 @@ namespace IModule.FDLPT.ViewModel
 
                 // 读取并反序列化数据
                 var jsonData = File.ReadAllText(_calibrationFilePath);
-                var loadedData = JsonConvert.DeserializeObject<Dictionary<TableId, TableExtrinsicData>>(jsonData);
+                var loadedData = JsonConvert.DeserializeObject<Dictionary<TableId, TableData>>(jsonData);
 
                 if (loadedData != null)
                 {
                     // 更新全局数据
-                    _service.CameraCalibrationData.CamToExtrinsicCalibration = loadedData;
+                    _service.CameraCalibrationData.CamToTableCalibration = loadedData;
 
                     // 更新当前视图数据
                     _service.CameraCalibrationData.TableBenchmarkTeachingData.TryGetValue(SelectedTableId, out var tableBenchmarkTeachingData);
@@ -274,40 +285,6 @@ namespace IModule.FDLPT.ViewModel
             {
                 MessageBox.Show($"导出失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"导出失败: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// 拍照
-        /// </summary>
-        [RelayCommand]
-        public void ReadImage(object param)
-        {
-            try
-            {
-                CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas.ForEach(o =>
-                {
-                    var cam = _service.Cameras.FirstOrDefault(c => c.CameraParam.Name == o.CameraId.ToString());
-                    var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
-                    var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
-                    if (op.IsSuccess)
-                    {
-                        op.Content.GetImageSize(out HTuple width, out HTuple height);
-                        HWindow.SetPart(0.0, 0, width - 1, height - 1);
-                        HWindow.DetachBackgroundFromWindow();
-                        HWindow.AttachBackgroundToWindow(op.Content);
-
-                        if ((bool)param)
-                        {
-                            op.Content.WriteImage("png", 0, o.CameraId.ToString());
-                        }
-                        op.Content.Dispose();
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                LogManager.GetInstance().Log(ELogType.Error, ex.Message);
             }
         }
         #endregion

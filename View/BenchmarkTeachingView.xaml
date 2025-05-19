@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:IModule.FDLPT.View"
+             xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
              xmlns:model="clr-namespace:IModule.FDLPT.Model"
              xmlns:hc="https://handyorg.github.io/handycontrol"
@@ -16,6 +17,7 @@
                 <x:Type Type="model:TableId"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
+        <cvtr:Enum2EnumDescription x:Key="Enum2EnumDescription"/>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:BenchmarkTeachingViewModel/>
@@ -31,16 +33,16 @@
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
             <UniformGrid Grid.Column="0">
-                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[0].CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[0].CameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <halcon:HSmartWindowControlWPF x:Name="HControl1" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
-                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[1].CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[1].CameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <halcon:HSmartWindowControlWPF x:Name="HControl3" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
-                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[2].CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[2].CameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <halcon:HSmartWindowControlWPF x:Name="HControl7" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
-                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[3].CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas[3].CameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <halcon:HSmartWindowControlWPF x:Name="HControl9" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
             </UniformGrid>
@@ -53,7 +55,7 @@
                         <!-- 标定点列表 -->
                         <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas}" AutoGenerateColumns="False" Margin="5">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="相机Id" Width="*" Binding="{Binding CameraId}"/>
+                                <DataGridTextColumn Header="相机Id" Width="*" Binding="{Binding CameraId, Converter={StaticResource Enum2EnumDescription}}"/>
                                 <DataGridTextColumn Header="像素坐标X" Width="*" Binding="{Binding BasePosition.Row}"/>
                                 <DataGridTextColumn Header="像素坐标Y" Width="*" Binding="{Binding BasePosition.Column}"/>
                             </DataGrid.Columns>
@@ -83,8 +85,8 @@
             </GroupBox>
             <GroupBox Grid.Row="2" Header="标定操作" Style="{StaticResource BaseStyle}">
                 <UniformGrid Columns="2" VerticalAlignment="Center">
-                    <Button Content="拍照" Command="{Binding ReadImageCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="印刷" Command="{Binding PrintCommand}" Width="100" Height="40" Margin="5"/>
+                    <CheckBox IsChecked="{Binding IsSave}" Content="保存图片" Width="100" Height="40" Margin="5"/>
                     <Button Content="计算" Command="{Binding ComputeCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="清除数据" Command="{Binding ClearDataCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="保存数据" Command="{Binding SaveCommand}" Width="100" Height="40" Margin="5"/>

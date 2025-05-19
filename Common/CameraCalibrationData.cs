@@ -19,18 +19,18 @@ namespace IModule.FDLPT.Common
 {
     public partial class CameraCalibrationData : ObservableObject
     {
-       // public Dictionary<CameraId, IntrinsicParameters> IntrinsicParams { get; set; }
+       public Dictionary<CameraId, IntrinsicData> IntrinsicDatas { get; set; }
 
-        // 旋转中心标定（仅相机4、6）
+        // 旋转中心标定（仅相机4）
         public RotateCalibrationData CamToRotateCalibration { get; set; }
 
-        // 九点标定（仅相机4、6）
+        // 九点标定（仅相机4）
         public NineCalibrationData CamToNineCalibration { get; set; }
 
         /// <summary>
         /// 外参标定数据（按台面和相机组）
         /// </summary>
-        public Dictionary<TableId, TableExtrinsicData> CamToExtrinsicCalibration { get; set; }
+        public Dictionary<TableId, TableData> CamToTableCalibration { get; set; }
 
         /// <summary>
         /// 基准位置示教
@@ -39,10 +39,10 @@ namespace IModule.FDLPT.Common
 
         public CameraCalibrationData()
         {
-            //IntrinsicParams = new Dictionary<CameraId, IntrinsicParameters>();
+            IntrinsicDatas = new Dictionary<CameraId, IntrinsicData>();
             CamToRotateCalibration = new RotateCalibrationData() { CameraId = CameraId.Camera4 };
             CamToNineCalibration = new NineCalibrationData() { CameraId = CameraId.Camera4 };
-            CamToExtrinsicCalibration = new Dictionary<TableId, TableExtrinsicData>();
+            CamToTableCalibration = new Dictionary<TableId, TableData>();
             TableBenchmarkTeachingData = new Dictionary<TableId, TableBenchmarkTeachingData>();
             InitializeSystem();
         }
@@ -52,8 +52,15 @@ namespace IModule.FDLPT.Common
             // 初始化外参数据结构（所有台面）
             foreach (TableId table in Enum.GetValues<TableId>())
             {
-                CamToExtrinsicCalibration[table] = new TableExtrinsicData(table);
+                CamToTableCalibration[table] = new TableData(table);
                 TableBenchmarkTeachingData[table] = new TableBenchmarkTeachingData(table);
+            }
+            foreach(var cam in Enum.GetValues<CameraId>())
+            {
+                if (!IntrinsicDatas.ContainsKey(cam))
+                {
+                    IntrinsicDatas[cam] = new IntrinsicData();
+                }
             }
         }
     }
@@ -124,13 +131,13 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// 中心点坐标
         /// </summary>
-        public HPointXY? CenterPoint
+        public HPointRC? CenterPoint
         {
             get => centerPoint;
 
             set => SetProperty(ref centerPoint, value);
         }
-        HPointXY? centerPoint;
+        HPointRC? centerPoint;
 
         /// <summary>
         /// 中心点坐标在Motion中的坐标
@@ -161,29 +168,6 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// 标定结果
         /// </summary>
-        public double[]? Result
-        {
-            get => hResult?.DArr;
-
-            set
-            {
-
-                hResult?.Dispose();
-                SetProperty(ref hResult, value);
-
-            }
-        }
-
-        /// <summary>
-        /// 标定结果(Halcon格式)
-        /// </summary>
-        [JsonIgnore]
-        public HTuple? HResult
-        {
-            get => hResult;
-            private set => Result = value;
-        }
-        HTuple? hResult;
 
         // 九点标定参数
         [ObservableProperty]
@@ -205,41 +189,10 @@ namespace IModule.FDLPT.Common
         public override void ClearCalData()
         {
             base.ClearCalData();
-            Result = null;
         }
     }
 
-    /// <summary>
-    /// 台盘外参
-    /// </summary>
-    public partial class TableExtrinsicData : ObservableObject
-    {
-        public TableId TableId { get; set; }
-        [ObservableProperty]
-        private ObservableCollection<ExtrinsicCalibrationData> _cameraExtrinsicDatas;
-
-
-        public TableExtrinsicData()
-        {
-
-        }
-        public TableExtrinsicData(TableId tableId)
-        {
-            TableId = tableId;
-            CameraExtrinsicDatas = new ObservableCollection<ExtrinsicCalibrationData>();
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera1));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera3));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera4));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera5));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera7));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera9));
-        }
-    }
-
-    /// <summary>
-    /// 相机外参标定数据
-    /// </summary>
-    public class ExtrinsicCalibrationData : CALDataBase
+    public partial class IntrinsicData : ObservableObject
     {
         /// <summary>
         /// 相机内参
@@ -272,6 +225,40 @@ namespace IModule.FDLPT.Common
         }
 
         HCamPar? hCamParam = new();
+    }
+
+    /// <summary>
+    /// 台盘外参
+    /// </summary>
+    public partial class TableData : ObservableObject
+    {
+        public TableId TableId { get; set; }
+        [ObservableProperty]
+        private ObservableCollection<ExtrinsicCalibrationData> _cameraExtrinsicDatas;
+
+        public double[]? Result
+        {
+            get => hResult?.DArr;
+
+            set
+            {
+
+                hResult?.Dispose();
+                SetProperty(ref hResult, value);
+
+            }
+        }
+
+        /// <summary>
+        /// 标定结果(Halcon格式)
+        /// </summary>
+        [JsonIgnore]
+        public HTuple? HResult
+        {
+            get => hResult;
+            private set => Result = value;
+        }
+        HTuple? hResult;
 
 
         /// <summary>
@@ -305,15 +292,34 @@ namespace IModule.FDLPT.Common
             private set => Pose = value?.ToOArr();
         }
         HTuple? hPose = new();
+        public TableData()
+        {
 
+        }
+        public TableData(TableId tableId)
+        {
+            TableId = tableId;
+            CameraExtrinsicDatas = new ObservableCollection<ExtrinsicCalibrationData>();
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera1));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera3));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera4));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera5));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera7));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera9));
+        }
+    }
+
+    /// <summary>
+    /// 相机外参标定数据
+    /// </summary>
+    public class ExtrinsicCalibrationData : CALDataBase
+    {
         /// <summary>
         /// 清除标定数据
         /// </summary>
         public override void ClearCalData()
         {
             base.ClearCalData();
-            Pose = null;
-            CamParam = null;
         }
         public TableId TableId { get; set; }
         public TableSide TableSide { get; set; }

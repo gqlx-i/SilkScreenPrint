@@ -1,7 +1,11 @@
-﻿using IModule.FDLPT.Common;
+﻿using HandyControl.Expression.Media;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
+using IModule.FDLPT.Vision;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using Newtonsoft.Json;
 using System;
@@ -11,6 +15,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media.Media3D;
 
 namespace IModule.FDLPT.ViewModel
 {
@@ -20,10 +25,25 @@ namespace IModule.FDLPT.ViewModel
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
-        private RotateCalibrationData _currentRotateCalibrationData;
+        private RotateCalibrationData _currentRotateCalibrationData; [ObservableProperty]
+        private bool _isSave = false; // 是否保存图像
+        [ObservableProperty]
+        private double _radius;
+        [ObservableProperty]
+        private double[] _distances;
+        [ObservableProperty]
+        private double[] _angles;
+        [ObservableProperty]
+        private List<Point> _centersInBorder = new List<Point>();
+        [ObservableProperty]
+        private TableId _selectedTableId;
+        [ObservableProperty]
+        private List<bool> _isOpen;
         #endregion
 
         public HWindow HWindow { get; set; }
+        IPLC plc;
+        int index;
 
         // 创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -31,6 +51,7 @@ namespace IModule.FDLPT.ViewModel
         {
             // 初始化当前标定数据
             CurrentRotateCalibrationData = _service.CameraCalibrationData.CamToRotateCalibration;
+            plc = IPlatformService.Default.GetSingleton<IPLC>();
         }
         #region Method
         /// <summary>
@@ -117,19 +138,18 @@ namespace IModule.FDLPT.ViewModel
                 // 计算采集点数量
                 int pointCount = (int)Math.Ceiling((endAngle - startAngle) / intervalAngle) + 1;
 
-                for (int i = 0; i < pointCount && !cts.Token.IsCancellationRequested; i++)
+                for (index = 0; index < pointCount && !cts.Token.IsCancellationRequested; index++)
                 {
                     try
                     {
                         // 计算当前角度
-                        double currentAngle = startAngle + i * intervalAngle;
-                        if (currentAngle > endAngle) currentAngle = endAngle;
+                        double currentAngle = startAngle + index * intervalAngle;
 
                         // TODO: 控制转台旋转到指定角度
                         await Task.Delay(500, cts.Token); // 等待转台到位
 
                         // 采集图像点和位置数据
-                        var pointRC = await CaptureImagePoint(CurrentRotateCalibrationData.CameraId);
+                        var pointRC = CaptureImagePoint(CurrentRotateCalibrationData.CameraId);
                         if (cts.Token.IsCancellationRequested) break;
 
                         var pointXY = await GetCurrentPosition();
@@ -138,7 +158,7 @@ namespace IModule.FDLPT.ViewModel
                         // 创建新的标定点
                         var point = new CalibrationPoint
                         {
-                            Index = i + 1,
+                            Index = index + 1,
                             CaptureTime = DateTime.Now,
                             PointRC = pointRC,
                             PointXY = pointXY
@@ -152,7 +172,7 @@ namespace IModule.FDLPT.ViewModel
                         }, System.Windows.Threading.DispatcherPriority.Normal, cts.Token);
 
                         LogManager.GetInstance().Log(ELogType.Debug,
-                            $"采集第 {i + 1}/{pointCount} 个点，角度：{currentAngle:F2}°");
+                            $"采集第 {index + 1}/{pointCount} 个点，角度：{currentAngle:F2}°");
                     }
                     catch (OperationCanceledException)
                     {
@@ -162,7 +182,7 @@ namespace IModule.FDLPT.ViewModel
                     catch (Exception ex)
                     {
                         LogManager.GetInstance().Log(ELogType.Error,
-                            $"采集第 {i + 1} 个点失败: {ex.Message}");
+                            $"采集第 {index + 1} 个点失败: {ex.Message}");
                         if (!cts.Token.IsCancellationRequested)
                         {
                             throw;
@@ -226,32 +246,36 @@ namespace IModule.FDLPT.ViewModel
                 }
 
                 // 准备标定数据
-                var points = CurrentRotateCalibrationData.CalibrationPoints
-                    .Select(p => new
-                    {
-                        ImageX = p.PointRC.Column,
-                        ImageY = p.PointRC.Row,
-                        WorldX = p.PointXY.X,
-                        WorldY = p.PointXY.Y,
-                        Angle = p.PointXY.R
-                    }).ToList();
+                var rows = CurrentRotateCalibrationData.CalibrationPoints.Select(p => p.PointRC.Row).ToList();
+                var columns = CurrentRotateCalibrationData.CalibrationPoints.Select(p => p.PointRC.Column).ToList();
 
-                // TODO: 实现旋转中心标定算法
-                // 1. 计算旋转中心
-                // var centerPoint = CalculateRotationCenter(points);
-                // CurrentRotateCalibrationData.CenterPoint = centerPoint;
-
-                // 2. 计算运动中的旋转中心
-                // var centerPointInMotion = CalculateMotionCenter(points);
-                // CurrentRotateCalibrationData.CenterPointInMotion = centerPointInMotion;
-
-                // 3. 计算角度补偿比率
-                // var angleRate = CalculateAngleRate(points);
-                // CurrentRotateCalibrationData.AngleRate = angleRate;
-
-                // 4. 计算标定角度
-                // var angle = CalculateCalibrationAngle(points);
-                // CurrentRotateCalibrationData.Angle = angle;
+                var op = VisionHelper.CalRotateCenter(rows, columns, out HTuple radius, out HTuple distances, out HTuple angles);
+                if (!op.IsSuccess)
+                {
+                    IPlatformService.Default.ShowToastMessage("中心点计算失败");
+                    return;
+                }
+                CurrentRotateCalibrationData.CenterPoint = op.Content;
+                foreach (var item in Enum.GetValues<TableId>())
+                {
+                    var param = _service.CameraCalibrationData.CamToTableCalibration[item];
+                    HOperatorSet.ImagePointsToWorldPlane(_service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].CamParam, param.HPose, op.Content.Row, op.Content.Column, "m", out HTuple x, out HTuple y);
+                    CentersInBorder.Add(new Point(x, y));
+                }
+                //标定板坐标转轴坐标
+                HOperatorSet.AffineTransPoint2d(_service.CameraCalibrationData.CamToTableCalibration[TableId.A].HResult, CentersInBorder[0].X, CentersInBorder[0].Y, out HTuple qx, out HTuple qy);
+                CurrentRotateCalibrationData.CenterPointInMotion = new HPointXY(qx, qy);
+                Radius = radius.D;
+                Distances = distances.DArr;
+                Angles = angles.DArr;
+                //计算比例
+                var rates = new List<double?>();
+                for (int i = 1; i < CurrentRotateCalibrationData.CalibrationPoints.Count; i++)
+                {
+                    rates.Add((CurrentRotateCalibrationData.CalibrationPoints[i].PointXY.R - CurrentRotateCalibrationData.CalibrationPoints[i - 1].PointXY.R) / Angles[i-1]); 
+                }
+                CurrentRotateCalibrationData.Angle = Angles.Average();
+                CurrentRotateCalibrationData.AngleRate = rates.Average();
 
                 LogManager.GetInstance().Log(ELogType.Debug, "完成旋转中心标定计算");
             }
@@ -399,11 +423,11 @@ namespace IModule.FDLPT.ViewModel
         /// 拍照
         /// </summary>
         [RelayCommand]
-        public void ReadImage(object param)
+        public void ReadImage()
         {
             try
             {
-                var camId = CurrentRotateCalibrationData.CameraId.ToString();
+                var camId = CurrentRotateCalibrationData.CameraId.GetDescription();
                 var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
                 var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
                 var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
@@ -414,9 +438,9 @@ namespace IModule.FDLPT.ViewModel
                     HWindow.DetachBackgroundFromWindow();
                     HWindow.AttachBackgroundToWindow(op.Content);
       
-                    if ((bool)param)
+                    if (IsSave)
                     {
-                        op.Content.WriteImage("png", 0, camId);
+                        op.Content.WriteImage("png", 0, $"Rotate_Temp_{camId}");
                     }
                     op.Content.Dispose();
                 }
@@ -430,33 +454,38 @@ namespace IModule.FDLPT.ViewModel
 
         #region 测试
         // 辅助方法：获取图像点坐标
-        private async Task<HPointRC> CaptureImagePoint(CameraId cameraId)
+        private HPointRC CaptureImagePoint(CameraId cameraId)
         {
-            // 添加随机延迟模拟实际采集过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
-
-            // TODO: 实现图像获取和处理逻辑
-            // 示例：返回模拟数据
-            return new HPointRC
+            var camId = cameraId.GetDescription();
+            var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
+            
+            var op = cam.ReadSoftTriggerHImageWithExposureTime(1000);
+            if (!op.IsSuccess)
             {
-                Row = Random.Shared.Next(100),    // 替换为实际的图像处理结果
-                Column = Random.Shared.Next(100)  // 替换为实际的图像处理结果
-            };
+                IPlatformService.Default.ShowToastMessage("取图失败");
+                return null;
+            }
+            if (IsSave)
+            {
+                op.Content.WriteImage("png", 0, $"Rotate_{camId}_{index}");
+            }
+            var res = VisionHelper.GetNineRotateMark(op.Content, HWindow);
+            if (!res.IsSuccess)
+            {
+                IPlatformService.Default.ShowToastMessage("获取Mark点失败");
+                return null;
+            }
+            return res.Content;
         }
 
         // 辅助方法：获取当前位置
         private async Task<HPointXY> GetCurrentPosition()
         {
-            // 添加随机延迟模拟实际获取过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
+            var angle = await plc.ReadAsync<double>("tagangle");
 
-            // TODO: 实现运动系统位置获取逻辑
-            // 示例：返回模拟数据
             return new HPointXY
             {
-                X = Random.Shared.Next(100),  // 替换为实际的位置数据
-                Y = Random.Shared.Next(100),  // 替换为实际的位置数据
-                R = Random.Shared.Next(100)   // 替换为实际的位置数据
+                R = angle.Content  // 替换为实际的位置数据
             };
         }
         #endregion

@@ -15,7 +15,7 @@
             <RowDefinition/>
             <RowDefinition Height="40"/>
         </Grid.RowDefinitions>
-        <TabControl>
+        <TabControl Style="{StaticResource TabControlSliding}">
             <TabItem Header="外参标定">
                 <local:ExtrinsicCalibrationView/>
             </TabItem>
@@ -24,12 +24,6 @@
             </TabItem>
             <TabItem Header="旋转中心标定">
                 <local:RotateCalibrationView/>
-            </TabItem>
-            <TabItem Header="网板中心标定">
-
-            </TabItem>
-            <TabItem Header="补偿值设置">
-
             </TabItem>
         </TabControl>
         <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
