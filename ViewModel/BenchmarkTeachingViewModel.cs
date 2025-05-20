@@ -122,11 +122,6 @@ namespace IModule.FDLPT.ViewModel
                     var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
                     if (op.IsSuccess)
                     {
-                        op.Content.GetImageSize(out HTuple width, out HTuple height);
-                        HWindow1.SetPart(0.0, 0, width - 1, height - 1);
-                        HWindow1.DetachBackgroundFromWindow();
-                        HWindow1.AttachBackgroundToWindow(op.Content);
-
                         if (IsSave)
                         {
                             op.Content.WriteImage("png", 0, o.CameraId.ToString());
@@ -137,6 +132,30 @@ namespace IModule.FDLPT.ViewModel
                             res.SetFailure("识别Mark点失败");
                             return;
                         }
+                        HWindow win = new HWindow();
+                        if (o.CameraId == CameraId.Camera1)
+                        {
+                            win = HWindow1;
+                        }
+                        else if(o.CameraId == CameraId.Camera3)
+                        {
+                            win = HWindow3;
+                        }
+                        else if (o.CameraId == CameraId.Camera7)
+                        {
+                            win = HWindow7;
+                        }
+                        else
+                        {
+                            win = HWindow9;
+                        }
+
+                        op.Content.GetImageSize(out HTuple width, out HTuple height);
+                        win.SetPart(0.0, 0, width - 1, height - 1);
+                        win.DetachBackgroundFromWindow();
+                        win.AttachBackgroundToWindow(op.Content);
+                        HalconHelper.SaveImageAsync(win, $"D:TEST_IMAGES//{o.CameraId}//Nine{DateTime.Now}");
+
                         o.BasePosition = res.Content;
                         op.Content.Dispose();
                     }
@@ -286,39 +305,6 @@ namespace IModule.FDLPT.ViewModel
                 MessageBox.Show($"导出失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"导出失败: {ex.Message}");
             }
-        }
-        #endregion
-
-        #region 测试
-        // 辅助方法：获取图像点坐标
-        private async Task<HPointRC> CaptureImagePoint(CameraId cameraId)
-        {
-            // 添加随机延迟模拟实际采集过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
-
-            // TODO: 实现图像获取和处理逻辑
-            // 示例：返回模拟数据
-            return new HPointRC
-            {
-                Row = Random.Shared.Next(100),    // 替换为实际的图像处理结果
-                Column = Random.Shared.Next(100)  // 替换为实际的图像处理结果
-            };
-        }
-
-        // 辅助方法：获取当前位置
-        private async Task<HPointXY> GetCurrentPosition()
-        {
-            // 添加随机延迟模拟实际获取过程
-            await Task.Delay(Random.Shared.Next(100, 500), cts.Token);
-
-            // TODO: 实现运动系统位置获取逻辑
-            // 示例：返回模拟数据
-            return new HPointXY
-            {
-                X = Random.Shared.Next(100),  // 替换为实际的位置数据
-                Y = Random.Shared.Next(100),  // 替换为实际的位置数据
-                R = Random.Shared.Next(100)   // 替换为实际的位置数据
-            };
         }
         #endregion
     }

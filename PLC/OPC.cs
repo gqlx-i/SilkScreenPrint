@@ -147,10 +147,10 @@ namespace IModule.FDLPT.PLC
 
 
                 // 选择终结点
-                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr.Value}:{Port.Value}", useSecurity: false, 1 * 1000);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr.Value}:{Port.Value}", useSecurity: false, 1 * 1000);
                 //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://192.168.1.88:4840", useSecurity: false, 2 * 1000);
                 //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://127.0.0.1:49320", useSecurity: true);
-                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
+                var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
 
                 // 配置终结点
                 var endpointConfiguration = EndpointConfiguration.Create(config);

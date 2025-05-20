@@ -15,7 +15,6 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using Axis = LiveChartsCore.SkiaSharpView.Axis;
 
 namespace IModule.FDLPT.ViewModel

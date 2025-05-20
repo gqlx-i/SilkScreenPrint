@@ -422,6 +422,7 @@ namespace IModule.FDLPT.ViewModel
                 IPlatformService.Default.ShowToastMessage("获取Mark点失败");
                 return null;
             }
+            HalconHelper.SaveImageAsync(HWindow, $"D:TEST_IMAGES//{camId}//Nine{DateTime.Now}");
             return res.Content;
         }
 

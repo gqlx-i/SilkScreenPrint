@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Windows;
-using System.Windows.Forms;
 
 namespace IModule.FDLPT.ViewModel
 {

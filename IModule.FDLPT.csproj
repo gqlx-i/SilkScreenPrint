@@ -69,6 +69,7 @@
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc5.4" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.2" />
+    <PackageReference Include="NPOI" Version="2.6.2" />
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua" Version="1.5.375.457" />
     <PackageReference Include="SqlSugarCoreNoDrive" Version="5.1.4.188" />
     <PackageReference Include="System.Drawing.Common" Version="9.0.4" />

@@ -31,6 +31,7 @@ namespace IModule.FDLPT.Model
         Double = 4,
         Long = 5,
         String = 6,
-        Struct = 7
+        Struct = 7,
+        Byte = 8
     }
 }

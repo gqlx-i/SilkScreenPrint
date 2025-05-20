@@ -266,5 +266,26 @@ namespace IModule.FDLPT.Vision
 
 
         }
+        /// <summary>
+        /// 保存图片
+        /// </summary>
+        /// <param name="image"></param>
+        /// <param name="imagepath"></param>
+        public static Task SaveImageAsync(HWindow window, string imagepath)
+        {
+            return Task.Run(() =>
+            {
+                //默认在 Directory.CreateDirectory 方法里面已包含了判断文件夹是否存在，如果存在就不重复判断的逻辑，因此在 Directory.CreateDirectory 之前判断文件夹是否存在的代码可以删除
+
+                Directory.CreateDirectory(Path.GetDirectoryName(imagepath)!);
+                HOperatorSet.DumpWindowImage(out HObject image, window);
+
+                //E:Images/日期/camera1/OK/时间org.png
+                HImage hImage = new HImage(image);
+                hImage.WriteImage("png", 0, imagepath);
+            });
+
+
+        }
     }
 }
