@@ -1392,11 +1392,39 @@ namespace IModule.FDLPT.Common
         {
             return (T)service.Services.GetService(typeof(T));
         }
-
+        //设置操作失败信息
         public static void SetFailure(this OperateResult op, string message)
         {
             op.IsSuccess = false;
             op.Message = message;
+        }
+        //获取操作结果
+        public static T GetValue<T>(this OperateResult<T> op)
+        {
+            if (!op.IsSuccess)
+            {
+                IPlatformService.Default.ShowToastMessage(op.Message);
+                return default;
+            }
+            return op.Content;
+        }
+        //检测操作结果
+        public static void Check(this OperateResult op, string message = "操作成功")
+        {
+            if (!op.IsSuccess)
+            {
+                IPlatformService.Default.ShowToastMessage(op.Message);
+            }
+            IPlatformService.Default.ShowToastMessage(message);
+        }
+        //检测操作结果
+        public static void Check<T>(this OperateResult<T> op, string message = "操作成功")
+        {
+            if (!op.IsSuccess)
+            {
+                IPlatformService.Default.ShowToastMessage(op.Message);
+            }
+            IPlatformService.Default.ShowToastMessage(message);
         }
         public static string GetDisplayName<T>(this T obj, string propertyName)
         {

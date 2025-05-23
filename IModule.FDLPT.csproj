@@ -86,8 +86,17 @@
     <Reference Include="halcondotnet">
       <HintPath>C:\Users\Lenovo\AppData\Local\Programs\MVTec\HALCON-22.05-Progress\bin\dotnet35\halcondotnet.dll</HintPath>
     </Reference>
+    <Reference Include="hdevenginedotnet">
+      <HintPath>C:\Users\Lenovo\AppData\Local\Programs\MVTec\HALCON-22.05-Progress\bin\dotnet35\hdevenginedotnet.dll</HintPath>
+    </Reference>
     <Reference Include="Master.Core">
       <HintPath>..\Libs\Master.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.Core.Camera">
+      <HintPath>..\Libs\DahuaCameraLibs\Master.Core.Camera.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.Core.Camera.Dahua">
+      <HintPath>..\Libs\DahuaCameraLibs\Master.Core.Camera.Dahua.dll</HintPath>
     </Reference>
     <Reference Include="Master.Core.Module">
       <HintPath>..\Libs\Master.Core.Module.dll</HintPath>
@@ -99,7 +108,7 @@
       <HintPath>..\Libs\Master.UI.WPF.Controls.dll</HintPath>
     </Reference>
     <Reference Include="MVSDK_Net">
-      <HintPath>Ref\DaHua\MVSDK_Net.dll</HintPath>
+      <HintPath>..\Libs\DahuaCameraLibs\MVSDK_Net.dll</HintPath>
     </Reference>
   </ItemGroup>
 

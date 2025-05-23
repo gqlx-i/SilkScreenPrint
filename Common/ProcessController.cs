@@ -91,7 +91,7 @@ namespace IModule.FDLPT.Common
                 };
 
                 // 1.中间相机识别轮廓检测裂片
-                var mid_res = await VisionHelper.DetectProductAsync(list[2].Result.Content);
+                var mid_res = await IPlatformService.Default.GetSingleton<VisionHelper>().DetectProductAsync(list[2].Result.Content);
                 if (mid_res.IsSuccess)
                 {
                     product_left.IsProductOK = true;
@@ -106,12 +106,12 @@ namespace IModule.FDLPT.Common
                 }
 
                 // 2. 处理左侧Mark点检测
-                var left_res = await VisionHelper.DetectMarkAsync(list[3].Result.Content, list[4].Result.Content, TableSide.Left);
+                var left_res = await IPlatformService.Default.GetSingleton<VisionHelper>().DetectMarkAsync(list[3].Result.Content, list[4].Result.Content, TableSide.Left);
                 if (left_res.IsSuccess)
                 {
                     product_left.IsMarkOK = true;
                     _stationLeftProducts.Enqueue(product_left);
-                    product_left.Offset = VisionHelper.CalculateOffset(left_res.Content);
+                    product_left.Offset = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateOffset(left_res.Content);
                     // 发送左侧偏移到工位2
                     //await SendOffsetToStation(product_left.Offset, TableSide.Left);
                     LogManager.GetInstance().Log(ELogType.Process, "左侧识别成功{0}", product_left.Id);
@@ -123,12 +123,12 @@ namespace IModule.FDLPT.Common
                 }
 
                 // 3. 处理右侧Mark点检测
-                var right_res = await VisionHelper.DetectMarkAsync(list[0].Result.Content, list[1].Result.Content, TableSide.Right);
+                var right_res = await IPlatformService.Default.GetSingleton<VisionHelper>().DetectMarkAsync(list[0].Result.Content, list[1].Result.Content, TableSide.Right);
                 if (right_res.IsSuccess)
                 {
                     product_right.IsMarkOK = true;
                     _stationRightProducts.Enqueue(product_right);
-                    product_right.Offset = VisionHelper.CalculateOffset(right_res.Content);
+                    product_right.Offset = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateOffset(right_res.Content);
                     // 发送左侧偏移到工位2
                     //await SendOffsetToStation(product_right.Offset, TableSide.Right);
                     LogManager.GetInstance().Log(ELogType.Process, "右侧识别成功{0}", product_right.Id);
@@ -338,7 +338,7 @@ namespace IModule.FDLPT.Common
             op.IsSuccess = true;
             try
             {
-                var camera = _service.Cameras.FirstOrDefault(o => cameraId.GetDescription() == o.CameraParam.Name);
+                var camera = _service.Cameras.FirstOrDefault(o => cameraId.GetDescription() == o.Name);
                 if (camera == null)
                 {
                     op.IsSuccess = false;
@@ -353,7 +353,7 @@ namespace IModule.FDLPT.Common
                 {
                     try
                     {
-                        var exposure = camera.CameraParam.ExposureList.FirstOrDefault();
+                        var exposure = 100;
                         if (exposure <= 0)
                         {
                             op.IsSuccess = false;
@@ -361,10 +361,10 @@ namespace IModule.FDLPT.Common
                             return op;
                         }
 
-                        var get_image = camera.ReadSoftTriggerHImageWithExposureTime(exposure);
+                        var get_image = camera.GetOneFrameWithExposure(exposure);
                         if (get_image.IsSuccess)
                         {
-                            op.Content = get_image.Content;
+                            op.Content = get_image.Content1;
                             LogManager.GetInstance().Log(ELogType.Debug,
                                 $"相机 {cameraId} 取图成功，曝光值：{exposure}");
                         }

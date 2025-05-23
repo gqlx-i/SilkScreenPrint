@@ -4,6 +4,7 @@ using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.Vision;
+using Master.Core.Camera;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
@@ -39,17 +40,13 @@ namespace IModule.FDLPT.Common
         /// </summary>
         public SystemConfig SystemConfig { get; set; }
         /// <summary>
-        /// 实现IPLC接口的对象
-        /// </summary>
-        public IPLC PLC { get; set; }
-        /// <summary>
         /// 运动控制
         /// </summary>
         public IMotionController MotionController { get; set; }
         /// <summary>
         /// 相机
         /// </summary>
-        public List<DaHuaCamera> Cameras { get; set; }
+        public List<ICamera<HImage>> Cameras { get; set; }
         /// <summary>
         /// 相机参数列表<br/>
         /// 保存相机参数
@@ -85,7 +82,7 @@ namespace IModule.FDLPT.Common
         /// </summary>
         public RunStatus MainTaskRunStatus { get; set; } = default;
 
-        public GlobalService(IPLC plc, IMotionController controller)
+        public GlobalService(IMotionController controller)
         {
             SystemConfig = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
             CameraParamList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
@@ -96,7 +93,6 @@ namespace IModule.FDLPT.Common
                .Where(z => z.Id == SystemConfig.ProductId)
                .Single();
             CurrentHProduct = CurrentProduct.ToHProductPrimaryParam();
-            PLC = plc;
             MotionController = controller;
         }
     }

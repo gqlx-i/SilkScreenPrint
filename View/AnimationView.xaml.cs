@@ -31,5 +31,15 @@ namespace IModule.FDLPT.View
             // 方式2：使用程序集相对路径
             //cell6.Source = new BitmapImage(new Uri("../Resources/Image/AuxServ_blue.png", UriKind.Relative));
         }
+
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            ((AnimationViewModel)DataContext).Load();
+        }
+
+        private void UserControl_Unloaded(object sender, RoutedEventArgs e)
+        {
+            ((AnimationViewModel)DataContext).Unload();
+        }
     }
 }

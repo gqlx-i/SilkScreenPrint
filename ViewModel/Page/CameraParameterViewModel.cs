@@ -1,4 +1,5 @@
-﻿using IModule.FDLPT.Common;
+﻿using IModule.FDLPT.Camera;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
@@ -49,7 +50,7 @@ namespace IModule.FDLPT.ViewModel.Page
                 {
                     if (value)
                     {
-                        _service.Cameras[SelectedCameraParmID].SetContinueMode();
+                        _service.Cameras[SelectedCameraParmID].SetTriggerMode(Master.Core.Camera.TriggerMode.Off);
                         if (SetVideoMode())
                         {
                             SetProperty(ref isVideMode, value);
@@ -60,9 +61,9 @@ namespace IModule.FDLPT.ViewModel.Page
                     {
 
                         _service.Cameras[SelectedCameraParmID].SetTriggerMode();
-                        _service.Cameras[SelectedCameraParmID].SetTriggerSource("Software");
+                        _service.Cameras[SelectedCameraParmID].SetTriggerSource();
 
-                        _service.Cameras[SelectedCameraParmID].SetExposureTime(_service.CameraParamList[SelectedCameraParmID].ExposureDefault);
+                        _service.Cameras[SelectedCameraParmID].SetExposure((float)_service.CameraParamList[SelectedCameraParmID].ExposureDefault);
                         SetProperty(ref isVideMode, value);
                         CanSelectCamera = !value;
 
@@ -169,12 +170,11 @@ namespace IModule.FDLPT.ViewModel.Page
             {
                 var currentCameraParam = _service.CameraParamList[SelectedCameraParmID];
                 var cam = _service.Cameras?[SelectedCameraParmID];
-                cam = cam!.SetCameraParm(currentCameraParam);
-                cam.SetGain(currentCameraParam.AnalogGain);
-                cam.SetAcquisitionFrameRate(currentCameraParam.AcquisitionFrameRate);
-                cam.SetExposureTime(currentCameraParam.ExposureDefault);
-                cam.SetReverseX(currentCameraParam.ReverseX);
-                cam.SetReverseY(currentCameraParam.ReverseY);
+                //cam = cam!.SetCameraParm(currentCameraParam);
+                cam.SetParameter("Gain", currentCameraParam.AnalogGain);
+                cam.SetExposure((float)currentCameraParam.ExposureDefault);
+                cam.SetParameter("ReverseX", currentCameraParam.ReverseX);
+                cam.SetParameter("ReverseY", currentCameraParam.ReverseY);
             }
             IPlatformService.Default.ShowToastMessage("参数设置成功！");
         }
@@ -185,10 +185,10 @@ namespace IModule.FDLPT.ViewModel.Page
             if (selctedExposureIndex >= 0 && selctedExposureIndex < ExposureValueList.Count + 1)
             {
                 var exposureCurrent = -1d;
-                var op1 = _service.Cameras![SelectedCameraParmID].GetExposure();
+                var op1 = _service.Cameras![SelectedCameraParmID].GetParameter("ExposureTime");
                 if (op1.IsSuccess)
                 {
-                    exposureCurrent = op1.Content;
+                    exposureCurrent = (double)op1.Content;
                 }
                 //默认曝光值
                 var exposure = _service.CameraParamList[SelectedCameraParmID].ExposureDefault;
@@ -199,12 +199,12 @@ namespace IModule.FDLPT.ViewModel.Page
                     exposure = _service.CameraParamList[SelectedCameraParmID].ExposureList[selctedExposureIndex - 1];
 
                 }
-                var res = _service.Cameras![SelectedCameraParmID].ReadSoftTriggerHImageWithExposureTime(exposure);
+                var res = _service.Cameras![SelectedCameraParmID].GetOneFrameWithExposure((float)exposure);
                 if (res.IsSuccess)
                 {
                     hWindow?.DetachBackgroundFromWindow();
-                    hWindow?.AttachBackgroundToWindow(res.Content);
-                    res.Content?.Dispose();
+                    hWindow?.AttachBackgroundToWindow(res.Content1);
+                    res.Content1?.Dispose();
                     //DisplayImage = res.Content1;
                 }
                 else
@@ -214,7 +214,7 @@ namespace IModule.FDLPT.ViewModel.Page
                 }
                 if (exposureCurrent > -1)
                 {
-                    _service.Cameras![SelectedCameraParmID].SetExposureTime(exposureCurrent);//复原曝光值
+                    _service.Cameras![SelectedCameraParmID].SetExposure((float)exposureCurrent);//复原曝光值
                 }
 
             }
@@ -323,13 +323,13 @@ namespace IModule.FDLPT.ViewModel.Page
                     {
                         exposure = _service.CameraParamList[SelectedCameraParmID].ExposureList[SelectedExposureIndex - 1];
                     }
-                    var res = _service.Cameras![SelectedCameraParmID].ReadHImageWithExposureTime(exposure);
+                    var res = _service.Cameras![SelectedCameraParmID].GetOneFrameWithExposure((float)exposure);
                     if (res.IsSuccess)
                     {
                         //hWindow.GetPart(out HTuple row1, out HTuple column1, out HTuple row2, out HTuple column2);
                         hWindow.DetachBackgroundFromWindow();
-                        hWindow.AttachBackgroundToWindow(res.Content);
-                        res.Content.Dispose();
+                        hWindow.AttachBackgroundToWindow(res.Content1);
+                        res.Content1.Dispose();
                         //hWindow.DispImage(res.Content1);
                         //hWindow.SetPart(row1,  column1,  row2, column2);
                         // hWindow.SetPartStyle
@@ -354,27 +354,6 @@ namespace IModule.FDLPT.ViewModel.Page
             //}
 
         }
-
-        /// <summary>
-        /// 设置触发模式(关闭视频模式)
-        /// </summary>
-        /// <returns></returns>
-        private bool SetTriggerMode()
-        {
-            var res2 = _service.Cameras![SelectedCameraParmID].SetTriggerSource("");
-            if (res2.IsSuccess)
-            {
-                return true;
-            }
-            else
-            {
-                IPlatformService.Default.ShowToastMessage($"{_service.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"{_service.CameraParamList[SelectedCameraParmID].Name}:{res2.Message}");
-                return false;
-            }
-        }
-
-
 
         [RelayCommand]
         private void HInitWindow(HSmartWindowControlWPF e)

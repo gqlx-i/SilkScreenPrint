@@ -50,12 +50,16 @@ namespace IModule.FDLPT.PLC
         /// PLC数据点位信息字典，键为标签名，值为数据点位信息
         /// </summary>
         public Dictionary<string, PlcTag> PLCHashTable { get; set; }
+        public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
 
         public PLCBase()
         {
             PLCHashTable = new Dictionary<string, PlcTag>();
+            BitDescriptionHashTable = new Dictionary<string, List<string>>();
             //解析PLC文件
             ParsePLCFile();
+            //解析位描述文件
+            ParseDescriptionFile();
         }
 
         /// <summary>
@@ -104,6 +108,35 @@ namespace IModule.FDLPT.PLC
         /// <returns>操作结果的异步任务</returns>
         public abstract Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
 
+        public void ParseDescriptionFile()
+        {
+            string[] allLines = File.ReadAllLines(CommonInfo.PLCDescriptionFile, Encoding.GetEncoding("GB2312"));
+            if (!File.Exists(CommonInfo.PLCDescriptionFile))
+            {
+                return;
+            }
+            //1为标签数据起始行
+            int lineIndex = 0;
+            string lastname = "";
+            List<string> desc = null;
+            while (lineIndex < allLines.Length - 1)
+            {
+                lineIndex++;
+                string[] strs = allLines[lineIndex].Split(',');
+                if (strs[1] == "")
+                {
+                    continue;
+                }
+                if (strs[0] != "" && strs[0] != lastname)
+                {
+                    desc = new List<string>();
+                    lastname = strs[0];
+                    BitDescriptionHashTable.Add(lastname, desc);
+                }
+                desc.Add(strs[1]);
+            }
+        }
+
         /// <summary>
         /// 解析PLC标签文件
         /// </summary>
@@ -137,7 +170,7 @@ namespace IModule.FDLPT.PLC
             string[] parts = line.Split(',');
 
             // 跳过空行或无效行
-            if (parts.Length < 6 || string.IsNullOrWhiteSpace(parts[1]))
+            if (parts.Length < 5 || string.IsNullOrWhiteSpace(parts[1]))
             {
                 lineIndex++;
                 return null;
@@ -180,26 +213,29 @@ namespace IModule.FDLPT.PLC
             if (parent != null && parent.ElemenCount > 1)
             {
                 tag.DataType = parent.DataType;
-                tag.ByteLength = parent.ByteLength;
+                tag.BitLength = parent.BitLength;
                 tag.ElemenCount = 1;
             }
             else
             {
                 if (!int.TryParse(parts[2], out int typeInt) ||
-                !ushort.TryParse(parts[4], out ushort elemCount))
+                !ushort.TryParse(parts[3], out ushort elemCount))
                 {
                     return false;
                 }
                 tag.DataType = (PlcDataType)typeInt;
                 tag.ElemenCount = elemCount;
-                tag.ByteLength = int.TryParse(parts[3], out int length) ? length : -1;
+                //tag.ByteLength = int.TryParse(parts[3], out int length) ? length : -1;
                 
             }
             tag.Group = parts[0] ?? parent?.Group;
-            tag.TagPrefix = parent?.TagPrefix + parent?.Tag;
+            if (parent != null)
+            {
+                tag.TagPrefix = parent.TT;
+            }
             tag.Tag = parts[1];
-            tag.Offset = int.TryParse(parts[5], out int offset) ? offset : -1;
-            tag.Description = parts[6];
+            //tag.Offset = int.TryParse(parts[5], out int offset) ? offset : -1;
+            tag.Description = parts[4];
             tag.Members = new List<PlcTag>();
             
             return true;
@@ -237,6 +273,7 @@ namespace IModule.FDLPT.PLC
         {
             return PLCHashTable[tag];
         }
+
 
         /// <summary>
         /// 触发设备连接状态改变事件

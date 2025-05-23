@@ -76,6 +76,9 @@ public static class ServiceCollectionExtensions
         //注册模块
         services.AddIModules();
 
+        //注册相机
+        services.AddDahuaCameraServices();
+
         return services;
     }
 

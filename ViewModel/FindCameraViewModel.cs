@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Camera;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
+using Master.Core.Camera;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace IModule.FDLPT.ViewModel
     {
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         [ObservableProperty]
-        private List<DaHuaCamera> _cameras;
+        private List<ICamera<HImage>> _cameras;
 
         public FindCameraViewModel()
         {

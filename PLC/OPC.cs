@@ -1,9 +1,11 @@
-﻿using IModule.FDLPT.DBModel;
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using Master.Core;
 using Opc.Ua;
 using Opc.Ua.Client;
 using Opc.Ua.Configuration;
+using SqlSugar;
 using System.Diagnostics;
 
 namespace IModule.FDLPT.PLC
@@ -147,10 +149,10 @@ namespace IModule.FDLPT.PLC
 
 
                 // 选择终结点
-                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr.Value}:{Port.Value}", useSecurity: false, 1 * 1000);
+                var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://{RemoteIPAddr.Value}:{Port.Value}", useSecurity: false, 1 * 1000);
                 //var selectedEndpoint = CoreClientUtils.SelectEndpoint($"opc.tcp://192.168.1.88:4840", useSecurity: false, 2 * 1000);
                 //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://127.0.0.1:49320", useSecurity: true);
-                var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true);
+                //var selectedEndpoint = CoreClientUtils.SelectEndpoint($" opc.tcp://lhtcoding:53530/OPCUA/SimulationServer", useSecurity: true, 1 * 1000);
 
                 // 配置终结点
                 var endpointConfiguration = EndpointConfiguration.Create(config);
@@ -265,11 +267,12 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override OperateResult<T> Read<T>(string nodeId, int p = 1)
         {
+            OperateResult<T> op = new OperateResult<T>();
             if (!IsConnected)
             {
-                return null;
+                op.SetFailure("设备未连接");
+                return op;
             }
-            OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
             try
             {
@@ -279,11 +282,14 @@ namespace IModule.FDLPT.PLC
             }
             catch (Exception ex)
             {
-                op.IsSuccess = false;
-                LogManager.GetInstance().Log(ELogType.Error, $"读取节点:{0}失败: {1}", nodeId, ex.Message);
+                string err = $"读取节点:{nodeId}失败: {ex.Message}";
+                LogManager.GetInstance().Log(ELogType.Error, err);
+                op.SetFailure(err);
+                return op;
             }
             return op;
         }
+        
 
         /// <summary>
         /// 数据读取
@@ -293,11 +299,12 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public OperateResult<T[]> ReadArray<T>(string nodeId, int p = 1)
         {
+            OperateResult<T[]> op = new OperateResult<T[]>();
             if (!IsConnected)
             {
-                return null;
+                op.SetFailure("设备未连接");
+                return op;
             }
-            OperateResult<T[]> op = new OperateResult<T[]>();
             op.IsSuccess = true;
             try
             {
@@ -321,11 +328,12 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override async Task<OperateResult<T>> ReadAsync<T>(string nodeId, int p)
         {
+            OperateResult<T> op = new OperateResult<T>();
             if (!IsConnected)
             {
-                return null;
+                op.SetFailure("设备未连接");
+                return op;
             }
-            OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
             try
             {
@@ -350,11 +358,12 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override OperateResult Write<T>(string nodeId, T value, int p)
         {
+            OperateResult op = new OperateResult();
             if (!IsConnected)
             {
-                return null;
+                op.SetFailure("设备未连接");
+                return op;
             }
-            OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
             {
@@ -364,12 +373,19 @@ namespace IModule.FDLPT.PLC
                     AttributeId = Attributes.Value,
                     Value = new DataValue(new Variant(value))
                 };
-                ResponseHeader response = session.Write(null, new WriteValueCollection { val }, out _, out _);
+                ResponseHeader response = session.Write(null, new WriteValueCollection { val }, out StatusCodeCollection flag, out var xxx);
+                if (flag[0].Code != 0)
+                {
+                    op.SetFailure("写入失败");
+                    return op;
+                }
             }
             catch (Exception ex)
             {
-                op.IsSuccess = false;
-                LogManager.GetInstance().Log(ELogType.Error, $"写入节点:{0}失败: {1}", nodeId, ex.Message);
+                var err = $"写入节点:{nodeId}失败: {ex.Message}"; 
+                op.SetFailure(err);
+                LogManager.GetInstance().Log(ELogType.Error, err);
+                return op;
             }
             return op;
         }
@@ -383,11 +399,12 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public override async Task<OperateResult> WriteAsync<T>(string nodeId, T value, int p)
         {
+            OperateResult op = new OperateResult();
             if (!IsConnected)
             {
-                return null;
+                op.SetFailure("设备未连接");
+                return op;
             }
-            OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
             {

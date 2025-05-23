@@ -30,10 +30,7 @@ namespace IModule.FDLPT.ViewModel
         private bool _isSave;
         #endregion
 
-        public HWindow HWindow1 { get; set; }
-        public HWindow HWindow3 { get; set; }
-        public HWindow HWindow7 { get; set; }
-        public HWindow HWindow9 { get; set; }
+        public Dictionary<CameraId, HWindow> HWindows { get; set; } = new Dictionary<CameraId, HWindow>();
 
         // 创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -117,47 +114,30 @@ namespace IModule.FDLPT.ViewModel
             {
                 Parallel.ForEach(CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas, o =>
                 {
-                    var cam = _service.Cameras.FirstOrDefault(c => c.CameraParam.Name == o.CameraId.GetDescription());
-                    var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
-                    var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
+                    var cam = _service.Cameras.FirstOrDefault(c => c.Name == o.CameraId.GetDescription());
+                    var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+                    var op = cam.GetOneFrameWithExposure((float)exposure);
                     if (op.IsSuccess)
                     {
                         if (IsSave)
                         {
-                            op.Content.WriteImage("png", 0, o.CameraId.ToString());
+                            op.Content1.WriteImage("png", 0, o.CameraId.ToString());
                         }
-                        var res = VisionHelper.GetPrintMark(op.Content, HWindow1);
+                        HWindows.TryGetValue(o.CameraId, out HWindow win);
+                        var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetPrintMark(op.Content1, win);
                         if (!res.IsSuccess)
                         {
                             res.SetFailure("识别Mark点失败");
                             return;
                         }
-                        HWindow win = new HWindow();
-                        if (o.CameraId == CameraId.Camera1)
-                        {
-                            win = HWindow1;
-                        }
-                        else if(o.CameraId == CameraId.Camera3)
-                        {
-                            win = HWindow3;
-                        }
-                        else if (o.CameraId == CameraId.Camera7)
-                        {
-                            win = HWindow7;
-                        }
-                        else
-                        {
-                            win = HWindow9;
-                        }
-
-                        op.Content.GetImageSize(out HTuple width, out HTuple height);
+                        op.Content1.GetImageSize(out HTuple width, out HTuple height);
                         win.SetPart(0.0, 0, width - 1, height - 1);
                         win.DetachBackgroundFromWindow();
-                        win.AttachBackgroundToWindow(op.Content);
+                        win.AttachBackgroundToWindow(op.Content1);
                         HalconHelper.SaveImageAsync(win, $"D:TEST_IMAGES//{o.CameraId}//Nine{DateTime.Now}");
 
                         o.BasePosition = res.Content;
-                        op.Content.Dispose();
+                        op.Content1.Dispose();
                     }
                 });
                 LogManager.GetInstance().Log(ELogType.Debug, "完成旋转中心标定计算");

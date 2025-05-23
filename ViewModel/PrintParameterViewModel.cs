@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.PLC;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private PrintParamSet _printParamSet;
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>();
 
         public PrintParameterViewModel()
         {
@@ -41,7 +43,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void PrintOnce()
         {
-
+            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+            _plc.Write<bool>(tag.Members[8].TT, true).Check();
         }
         /// <summary>
         /// 单次刮
@@ -49,7 +52,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ScrapingOnce()
         {
-
+            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+            _plc.Write<bool>(tag.Members[9].TT, true).Check();
         }
         /// <summary>
         /// 墨力提升
@@ -57,7 +61,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ImproveInkPower()
         {
-
+            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+            _plc.Write<bool>(tag.Members[10].TT, true).Check();
         }
         /// <summary>
         /// 单次回墨
@@ -65,7 +70,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void InkReturnOnce()
         {
-
+            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+            _plc.Write<bool>(tag.Members[11].TT, true).Check();
         }
         /// <summary>
         /// 从PLC中读取参数

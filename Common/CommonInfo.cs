@@ -25,7 +25,8 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// PLC解析文件的地址
         /// </summary>
-        public static string PLCFile { get; set; } = "C:\\Users\\Lenovo\\Desktop\\新建.csv";
+        public static string PLCFile { get; set; } = @"C:\Users\Lenovo\Desktop\OPC-Test.csv";//"C:\\Users\\Lenovo\\Desktop\\新建.csv";
+        public static string PLCDescriptionFile { get; set; } = @"C:\Users\Lenovo\Desktop\OPC-Test-D.csv";//"C:\\Users\\Lenovo\\Desktop\\新建.csv";
 
         /// <summary>
         /// 报警数据长度，单位：位 （可以从plc文件中解析）

@@ -60,7 +60,7 @@
             <UniformGrid Columns="2">
                 <Button Command="{Binding SwitchLeftVacuumCommand}" Content="A侧真空" Width="100" Background="{Binding LeftVacuumStatus,Converter={StaticResource Bool2ColorConverter}}"/>
                 <Button Command="{Binding SwitchRightVacuumCommand}" Content="B侧真空" Width="100" Background="{Binding RightVacuumStatus,Converter={StaticResource Bool2ColorConverter}}"/>
-                <Button Command="{Binding SwitchInProductValveCommand}" Content="进片阀" Width="100" Background="{Binding InProductValveStatus,Converter={StaticResource Bool2ColorConverter}}"/>
+                <Button Command="{Binding xx}" Content="进片阀" Width="100" Background="{Binding InProductValveStatus,Converter={StaticResource Bool2ColorConverter}}"/>
                 <Button Command="{Binding SwitchLightCommand}" Content="开灯" Width="100" Background="{Binding LightStatus,Converter={StaticResource Bool2ColorConverter}}"/>
                 <Button Command="{Binding SwitchTableCommand}" Content="台面禁用" Width="100" Background="{Binding TableStatus,Converter={StaticResource Bool2ColorConverter}}"/>
             </UniformGrid>

@@ -16,6 +16,8 @@ using NPOI.XSSF.UserModel;
 using System.Threading.Tasks;
 using NPOI.SS.Formula.Functions;
 using System.Data;
+using System.Windows;
+using IModule.FDLPT.ViewModel.Page;
 
 namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
 {
@@ -55,112 +57,30 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
             try
             {
                 IPlatformService.Default.GetSingleton<IPLC>().PLCHashTable.Clear();
-                List<string> InList = new List<string>();
-                List<string> OutList = new List<string>();
-                List<string> ModuleList = new List<string>();
-                using (var fs = new FileStream(@"C:\Users\Lenovo\Desktop\test.xlsx", FileMode.Open, FileAccess.Read))
-                {
-                    var workbook = new XSSFWorkbook(fs);
-                    var sheet = workbook.GetSheetAt(0);
-                    //数据  
-                    for (int i = sheet.FirstRowNum + 1; i <= sheet.LastRowNum; i++)
-                    {
-                        var row = sheet.GetRow(i);
-                        var cell_1 = row.GetCell(0);
-                        var cell_2 = row.GetCell(1);
-                        var cell_3 = row.GetCell(2);
-                        InList.Add(cell_1?.StringCellValue);
-                        OutList.Add(cell_2?.StringCellValue);
-                        ModuleList.Add(cell_3?.StringCellValue);
-                    }
-
-                    List<string> temp = new List<string>();
-                    
-                    
-                    foreach (var item in InList)
-                    {
-                        int lastUnderscore = item.LastIndexOf('_');
-                        int colon = item.IndexOf(':');
-                        if (lastUnderscore != -1 && colon != -1 && colon > lastUnderscore)
-                        {
-                            string result = item.Substring(lastUnderscore + 1, colon - lastUnderscore - 1);
-                            temp.Add(result);
-                        }
-                    }
-                    for (int i = 0; i < temp.Count; i++)
-                    {
-                        PlcTag tag = new PlcTag()
-                        {
-                            ByteLength = -1,
-                            DataType = PlcDataType.Bool,
-                            Description = temp[i],
-                            ElemenCount = 1,
-                            Group = "Input",
-                            Members = new List<PlcTag>(),
-                            Tag = $"IO_Input[{i / 8}].{i % 8}",
-                            TagPrefix = "Application.GVL_Motion"
-                        };
-                        IPlatformService.Default.GetSingleton<IPLC>().PLCHashTable.Add(tag.Tag, tag);
-                    }
-
-                    temp.Clear();
-                    foreach (var item in OutList)
-                    {
-                        int lastUnderscore = item.LastIndexOf('_');
-                        int colon = item.IndexOf(':');
-                        if (lastUnderscore != -1 && colon != -1 && colon > lastUnderscore)
-                        {
-                            string result = item.Substring(lastUnderscore + 1, colon - lastUnderscore - 1);
-                            temp.Add(result);
-                        }
-                    }
-                    for (int i = 0; i < temp.Count; i++)
-                    {
-                        PlcTag tag = new PlcTag()
-                        {
-                            ByteLength = -1,
-                            DataType = PlcDataType.Bool,
-                            Description = temp[i],
-                            ElemenCount = 1,
-                            Group = "Output",
-                            Members = new List<PlcTag>(),
-                            Tag = $"IO_Output[{i / 8}].{i % 8}",
-                            TagPrefix = "Application.GVL_Motion"
-                        };
-                        IPlatformService.Default.GetSingleton<IPLC>().PLCHashTable.Add(tag.Tag, tag);
-                    }
-
-                    temp.Clear();
-                    foreach (var item in ModuleList)
-                    {
-                        if (item == null)
-                        {
-                            break;
-                        }
-                        int lastUnderscore = item.LastIndexOf('_');
-                        int colon = item.IndexOf(':');
-                        if (lastUnderscore != -1 && colon != -1 && colon > lastUnderscore)
-                        {
-                            string result = item.Substring(lastUnderscore + 1, colon - lastUnderscore - 1);
-                            temp.Add(result);
-                        }
-                    }
-                    for (int i = 0; i < temp.Count; i++)
-                    {
-                        PlcTag tag = new PlcTag()
-                        {
-                            ByteLength = -1,
-                            DataType = PlcDataType.Bool,
-                            Description = temp[i],
-                            ElemenCount = 1,
-                            Group = "Module",
-                            Members = new List<PlcTag>(),
-                            Tag = $"IO_Module[{i / 8}].{i % 8}",
-                            TagPrefix = "Application.GVL_Motion"
-                        };
-                        IPlatformService.Default.GetSingleton<IPLC>().PLCHashTable.Add(tag.Tag, tag);
-                    }
-                }
+                CommonInfo.PLCFile = @"C:\Users\Lenovo\Desktop\OPC-Test.csv";
+                ((PLCBase)IPlatformService.Default.GetSingleton<IPLC>()).ParsePLCFile();
+                //List<string> InList = new List<string>();
+                //List<string> OutList = new List<string>();
+                //List<string> ModuleList = new List<string>();
+                //using (var fs = new FileStream(@"C:\Users\Lenovo\Desktop\test.xlsx", FileMode.Open, FileAccess.Read))
+                //{
+                //    var workbook = new XSSFWorkbook(fs);
+                //    var sheet = workbook.GetSheetAt(0);
+                //    //数据  
+                //    for (int i = sheet.FirstRowNum + 1; i <= sheet.LastRowNum; i++)
+                //    {
+                //        var row = sheet.GetRow(i);
+                //        var cell_1 = row.GetCell(0);
+                //        var cell_2 = row.GetCell(1);
+                //        var cell_3 = row.GetCell(2);
+                //        InList.Add(cell_1?.StringCellValue);
+                //        OutList.Add(cell_2?.StringCellValue);
+                //        ModuleList.Add(cell_3?.StringCellValue);
+                //    }
+                //}
+                //HImage image = new HImage(@"C:\Users\Lenovo\Desktop\69eaa03f5aca8b02468c40debb43c02.jpg");
+                //HWindow window = IPlatformService.Default.GetSingleton<HomeViewModel>().HWindows[CameraId.Camera1];
+                //HalconSourceCode.get_calib_mark(image, window, out HTuple x, out HTuple y);
             }
             catch (Exception ex)
             {

@@ -9,12 +9,14 @@ namespace IModule.FDLPT.Vision
 {
     public class VisionHelper
     {
+
         public VisionHelper()
         {
-           
+            //初始化视觉引擎
+            HalconSourceCode.init_project();
         }
 
-        public static async Task<OperateResult<HPointXY>> DetectMarkAsync(HImage start_image, HImage end_image, TableSide side)
+        public async Task<OperateResult<HPointXY>> DetectMarkAsync(HImage start_image, HImage end_image, TableSide side)
         {
             var op = new OperateResult<HPointXY>();
             op.IsSuccess = true;
@@ -26,13 +28,13 @@ namespace IModule.FDLPT.Vision
             };
             return op;
         }
-        public static async Task<OperateResult<bool,bool>> DetectProductAsync(HImage image)
+        public async Task<OperateResult<bool,bool>> DetectProductAsync(HImage image)
         {
             var op = new OperateResult<bool, bool>();
             op.IsSuccess = true;
             return op;
         }
-        public static HPointXY CalculateOffset(HPointXY pos)
+        public HPointXY CalculateOffset(HPointXY pos)
         {
             var p = new HPointXY()
             {
@@ -53,7 +55,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="distances">像素点到圆心距离</param>
         /// <param name="angles">相邻两个像素点到圆心连线的夹角</param>
         /// <returns>旋转中心</returns>
-        public static OperateResult<HPointRC> CalRotateCenter(List<double?> rows, List<double?> columns, out HTuple radius, out HTuple distances, out HTuple angles)
+        public OperateResult<HPointRC> CalRotateCenter(List<double?> rows, List<double?> columns, out HTuple radius, out HTuple distances, out HTuple angles)
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
@@ -77,7 +79,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="columns">像素坐标Column</param>
         /// <param name="error">误差</param>
         /// <returns>位姿</returns>
-        public static OperateResult<object[]> CalculatePose(HTuple camParam, List<double?> worldXs, List<double?> worldYs, List<double?> rows, List<double?> columns, out HTuple error)
+        public OperateResult<object[]> CalculatePose(HTuple camParam, List<double?> worldXs, List<double?> worldYs, List<double?> rows, List<double?> columns, out HTuple error)
         {
             OperateResult<object[]> op = new OperateResult<object[]>();
             op.IsSuccess = true;
@@ -101,21 +103,22 @@ namespace IModule.FDLPT.Vision
         /// <param name="camParam">内参</param>
         /// <param name="pose">位姿</param>
         /// <returns>HomMat2D</returns>
-        public static OperateResult<double[]> CalculateHomMat2D(List<double?> xs, List<double?> ys, List<double?> rows, List<double?> columns, HTuple camParam, HTuple pose)
+        public OperateResult<double[]> CalculateHomMat2D(List<double?> xs, List<double?> ys, List<double?> rows, List<double?> columns, HTuple camParam, HTuple pose)
         {
             OperateResult<double[]> op = new OperateResult<double[]>();
             op.IsSuccess = true;
-            HalconSourceCode.cal_calib_axis_homMat2D(new HTuple(xs), new HTuple(ys), new HTuple(rows), new HTuple(columns), camParam, pose, out HTuple homMat2D);
+            HalconSourceCode.cal_calib_axis_homMat2d(new HTuple(xs), new HTuple(ys), new HTuple(rows), new HTuple(columns), camParam, pose, out HTuple homMat2D, out HTuple message);
             if (homMat2D.Length == 0)
             {
                 op.SetFailure("计算HomMat2D失败");
                 return op;
             }
             op.Content = homMat2D.ToDArr();
+            op.Message = message;
             return op;
         }
 
-        public static OperateResult<HPointXY> CalOffsetAngle(List<double?> baseRows, List<double?> baseColumns, List<double?> curRows, List<double?> curColumns,
+        public OperateResult<HPointXY> CalOffsetAngle(List<double?> baseRows, List<double?> baseColumns, List<double?> curRows, List<double?> curColumns,
             HTuple camParams, HTuple poses, HPointRC rotateCenter, HTuple bottomCamParam, HTuple bottomPose, HTuple homMat2D)
         {
             OperateResult<HPointXY> op = new OperateResult<HPointXY>();
@@ -140,7 +143,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="image"></param>
         /// <param name="window"></param>
         /// <returns></returns>
-        public static OperateResult<HPointRC> GetPrintMark(HImage image, HWindow window)
+        public OperateResult<HPointRC> GetPrintMark(HImage image, HWindow window)
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
@@ -160,7 +163,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="image"></param>
         /// <param name="window"></param>
         /// <returns></returns>
-        public static OperateResult<HPointRC> GetProductMark(HImage image, HWindow window)
+        public OperateResult<HPointRC> GetProductMark(HImage image, HWindow window)
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
@@ -180,7 +183,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="image">图像</param>
         /// <param name="window">窗口句柄</param>
         /// <returns>Mark像素点</returns>
-        public static OperateResult<HPointRC> GetNineRotateMark(HImage image, HWindow window)
+        public OperateResult<HPointRC> GetNineRotateMark(HImage image, HWindow window)
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
@@ -200,7 +203,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="image">图像</param>
         /// <param name="window">窗口句柄</param>
         /// <returns>Mark像素点</returns>
-        public static OperateResult<List<HPointRC>> GetBorderMark(HImage image, HWindow window)
+        public OperateResult<List<HPointRC>> GetBorderMark(HImage image, HWindow window)
         {
             OperateResult<List<HPointRC>> op = new OperateResult<List<HPointRC>>();
             op.IsSuccess = true;

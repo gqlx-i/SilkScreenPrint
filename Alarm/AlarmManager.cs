@@ -2,6 +2,8 @@
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
+using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using System.Collections;
 using System.Collections.ObjectModel;
@@ -11,14 +13,12 @@ namespace IModule.FDLPT.Alarm
 {
     public class AlarmManager : IAlarm
     {
-        GlobalService _service;
-        public AlarmManager(GlobalService service)
+        public AlarmManager()
         {
-            _service = service;
-            AlarmLabels = _service.PLC.GetTagInfoByGroup("ERROR_PLC").Select(o=>o.Tag).ToList();
+            AlarmLabel = IPlatformService.Default.GetSingleton<IPLC>().GetTagInfoByGroup("Alarm").FirstOrDefault();
 
             //初始化Alarms,大小=报警标签数量 * 报警数据长度（位）
-            Alarms = new BitArray(AlarmLabels.Count * CommonInfo.AlarmDataLength);
+            Alarms = new List<bool>();
             if (!CommonInfo.Demo)
             {
                 //监控所有报警信息
@@ -30,7 +30,7 @@ namespace IModule.FDLPT.Alarm
         /// <summary>
         /// 报警地址标签
         /// </summary>
-        public List<string> AlarmLabels;
+        public PlcTag AlarmLabel;
         /// <summary>
         /// 报警变化事件
         /// </summary>
@@ -40,7 +40,7 @@ namespace IModule.FDLPT.Alarm
         /// <summary>
         /// 所有报警数据
         /// </summary>
-        BitArray Alarms { get; set; }
+        List<bool> Alarms { get; set; }
         
         public static ObservableCollection<AlarmInfo> CurAlarms { get; set; } = new ObservableCollection<AlarmInfo>();
         /// <summary>
@@ -117,16 +117,12 @@ namespace IModule.FDLPT.Alarm
                 {
                     try
                     {
-                        for (int i = 0; i < AlarmLabels.Count * CommonInfo.AlarmDataLength;)
+                        //读取报警信息
+                        var op = ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ReadArray<bool>(AlarmLabel.TT);
+                        //ushort[]转化位每一位报警
+                        if (op.IsSuccess)
                         {
-                            //读取报警信息
-                            //var value = ((ModbusTcp)GlobalService.PLC).Read<ushort>(GetAlarmAddr(i), CommonInfo.AlarmDataLength).Content;
-                            ////ushort[]转化位每一位报警
-                            //for (int j = 0; j < CommonInfo.AlarmDataLength; j++)
-                            //{
-                            //    Alarms[i] = value == null ? false : value[j] != 0;
-                            //    i++;
-                            //}
+                            Alarms = op.Content.ToList();
                         }
                     }
                     catch (Exception ex)
@@ -142,7 +138,9 @@ namespace IModule.FDLPT.Alarm
 
         public void ClearAlarm()
         {
-            //GlobalService.PLC.Write("100", true);
+            var _plc = IPlatformService.Default.GetSingleton<IPLC>();
+            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+            _plc.Write<double>(tag.Members[0].TT, 1);
         }
 
         /// <summary>
@@ -152,23 +150,7 @@ namespace IModule.FDLPT.Alarm
         /// <returns></returns>
         public string GetAlarmInfo(int index)
         {
-            //index / 数据长度 = 标签索引
-            string alarmLabel = AlarmLabels[index/ CommonInfo.AlarmDataLength];
-            //获取地址、描述、长度等信息
-            PlcTag dataInfo = _service.PLC.PLCHashTable[alarmLabel];
-            return dataInfo.Description;
-        }
-
-        /// <summary>
-        /// 获取报警地址
-        /// </summary>
-        /// <param name="index"></param>
-        /// <returns></returns>
-        public string GetAlarmAddr(int index)
-        {
-            string alarmLabel = AlarmLabels[index / CommonInfo.AlarmDataLength];
-            PlcTag dataInfo = _service.PLC.PLCHashTable[alarmLabel];
-            return dataInfo.Tag;
+            return AlarmLabel.Members[index].Description;
         }
     }
 }

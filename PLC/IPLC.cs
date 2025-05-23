@@ -18,6 +18,7 @@ namespace IModule.FDLPT.PLC
         /// </summary>
         public event Action<string, MachineConnectStatus>? ConnectStatusChanged;
         public Dictionary<string, PlcTag> PLCHashTable { get; set; }
+        public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
         public Task<OperateResult> ConnectServer();
         public OperateResult ConnectClose();
         public OperateResult<T> Read<T>(string address, int priority = 1);

@@ -439,11 +439,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void CameraAcquisition()
         {
-            var op = Service.Cameras![SelectedIndex].ReadHImage();
+            var op = Service.Cameras![SelectedIndex].GetOneFrame();
             if (op.IsSuccess)
             {
                 Image?.Dispose();
-                Image = op.Content;
+                Image = op.Content1;
             }
             else
             {

@@ -6,6 +6,8 @@
              xmlns:local="clr-namespace:IModule.FDLPT.View"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
              xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
+             Loaded="UserControl_Loaded"
+             Unloaded="UserControl_Unloaded"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>

@@ -143,7 +143,7 @@ namespace IModule.FDLPT.ViewModel
         /// </summary>
         public void HideWindow()
         {
-            _window.Close();
+            _window.Hide();
             if (ContentView.DataContext is IHandle handle)
             {
                 handle.Unload();

@@ -93,13 +93,14 @@ namespace IModule.FDLPT.ViewModel
                 new Axis
                 {
                     MinStep = 1,
-                    MaxLimit = 32,
+                    MaxLimit = 16,
 
                     Name = "ErrorCode",
                     NamePaint = new SolidColorPaint(SKColors.Black),
 
                     LabelsPaint = new SolidColorPaint(SKColors.Blue),
                     TextSize = 20,
+                    ForceStepToMin = true,
 
                     SeparatorsPaint = new SolidColorPaint(SKColors.LightSlateGray) { StrokeThickness = 2 }
                 }
@@ -179,6 +180,7 @@ namespace IModule.FDLPT.ViewModel
             }
 
             HistoryAlarms = new ObservableCollection<AlarmInfo>(temp);
+            OnPageIndexChanged(0);
             UpdateAlarmChart();
         }
         [RelayCommand]
@@ -193,6 +195,7 @@ namespace IModule.FDLPT.ViewModel
             }
 
             HistoryAlarms = new ObservableCollection<AlarmInfo>(temp);
+            OnPageIndexChanged(0);
             UpdateAlarmChart();
         }
 

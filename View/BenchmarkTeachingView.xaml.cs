@@ -38,22 +38,22 @@ namespace IModule.FDLPT.View
 
         private void HControl9_HInitWindow(object sender, EventArgs e)
         {
-            ((BenchmarkTeachingViewModel)DataContext).HWindow9 = HControl9.HalconWindow;
+            ((BenchmarkTeachingViewModel)DataContext).HWindows[CameraId.Camera9] = HControl9.HalconWindow;
         }
 
         private void HControl7_HInitWindow(object sender, EventArgs e)
         {
-            ((BenchmarkTeachingViewModel)DataContext).HWindow7 = HControl7.HalconWindow;
+            ((BenchmarkTeachingViewModel)DataContext).HWindows[CameraId.Camera7] = HControl7.HalconWindow;
         }
 
         private void HControl3_HInitWindow(object sender, EventArgs e)
         {
-            ((BenchmarkTeachingViewModel)DataContext).HWindow3 = HControl3.HalconWindow;
+            ((BenchmarkTeachingViewModel)DataContext).HWindows[CameraId.Camera3] = HControl3.HalconWindow;
         }
 
         private void HControl1_HInitWindow(object sender, EventArgs e)
         {
-            ((BenchmarkTeachingViewModel)DataContext).HWindow1 = HControl1.HalconWindow;
+            ((BenchmarkTeachingViewModel)DataContext).HWindows[CameraId.Camera1] = HControl1.HalconWindow;
         }
     }
 }

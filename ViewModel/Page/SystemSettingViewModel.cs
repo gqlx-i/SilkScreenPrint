@@ -34,7 +34,7 @@ namespace IModule.FDLPT.ViewModel.Page
         private int _selectedMachineIndex = 0;
 
         [ObservableProperty]
-        private string _pLCLabel = "application__GVL10__a";
+        private string _pLCLabel = "ns=4;s=|var|Inovance-PLC.Application.GVL_HMIPara.bArr_HMIOpt";
         [ObservableProperty]
         private string _pLCValue;
 
@@ -151,6 +151,8 @@ namespace IModule.FDLPT.ViewModel.Page
                     AdminAuthority = true;
                     break;
             }
+            EngineerAuthority = EngineerAuthority || CommonInfo.Demo;
+            AdminAuthority = AdminAuthority || CommonInfo.Demo;
         }
         #endregion
 

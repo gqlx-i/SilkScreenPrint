@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IModule.FDLPT.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,16 @@ namespace IModule.FDLPT.View
         public QuickOperationView()
         {
             InitializeComponent();
+        }
+
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            ((QuickOperationViewModel)DataContext).Load();
+        }
+
+        private void UserControl_Unloaded(object sender, RoutedEventArgs e)
+        {
+            ((QuickOperationViewModel)DataContext).Unload();
         }
     }
 }

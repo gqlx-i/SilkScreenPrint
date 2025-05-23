@@ -19,6 +19,8 @@ namespace IModule.FDLPT.ViewModel.StatusBar
         [ObservableProperty]
         private string _info = string.Empty;
 
+        private static readonly object _locker = new object();
+
         public StatusBarViewModel()
         {
             if (!WeakReferenceMessenger.Default.IsRegistered<LabelData<bool>, string>(this, "MachineStatusChanged"))
@@ -33,7 +35,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
 
         public void OnMachineStatusChanged(object obj, LabelData<bool> info)
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            lock (_locker)
             {
                 var machine = MachineStatusList.FirstOrDefault(o => o.Label == info.Label);
                 if (machine == null)
@@ -45,7 +47,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
                     machine.Data = info.Data;
                 }
                 OnPropertyChanged(nameof(MachineStatusList));
-            });
+            };
         }
         public void OnInfoChanged(object obj, string info)
         {

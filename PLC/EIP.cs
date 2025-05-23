@@ -451,7 +451,7 @@ namespace IModule.FDLPT.PLC
                         List<bool> list = new List<bool>();
                         for (int j = 0; j < item.ElemenCount; j++)
                         {
-                            list.Add(BitConverter.ToBoolean(bytes, item.Offset + j * item.ByteLength));
+                            list.Add(BitConverter.ToBoolean(bytes, item.Offset + j * item.BitLength));
                         }
                         op.Content.Add(new LabelData<bool[]>(item.Tag, list.ToArray()));
                     }
@@ -460,7 +460,7 @@ namespace IModule.FDLPT.PLC
                         List<short> list = new List<short>();
                         for (int j = 0; j < item.ElemenCount; j++)
                         {
-                            list.Add(BitConverter.ToInt16(bytes, item.Offset + j * item.ByteLength));
+                            list.Add(BitConverter.ToInt16(bytes, item.Offset + j * item.BitLength));
                         }
                         op.Content.Add(new LabelData<short[]>(item.Tag, list.ToArray()));
                     }
@@ -469,7 +469,7 @@ namespace IModule.FDLPT.PLC
                         List<int> list = new List<int>();
                         for (int j = 0; j < item.ElemenCount; j++)
                         {
-                            list.Add(BitConverter.ToInt32(bytes, item.Offset + j * item.ByteLength));
+                            list.Add(BitConverter.ToInt32(bytes, item.Offset + j * item.BitLength));
                         }
                         op.Content.Add(new LabelData<int[]>(item.Tag, list.ToArray()));
                     }
@@ -478,7 +478,7 @@ namespace IModule.FDLPT.PLC
                         List<float> list = new List<float>();
                         for (int j = 0; j < item.ElemenCount; j++)
                         {
-                            list.Add(BitConverter.ToSingle(bytes, item.Offset + j * item.ByteLength));
+                            list.Add(BitConverter.ToSingle(bytes, item.Offset + j * item.BitLength));
                         }
                         op.Content.Add(new LabelData<float[]>(item.Tag, list.ToArray()));
                     }
@@ -487,7 +487,7 @@ namespace IModule.FDLPT.PLC
                         List<double> list = new List<double>();
                         for (int j = 0; j < item.ElemenCount; j++)
                         {
-                            list.Add(BitConverter.ToDouble(bytes, item.Offset + j * item.ByteLength));
+                            list.Add(BitConverter.ToDouble(bytes, item.Offset + j * item.BitLength));
                         }
                         op.Content.Add(new LabelData<double[]>(item.Tag, list.ToArray()));
                     }
@@ -496,7 +496,7 @@ namespace IModule.FDLPT.PLC
                         List<long> list = new List<long>();
                         for (int j = 0; j < item.ElemenCount; j++)
                         {
-                            list.Add(BitConverter.ToInt64(bytes, item.Offset + j * item.ByteLength));
+                            list.Add(BitConverter.ToInt64(bytes, item.Offset + j * item.BitLength));
                         }
                         op.Content.Add(new LabelData<long[]>(item.Tag, list.ToArray()));
                     }

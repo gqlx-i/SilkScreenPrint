@@ -29,7 +29,6 @@ namespace IModule.FDLPT.Common
             if (!isExit)
             {
                 e.Cancel = true;
-                Hide();
             }
         }
     }

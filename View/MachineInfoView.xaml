@@ -6,6 +6,8 @@
              xmlns:local="clr-namespace:IModule.FDLPT.View"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
              mc:Ignorable="d" 
+             Loaded="UserControl_Loaded"
+             Unloaded="UserControl_Unloaded"
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.DataContext>
         <vm:MachineInfoViewModel/>

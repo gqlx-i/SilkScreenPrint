@@ -258,7 +258,7 @@ namespace IModule.FDLPT.ViewModel
                 foreach (var item in Enum.GetValues<TableId>())
                 {
                     // 1. 计算单应性矩阵
-                    var res = VisionHelper.CalculateHomMat2D(xs, ys, pixelRows, pixelColumns, _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].CamParam, _service.CameraCalibrationData.CamToTableCalibration[item].Pose);
+                    var res = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateHomMat2D(xs, ys, pixelRows, pixelColumns, _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].CamParam, _service.CameraCalibrationData.CamToTableCalibration[item].Pose);
                     if (!res.IsSuccess)
                     {
                         IPlatformService.Default.ShowToastMessage($"计算HomMat2D矩阵失败: {res.Message}");
@@ -378,18 +378,18 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 var camId = CurrentNineCalibrationData.CameraId.GetDescription();
-                var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
-                var exposure = cam.CameraParam.ExposureList[2];//外参标定曝光值
-                var op = cam.ReadSoftTriggerHImageWithExposureTime(exposure, true);
+                var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+                var exposure = _service.CameraParamList.FirstOrDefault(o=>o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+                var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (op.IsSuccess)
                 {
                     HWindow.DetachBackgroundFromWindow();
-                    HWindow.AttachBackgroundToWindow(op.Content);
+                    HWindow.AttachBackgroundToWindow(op.Content1);
                     if (IsSave)
                     {
-                        op.Content.WriteImage("png", 0, $"Nine_Temp_{camId}");
+                        op.Content1.WriteImage("png", 0, $"Nine_Temp_{camId}");
                     }
-                    op.Content.Dispose();
+                    op.Content1.Dispose();
                 }
             }
             catch (Exception ex)
@@ -405,8 +405,9 @@ namespace IModule.FDLPT.ViewModel
         private HPointRC CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            var cam = _service.Cameras.FirstOrDefault(o => o.CameraParam.Name == camId);
-            var op = cam.ReadSoftTriggerHImageWithExposureTime(1000);
+            var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+            var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+            var op = cam.GetOneFrameWithExposure((float)exposure);
             if (!op.IsSuccess)
             {
                 IPlatformService.Default.ShowToastMessage("取图失败");
@@ -414,9 +415,9 @@ namespace IModule.FDLPT.ViewModel
             }
             if (IsSave)
             {
-                op.Content.WriteImage("png", 0, $"Nine_{camId}_{index}");
+                op.Content1.WriteImage("png", 0, $"Nine_{camId}_{index}");
             }
-            var res = VisionHelper.GetNineRotateMark(op.Content, HWindow);
+            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
             if (!res.IsSuccess)
             {
                 IPlatformService.Default.ShowToastMessage("获取Mark点失败");

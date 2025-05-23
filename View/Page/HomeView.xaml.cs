@@ -1,4 +1,5 @@
-﻿using IModule.FDLPT.ViewModel.Page;
+﻿using IModule.FDLPT.Model;
+using IModule.FDLPT.ViewModel.Page;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -27,23 +28,23 @@ namespace IModule.FDLPT.View.Page
 
         private void HControl1_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindow1 = (sender as HSmartWindowControlWPF).HalconWindow; 
+            ((HomeViewModel)DataContext).HWindows[CameraId.Camera1] = (sender as HSmartWindowControlWPF).HalconWindow; 
         }
         private void HControl3_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindow3 = (sender as HSmartWindowControlWPF).HalconWindow;
+            ((HomeViewModel)DataContext).HWindows[CameraId.Camera3] = (sender as HSmartWindowControlWPF).HalconWindow;
         }
         private void HControl5_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindow5 = (sender as HSmartWindowControlWPF).HalconWindow;
+            ((HomeViewModel)DataContext).HWindows[CameraId.Camera5] = (sender as HSmartWindowControlWPF).HalconWindow;
         }
         private void HControl7_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindow7 = (sender as HSmartWindowControlWPF).HalconWindow;
+            ((HomeViewModel)DataContext).HWindows[CameraId.Camera7] = (sender as HSmartWindowControlWPF).HalconWindow;
         }
         private void HControl9_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindow9 = (sender as HSmartWindowControlWPF).HalconWindow;
+            ((HomeViewModel)DataContext).HWindows[CameraId.Camera9] = (sender as HSmartWindowControlWPF).HalconWindow;
         }
         int rowindex = 0;
         int colunmindex = 0;
@@ -79,10 +80,6 @@ namespace IModule.FDLPT.View.Page
                 e.Handled = true;
                 status = !status;
             }
-        }
-        private void MouseRightButtonDown(object sender, MouseButtonEventArgs e)
-        {
-
         }
     }
 }
