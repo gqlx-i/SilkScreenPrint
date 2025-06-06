@@ -282,7 +282,7 @@ namespace IModule.FDLPT.Vision
 
                 //E:Images/日期/camera1/OK/时间org.png
                 HImage hImage = new HImage(image);
-                hImage.WriteImage("png", 0, imagepath);
+                hImage.WriteImage("bmp", 0, imagepath);
             });
 
 

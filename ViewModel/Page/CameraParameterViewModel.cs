@@ -1,5 +1,4 @@
-﻿using IModule.FDLPT.Camera;
-using IModule.FDLPT.Common;
+﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;

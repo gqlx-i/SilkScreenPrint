@@ -4,11 +4,20 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using LiveChartsCore.Kernel.Sketches;
+using Master.Core;
+using Master.Core.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Logging;
+using NPOI.SS.Formula.Functions;
+using OpenTK.Audio.OpenAL;
+using Org.BouncyCastle.Asn1.Pkcs;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -17,28 +26,33 @@ namespace IModule.FDLPT.MotionControl
     public class MotionController : IMotionController
     {
         IPLC _plc;
-        public MotionController(IPLC plc)
+        GlobalService _service;
+        public MotionController(IPLC plc, GlobalService service)
         {
             _plc = plc;
+            _service = service;
         }
+
         /// <summary>
-        /// 绝对运动
+        /// 上使能
         /// </summary>
         /// <param name="axisId">轴Id</param>
-        /// <param name="position">目标位置</param>
-        /// <param name="speed">运动速度</param>
         /// <returns></returns>
-        public Task<bool> AbsoluteMoveAsync(int axisId, double position, double speed)
+        public OperateResult Enable(int axisId)
         {
-            return Task.Run(() =>
+            OperateResult op = new OperateResult();
+            try
             {
-                //计算地址
-                //绝对运动直接写到目标位置
-                //写入速度
-                //发送开始运动信号
-                //判断是否到位
-                return true;
-            });
+                op.IsSuccess = true;
+                EAxisName axis = (EAxisName)axisId;
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == axis.GetDescription()).Members[0];
+                return _plc.Write<bool>(tag.TT, true);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
         }
 
         /// <summary>
@@ -46,34 +60,87 @@ namespace IModule.FDLPT.MotionControl
         /// </summary>
         /// <param name="axisId">轴Id</param>
         /// <returns></returns>
-        public Task<bool> DisableAsync(int axisId)
+        public OperateResult Disable(int axisId)
         {
-            return null;
-        }
-
-        public Task<bool> EmergencyStopAsync(int axisId)
-        {
-            return null;
+            OperateResult op = new OperateResult();
+            try
+            {
+                op.IsSuccess = true;
+                EAxisName axis = (EAxisName)axisId;
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == axis.GetDescription()).Members[0];
+                return _plc.Write<bool>(tag.TT, false);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
         }
 
         /// <summary>
-        /// 轴Id
+        /// 回零
         /// </summary>
-        /// <param name="axisId"></param>
+        /// <param name="axisId">轴Id</param>
         /// <returns></returns>
-        public Task<bool> EnableAsync(int axisId)
+        public OperateResult Home(int axisId)
         {
-            return null;
+            OperateResult op = new OperateResult();
+            try
+            {
+                op.IsSuccess = true;
+                EAxisName axis = (EAxisName)axisId;
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == axis.GetDescription()).Members[1];
+                return _plc.Write<bool>(tag.TT, true);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
         }
 
-        public Task<double> GetActualPositionAsync(int axisId)
+        /// <summary>
+        /// 复位
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public OperateResult Reset(int axisId)
         {
-            throw new NotImplementedException();
+            OperateResult op = new OperateResult();
+            try
+            {
+                op.IsSuccess = true;
+                EAxisName axis = (EAxisName)axisId;
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == axis.GetDescription()).Members[2];
+                return _plc.Write<bool>(tag.TT, true);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
         }
 
-        public Task<bool> HomeAsync(int axisId)
+        /// <summary>
+        /// 停止
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public OperateResult Stop(int axisId)
         {
-            throw new NotImplementedException();
+            OperateResult op = new OperateResult();
+            try
+            {
+                op.IsSuccess = true;
+                EAxisName axis = (EAxisName)axisId;
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == axis.GetDescription()).Members[3];
+                return _plc.Write<bool>(tag.TT, true);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
         }
 
         /// <summary>
@@ -104,31 +171,6 @@ namespace IModule.FDLPT.MotionControl
                 LogManager.GetInstance().Log(ELogType.Error, ex.Message);
                 return false;
             }
-        }
-
-        public Task<bool> JogNegativeAsync(int axisId, double speed)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<bool> JogPositiveAsync(int axisId, double speed)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<bool> RelativeMoveAsync(int axisId, double distance, double speed)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<bool> StopAsync(int axisId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task UpdateAxisStatusAsync(Axis axis)
-        {
-            throw new NotImplementedException();
         }
 
 
@@ -205,9 +247,22 @@ namespace IModule.FDLPT.MotionControl
         /// </summary>
         /// <param name="angle">旋转角度</param>
         /// <returns></returns>
-        public async Task RotateTableAsync(double angle = 60)
+        public async Task<OperateResult> RotateTableAsync()
         {
-            
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+                var ret = await _plc.WriteAsync<bool>(tag.Members[4].TT, true);
+                ret.Check("转台转动");
+                return ret;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure("转台运动失败" + ex.Message);
+                return op;
+            }
         }
         /// <summary>
         /// 移动到印刷位置（加补偿）
@@ -228,10 +283,10 @@ namespace IModule.FDLPT.MotionControl
                     y.AbsolutePosition = 0 + (double)offset.Y;
                     t.AbsolutePosition = 0 + (double)offset.R;
                     
-                    var taskx = AbsoluteMoveAsync(x.AxisId, x.AbsolutePosition, x.MoveSpeed);
-                    var tasky = AbsoluteMoveAsync(y.AxisId, y.AbsolutePosition, y.MoveSpeed);
-                    var taskt = AbsoluteMoveAsync(t.AxisId, t.AbsolutePosition, t.MoveSpeed);
-                    Task.WaitAll(taskx, tasky, taskt);
+                    var taskx = AbsoluteMove(x.AxisId, x.AbsolutePosition, x.MoveSpeed);
+                    var tasky = AbsoluteMove(y.AxisId, y.AbsolutePosition, y.MoveSpeed);
+                    var taskt = AbsoluteMove(t.AxisId, t.AbsolutePosition, t.MoveSpeed);
+                    //Task.WaitAll(taskx, tasky, taskt);
                     break;
                 case TableSide.Right:
                     break;
@@ -254,6 +309,367 @@ namespace IModule.FDLPT.MotionControl
                     break;
                 default:
                     break;
+            }
+        }
+
+        OperateResult IMotionController.EmergencyStopAsync(int axisId)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// 设置Jog速度
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <param name="speed">Jog速度</param>
+        /// <returns></returns>
+        public OperateResult SetJogSpeed(int axisId, double speed)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var vel = tag.Members[8];
+                var ret = _plc.Write<float>(vel.TT, (float)speed);
+                ret.Check($"Jog速度{speed}写入");
+                return ret;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// Jog+
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <param name="status">开始/停止</param>
+        public async Task<OperateResult> JogPositiveAsync(int axisId, bool status)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var cmd = tag.Members[6];
+                var ret = await _plc.WriteAsync<bool>(cmd.TT, status);
+                ret.Check($"Jog运动{status}写入");
+                return ret;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// Jog-
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <param name="status">开始/停止</param>
+        /// <returns></returns>
+        public async Task<OperateResult> JogNegativeAsync(int axisId, bool status)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var cmd = tag.Members[7];
+                var ret = await _plc.WriteAsync<bool>(cmd.TT, status);
+                ret.Check($"Jog运动{status}写入");
+                return ret;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// 绝对运动
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <param name="position">目标位置</param>
+        /// <param name="speed">运动速度</param>
+        /// <param name="posId">点位选择</param>
+        /// <param name="wait">是否等待</param>
+        /// <param name="timeOut">超时阈值</param>
+        /// <returns></returns>
+        public async Task<OperateResult> AbsoluteMove(int axisId, double position, double speed, short posId = -1, bool wait = true, int timeOut = 1000 * 10)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                // 获取控制标签
+                var ctlTag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                // 获取参数标签
+                var paramTag = _plc.GetTagInfoByGroup("AxisParam").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+
+                if (ctlTag == null || paramTag == null)
+                {
+                    op.SetFailure("未找到对应标签");
+                    return op;
+                }
+                // 写入位置和速度
+                var positionTag = paramTag.Members[1].Members[posId + 1];   //因为第0位是绝对运动位置的数据，应该从1开始，所以加1
+                var speedTag = paramTag.Members[2].Members[posId + 1];   //因为第0位是绝对运动速度的数据，应该从1开始，所以加1
+                // 选择点位
+                var posSelected = ctlTag.Members[14];
+
+                var op_pos = _plc.WriteAsync(positionTag.TT, position);
+                var op_speed = _plc.WriteAsync(speedTag.TT, speed);
+                var op_posId = _plc.WriteAsync(posSelected.TT, (short)(posId + 2));  //因为第1位是绝对运动的选择，应该从2开始，所以加2
+                Task.WaitAll(op_pos, op_speed, op_posId);
+
+                //触发绝对运动
+                var absCmd = ctlTag.Members[4];
+                await _plc.WriteAsync(absCmd.TT, true);
+
+                if (wait)
+                {
+                    var reached = ctlTag.Members[15].Members[posId + 2];
+                    var sw = Stopwatch.StartNew();
+
+                    while (sw.ElapsedMilliseconds < timeOut)
+                    {
+                        var result = _plc.Read<bool>(reached.TT);
+                        if (!result.IsSuccess)
+                        {
+                            op.SetFailure("读取到位信号失败");
+                            return op;
+                        }
+                        if (result.GetValue())
+                        {
+                            await Task.Delay(100); // 添加小延迟，避免频繁读取
+                        }
+                        else
+                        {
+                            return op;
+                        }
+                    }
+                    op.SetFailure("等待到位信号超时");
+                    return op;
+                }
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        public async Task<OperateResult> RelativeMove(int axisId, double distance, double speed, bool wait = true, int timeOut = 1000 * 10)
+        {
+            var pos = (await GetCurrentPositionAsync(axisId)).GetValue() + distance;
+            return await AbsoluteMove(axisId, pos, speed, wait: wait, timeOut: timeOut);
+        }
+
+        public async Task<OperateResult> MoveToAxisPostion(EAxisName axis, int index)
+        {
+            var targetAxis = _service.Axes.FirstOrDefault(o => o.AxisId == (int)axis);
+            var posId = index - 1;
+            var targetAxisPosition = targetAxis.AxisPositions[posId];
+            return await AbsoluteMove((int)axis, targetAxisPosition.Position, targetAxisPosition.Velocity, (short)posId);
+        }
+
+        OperateResult<double> IMotionController.GetActualPositionAsync(int axisId)
+        {
+            throw new NotImplementedException();
+        }
+
+        OperateResult<bool> IMotionController.IsInPosition(int axisId, double targetPos, double tolerance)
+        {
+            throw new NotImplementedException();
+        }
+
+        OperateResult IMotionController.WaitForMoveAsync(int axisId, int timeout)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateAxisStatusAsync(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<OperateResult<bool>> GetIsHomedAsync(int axisId)
+        {
+            try
+            {
+                string desc;
+                if (axisId > 7 && axisId < 16 || axisId == 25)
+                {
+                    desc = "CV共有";
+                }
+                else
+                {
+                    desc = ((EAxisName)axisId).GetDescription();
+                }
+                var tag = _plc.GetTagInfoByGroup("AxisParam").FirstOrDefault(o => o.Description == desc);
+                var homed = tag.Members[0];
+
+                return await _plc.ReadAsync<bool>(homed.TT);
+            }
+            catch (Exception ex)
+            {
+                OperateResult<bool> op = new OperateResult<bool>();
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// 获取使能状态
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public async Task<OperateResult<bool>> GetIsEnabledAsync(int axisId)
+        {
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var power = tag.Members[0];
+                return await _plc.ReadAsync<bool>(power.TT);
+            }
+            catch (Exception ex)
+            {
+                OperateResult<bool> op = new OperateResult<bool>();
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// 获取限位状态
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public async Task<OperateResult<bool, bool>> GetLimitStatusAsync(int axisId)
+        {
+            OperateResult<bool, bool> op = new OperateResult<bool, bool>();
+            op.IsSuccess = true;
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var power = tag.Members[13];
+                var res = await _plc.ReadAsync<uint>(power.TT);
+                if (!res.IsSuccess)
+                {
+                    op.SetFailure(res.Message);
+                    return op;
+                }
+                var bits = new BitArray(BitConverter.GetBytes(res.Content));
+                op.Content1 = bits[0]; // 负限
+                op.Content2 = bits[1]; // 正限
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// 获取当前位置
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public async Task<OperateResult<float>> GetCurrentPositionAsync(int axisId)
+        {
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var pos = tag.Members[11];
+                return await _plc.ReadAsync<float>(pos.TT);
+            }
+            catch (Exception ex)
+            {
+                OperateResult<float> op = new OperateResult<float>();
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
+        /// 获取当前速度
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public async Task<OperateResult<float>> GetCururentSpeedAsync(int axisId)
+        {
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
+                var speed = tag.Members[12];
+                return await _plc.ReadAsync<float>(speed.TT);
+            }
+            catch (Exception ex)
+            {
+                OperateResult<float> op = new OperateResult<float>();
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        public async Task<OperateResult> SetTableVacuumAsync(TableId id, bool status, TableSide side = TableSide.Right)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                int index = 14 + (int)side;
+                var tag = _plc.GetTagInfoByGroup("Paper")[(int)id];
+                var ret = await _plc.WriteAsync<float>(tag.Members[index].TT, status ? 2f : 1f);
+                ret.Check($"切换{side}侧真空状态");
+                var check = CheckTableVacuumAysnc(id, status, side);
+                if (!check.IsSuccess)
+                {
+                    op.SetFailure(check.Message);
+                    return op;
+                }
+                return ret;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"切换{side}侧真空状态\n" + ex.Message);
+                return op;
+            }
+        }
+
+        public OperateResult CheckTableVacuumAysnc(TableId id, bool status, TableSide side = TableSide.Right)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                //刷新RollPaperIO状态
+                var rollPaperIOTag = _plc.GetTagInfoByGroup("RollPaperIO").FirstOrDefault();
+                List<BitArray> rollPaperIOBits = new List<BitArray>();
+                var op1 = ((OPC)_plc).ReadArray<uint>(rollPaperIOTag.TT);
+                if (op1.IsSuccess)
+                {
+                    op1.Content.ForEach(o =>
+                    {
+                        rollPaperIOBits.Add(new BitArray(BitConverter.GetBytes(o)));
+                    });
+                }
+
+                op.IsSuccess = status == rollPaperIOBits[(int)id][(int)side];
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure("检查真空失败\n" + ex.Message);
+                return op;
             }
         }
     }

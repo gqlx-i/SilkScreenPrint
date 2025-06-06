@@ -9,9 +9,6 @@
         xmlns:hc="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         d:DesignHeight="450" d:DesignWidth="800">
-    <UserControl.Resources>
-        <converter:Bool2ColorConverter x:Key="Bool2ColorConverter" />
-    </UserControl.Resources>
     <UserControl.DataContext>
         <vm:AxisControlViewModel/>
     </UserControl.DataContext>
@@ -44,17 +41,17 @@
                 </DataGrid.Resources>-->
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="轴Id" Binding="{Binding AxisId}" Width="*"/>
-                    <DataGridTextColumn Header="轴名" Binding="{Binding AxisName}" Width="1.5*"/>
+                    <DataGridTextColumn Header="轴名" Binding="{Binding AxisName}" Width="2*"/>
                     <!--<DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Center"/>
                                 <Setter Property="VerticalAlignment" Value="Center"/>
                             </Style>
                         </DataGridTextColumn.ElementStyle>-->
-                    <DataGridTemplateColumn Header="使能" Width="*">
+                    <DataGridTemplateColumn Header="使能" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsEnabled, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsEnabled, Converter={x:Static converter:Bool2ColorConverter.Instance}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -62,10 +59,10 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="回零" Width="*">
+                    <DataGridTemplateColumn Header="回零" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsHomed, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsHomed, Converter={x:Static converter:Bool2ColorConverter.Instance}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -73,11 +70,12 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="位置" Binding="{Binding CurrentPosition, StringFormat=F3}" Width="*"/>
-                    <DataGridTemplateColumn Header="正限" Width="*">
+                    <DataGridTextColumn Header="位置" Binding="{Binding CurrentPosition, StringFormat=F3}" Width="2*"/>
+                    <DataGridTextColumn Header="速度" Binding="{Binding CurrentSpeed, StringFormat=F3}" Width="2*"/>
+                    <DataGridTemplateColumn Header="正限" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsPositiveLimit, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsPositiveLimit, Converter={x:Static converter:Bool2ColorConverter.Instance}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -85,10 +83,10 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="负限" Width="*">
+                    <DataGridTemplateColumn Header="负限" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsNegativeLimit, Converter={StaticResource Bool2ColorConverter}}">
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsNegativeLimit, Converter={x:Static converter:Bool2ColorConverter.Instance}}">
                                     <Ellipse.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.5"/>
                                     </Ellipse.Effect>
@@ -120,6 +118,9 @@
                     <Button Content="回零" 
                         Command="{Binding HomeCommand}"
                         Width="80" Height="30" Margin="5"/>
+                    <Button Content="复位" 
+                        Command="{Binding ResetCommand}"
+                        Width="80" Height="30" Margin="5"/>    
                     <Button Content="停止" 
                         Command="{Binding StopCommand}"
                         Width="80" Height="30" Margin="5"/>
@@ -161,18 +162,10 @@
 
                     <!-- 运动按钮 -->
                     <UniformGrid Rows="2" Grid.Row="2">
-                        <Button Content="Jog+" 
-                            Command="{Binding JogPositiveCommand}"
-                            Width="100" Height="30" Margin="5"/>
-                        <Button Content="Jog-" 
-                            Command="{Binding JogNegativeCommand}"
-                            Width="100" Height="30" Margin="5"/>
-                        <Button Content="绝对运动" 
-                            Command="{Binding AbsoluteMoveCommand}"
-                            Width="100" Height="30" Margin="5"/>
-                        <Button Content="相对运动" 
-                            Command="{Binding RelativeMoveCommand}"
-                            Width="100" Height="30" Margin="5"/>
+                        <Button Content="Jog+" IsMouseCapturedChanged="PJog_IsMouseCapturedChanged" Width="100" Height="30" Margin="5"/>
+                        <Button Content="Jog-" IsMouseCapturedChanged="NJog_IsMouseCapturedChanged" Width="100" Height="30" Margin="5"/>
+                        <Button Content="绝对运动" Command="{Binding AbsoluteMoveCommand}" Width="100" Height="30" Margin="5"/>
+                        <Button Content="相对运动" Command="{Binding RelativeMoveCommand}" Width="100" Height="30" Margin="5"/>
                     </UniformGrid>
                 </Grid>
             </GroupBox>
@@ -194,11 +187,11 @@
                             <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*"/>
                             <DataGridTextColumn Header="位置" Binding="{Binding Position}" Width="*"/>
                             <DataGridTextColumn Header="速度" Binding="{Binding Velocity}" Width="*"/>
-                            <DataGridTextColumn Header="到位误差" Binding="{Binding Tolerance}" Width="*"/>
+                            <!--<DataGridTextColumn Header="到位误差" Binding="{Binding Tolerance}" Width="*"/>-->
                             <DataGridTemplateColumn Header="是否在位" Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsInPosition, Converter={StaticResource Bool2ColorConverter}}"/>
+                                        <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsInPosition, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

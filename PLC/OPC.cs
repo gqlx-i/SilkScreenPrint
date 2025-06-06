@@ -170,7 +170,7 @@ namespace IModule.FDLPT.PLC
                     "DataCollector",
                     60000,
                     null,
-                    null);
+                    null).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -227,13 +227,13 @@ namespace IModule.FDLPT.PLC
         /// 连接服务器
         /// </summary>
         /// <returns></returns>
-        public override async Task<OperateResult> ConnectServer()
+        public override OperateResult ConnectServer()
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;    
             try
             {
-                await InitAsync();
+                InitAsync().ConfigureAwait(false).GetAwaiter().GetResult();
 
                 if (session != null && session.Connected)
                 {
@@ -283,7 +283,6 @@ namespace IModule.FDLPT.PLC
             catch (Exception ex)
             {
                 string err = $"读取节点:{nodeId}失败: {ex.Message}";
-                LogManager.GetInstance().Log(ELogType.Error, err);
                 op.SetFailure(err);
                 return op;
             }
@@ -299,25 +298,7 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public OperateResult<T[]> ReadArray<T>(string nodeId, int p = 1)
         {
-            OperateResult<T[]> op = new OperateResult<T[]>();
-            if (!IsConnected)
-            {
-                op.SetFailure("设备未连接");
-                return op;
-            }
-            op.IsSuccess = true;
-            try
-            {
-                NodeId node = NodeId.Parse(nodeId);
-                DataValue value = session.ReadValue(node);
-                op.Content = (T[])value.Value;
-            }
-            catch (Exception ex)
-            {
-                op.IsSuccess = false;
-                LogManager.GetInstance().Log(ELogType.Error, $"读取节点:{0}失败: {1}", nodeId, ex.Message);
-            }
-            return op;
+            return Read<T[]>(nodeId);
         }
 
         /// <summary>
@@ -326,7 +307,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="nodeId">节点</param>
         /// <returns></returns>
-        public override async Task<OperateResult<T>> ReadAsync<T>(string nodeId, int p)
+        public override async Task<OperateResult<T>> ReadAsync<T>(string nodeId, int p = 1)
         {
             OperateResult<T> op = new OperateResult<T>();
             if (!IsConnected)
@@ -343,8 +324,9 @@ namespace IModule.FDLPT.PLC
             }
             catch (Exception ex)
             {
-                op.IsSuccess = false;
-                LogManager.GetInstance().Log(ELogType.Error, $"读取节点:{0}失败: {1}", nodeId, ex.Message);
+                string err = $"读取节点:{nodeId}失败: {ex.Message}";
+                op.SetFailure(err);
+                return op;
             }
             return op;
         }
@@ -356,7 +338,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
         /// <param name="value">写入的目标值</param>
         /// <returns></returns>
-        public override OperateResult Write<T>(string nodeId, T value, int p)
+        public override OperateResult Write<T>(string nodeId, T value, int p = 1)
         {
             OperateResult op = new OperateResult();
             if (!IsConnected)
@@ -374,7 +356,7 @@ namespace IModule.FDLPT.PLC
                     Value = new DataValue(new Variant(value))
                 };
                 ResponseHeader response = session.Write(null, new WriteValueCollection { val }, out StatusCodeCollection flag, out var xxx);
-                if (flag[0].Code != 0)
+                if (!StatusCode.IsGood(flag[0].Code))
                 {
                     op.SetFailure("写入失败");
                     return op;
@@ -384,11 +366,23 @@ namespace IModule.FDLPT.PLC
             {
                 var err = $"写入节点:{nodeId}失败: {ex.Message}"; 
                 op.SetFailure(err);
-                LogManager.GetInstance().Log(ELogType.Error, err);
                 return op;
             }
             return op;
         }
+
+        /// <summary>
+        /// 数据写入
+        /// </summary>
+        /// <typeparam name="T">数据类型</typeparam>
+        /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
+        /// <param name="value">写入的目标值</param>
+        /// <returns></returns>
+        public OperateResult WriteArray<T>(string nodeId, T[] value, int p = 1)
+        {
+            return Write<T[]>(nodeId, value, p);
+        }
+
 
         /// <summary>
         /// 异步数据写入
@@ -397,7 +391,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
         /// <param name="value">写入的目标值</param>
         /// <returns></returns>
-        public override async Task<OperateResult> WriteAsync<T>(string nodeId, T value, int p)
+        public override async Task<OperateResult> WriteAsync<T>(string nodeId, T value, int p = 1)
         {
             OperateResult op = new OperateResult();
             if (!IsConnected)
@@ -415,11 +409,17 @@ namespace IModule.FDLPT.PLC
                     Value = new DataValue(new Variant(value))
                 };
                 var response = await session.WriteAsync(null, new WriteValueCollection { val }, new CancellationTokenSource(1000).Token);
+                if (!StatusCode.IsGood(response.Results[0].Code))
+                {
+                    op.SetFailure("写入失败");
+                    return op;
+                }
             }
             catch (Exception ex)
             {
-                op.IsSuccess = false;
-                LogManager.GetInstance().Log(ELogType.Error, $"写入节点:{0}失败: {1}", nodeId, ex.Message);
+                string err = $"读取节点:{nodeId}失败: {ex.Message}";
+                op.SetFailure(err);
+                return op;
             }
             return op;
         }
@@ -428,65 +428,68 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// 订阅节点值变化
         /// </summary>
-        public void Subscribe(SubscribeModel model)
+        public void Subscribe(params SubscribeModel[] models)
         {
             try
             {
-                if (session == null || !session.Connected)
+                foreach (var model in models)
                 {
-                    cache.Add(model);
-                    return;
-                    //throw new Exception("Session not connected");
+                    if (session == null || !session.Connected)
+                    {
+                        cache.Add(model);
+                        continue;
+                        //throw new Exception("Session not connected");
+                    }
+
+                    // 检查是否已存在订阅
+                    if (monitors.Any(o => o.Name == model.Name))
+                    {
+                        LogManager.GetInstance().LogError($"Subscription '{model.Name}' already exists");
+                        continue;
+                    }
+
+                    // 创建订阅对象
+                    var sub = new Subscription(session.DefaultSubscription)
+                    {
+                        PublishingInterval = model.SamplingInterval,
+                        KeepAliveCount = 10,
+                        LifetimeCount = 30,
+                        MaxNotificationsPerPublish = 1000,
+                        Priority = 100,
+                        PublishingEnabled = true
+                    };
+
+                    session.AddSubscription(sub);
+                    sub.Create();
+
+                    // 创建监视项
+                    var item = new MonitoredItem(sub.DefaultItem)
+                    {
+                        DisplayName = model.Name,
+                        StartNodeId = model.NodeId,
+                        SamplingInterval = model.SamplingInterval,
+                        QueueSize = model.QueueSize,
+                        DiscardOldest = true,
+                        MonitoringMode = MonitoringMode.Reporting
+                    };
+
+                    // 添加通知事件处理
+                    item.Notification += OnMonitoredItemNotification;
+
+                    // 添加到订阅中
+                    sub.AddItem(item);
+                    sub.ApplyChanges();
+
+                    // 保存引用
+                    MonitorModel monitor = new MonitorModel(model.Name, sub, item);
+                    monitors.Add(monitor);
+
+                    LogManager.GetInstance().LogInfo($"Subscribed to {model.Name} ({model.NodeId})");
                 }
-
-                // 检查是否已存在订阅
-                if (monitors.Any(o => o.Name == model.Name))
-                {
-                    throw new Exception($"Subscription '{model.Name}' already exists");
-                }
-
-                // 创建订阅对象
-                var sub = new Subscription(session.DefaultSubscription)
-                {
-                    PublishingInterval = model.SamplingInterval,
-                    KeepAliveCount = 10,
-                    LifetimeCount = 30,
-                    MaxNotificationsPerPublish = 1000,
-                    Priority = 100,
-                    PublishingEnabled = true
-                };
-
-                session.AddSubscription(sub);
-                sub.Create();
-
-                // 创建监视项
-                var item = new MonitoredItem(sub.DefaultItem)
-                {
-                    DisplayName = model.Name,
-                    StartNodeId = model.NodeId,
-                    SamplingInterval = model.SamplingInterval,
-                    QueueSize = model.QueueSize,
-                    DiscardOldest = true,
-                    MonitoringMode = MonitoringMode.Reporting
-                };
-
-                // 添加通知事件处理
-                item.Notification += OnMonitoredItemNotification;
-
-                // 添加到订阅中
-                sub.AddItem(item);
-                sub.ApplyChanges();
-
-                // 保存引用
-                MonitorModel monitor = new MonitorModel(model.Name, sub, item);
-                monitors.Add(monitor);
-
-                Debug.WriteLine($"Subscribed to {model.Name} ({model.NodeId})");
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Subscribe error: {ex.Message}");
-                throw;
+                LogManager.GetInstance().LogError($"Subscribe error: {ex.Message}");
             }
         }
 
@@ -494,35 +497,37 @@ namespace IModule.FDLPT.PLC
         /// 取消订阅
         /// </summary>
         /// <param name="name">订阅名称</param>
-        public void Unsubscribe(string name)
+        public void Unsubscribe(params string[] names)
         {
             try
             {
-                var monitor = monitors.FirstOrDefault(o => o.Name == name);
-                if (monitor != null)
+                foreach (var name in names)
                 {
-                    // 移除通知事件处理
-                    monitor.MonitoredItem.Notification -= OnMonitoredItemNotification;
-
-                    // 从订阅中移除
-                    monitor.Subscription.RemoveItem(monitor.MonitoredItem);
-                    monitor.Subscription.ApplyChanges();
-
-                    // 如果订阅没有其他监视项，则删除订阅
-                    if (monitor.Subscription.MonitoredItemCount == 0)
+                    var monitor = monitors.FirstOrDefault(o => o.Name == name);
+                    if (monitor != null)
                     {
-                        session.RemoveSubscription(monitor.Subscription);
-                        monitor.Subscription.Delete(true);
-                    }
+                        // 移除通知事件处理
+                        monitor.MonitoredItem.Notification -= OnMonitoredItemNotification;
 
-                    monitors.Remove(monitor);
-                    Debug.WriteLine($"Unsubscribed {name}");
+                        // 从订阅中移除
+                        monitor.Subscription.RemoveItem(monitor.MonitoredItem);
+                        monitor.Subscription.ApplyChanges();
+
+                        // 如果订阅没有其他监视项，则删除订阅
+                        if (monitor.Subscription.MonitoredItemCount == 0)
+                        {
+                            session.RemoveSubscription(monitor.Subscription);
+                            monitor.Subscription.Delete(true);
+                        }
+
+                        monitors.Remove(monitor);
+                        LogManager.GetInstance().LogInfo($"Unsubscribed {name}");
+                    }
                 }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Unsubscribe error: {ex.Message}");
-                throw;
+                LogManager.GetInstance().LogError($"Unsubscribe error: {ex.Message}");
             }
         }
 
@@ -533,14 +538,11 @@ namespace IModule.FDLPT.PLC
         {
             try
             {
-                foreach (var name in monitors.Select(o=>o.Name).ToList())
-                {
-                    Unsubscribe(name);
-                }
+                Unsubscribe(monitors.Select(o => o.Name).ToArray());
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"UnsubscribeAll error: {ex.Message}");
+                LogManager.GetInstance().LogError($"UnsubscribeAll error: {ex.Message}");
                 throw;
             }
         }

@@ -50,8 +50,8 @@
                                   AutoGenerateColumns="False" Margin="5">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="序号" Width="*" Binding="{Binding Index}"/>
-                                <DataGridTextColumn Header="像素坐标X" Width="*" Binding="{Binding PointRC.Row}"/>
-                                <DataGridTextColumn Header="像素坐标Y" Width="*" Binding="{Binding PointRC.Column}"/>
+                                <DataGridTextColumn Header="像素坐标Row" Width="*" Binding="{Binding PointRC.Row}"/>
+                                <DataGridTextColumn Header="像素坐标Column" Width="*" Binding="{Binding PointRC.Column}"/>
                                 <DataGridTextColumn Header="机械坐标X" Width="*" Binding="{Binding PointXY.X}"/>
                                 <DataGridTextColumn Header="机械坐标Y" Width="*" Binding="{Binding PointXY.Y}"/>
                             </DataGrid.Columns>

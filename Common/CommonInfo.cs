@@ -36,12 +36,13 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// Alarm数据刷新间隔，单位：毫秒ms
         /// </summary>
-        public static int RefreshInterval { get; set; } = 100 * 3;
+        public static int RefreshInterval { get; set; } = 100 * 5;
 
         /// <summary>
         /// 标定文件数据存放目录
         /// </summary>
         public static string CalibrationFileDirectory { get; set; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Calibration");
+        public static string ParameterFileDirectory { get; set; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Parameter");
 
         public static Dictionary<CameraId, List<HPointXY>> WorldPoint { get; set; }
     }

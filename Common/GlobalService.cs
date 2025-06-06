@@ -1,10 +1,11 @@
-﻿using IModule.FDLPT.Camera;
-using IModule.FDLPT.DBModel;
+﻿using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.Vision;
 using Master.Core.Camera;
+using Master.Core.Extensions;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
@@ -40,13 +41,11 @@ namespace IModule.FDLPT.Common
         /// </summary>
         public SystemConfig SystemConfig { get; set; }
         /// <summary>
-        /// 运动控制
-        /// </summary>
-        public IMotionController MotionController { get; set; }
-        /// <summary>
         /// 相机
         /// </summary>
         public List<ICamera<HImage>> Cameras { get; set; }
+
+        public List<Axis> Axes { get; set; }
         /// <summary>
         /// 相机参数列表<br/>
         /// 保存相机参数
@@ -82,7 +81,7 @@ namespace IModule.FDLPT.Common
         /// </summary>
         public RunStatus MainTaskRunStatus { get; set; } = default;
 
-        public GlobalService(IMotionController controller)
+        public GlobalService()
         {
             SystemConfig = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
             CameraParamList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
@@ -93,7 +92,47 @@ namespace IModule.FDLPT.Common
                .Where(z => z.Id == SystemConfig.ProductId)
                .Single();
             CurrentHProduct = CurrentProduct.ToHProductPrimaryParam();
-            MotionController = controller;
+
+            #region 轴
+            //禁止在构造函数中初始化AxisPositions（子集合）,否则导航查询拿不到子集合。
+            //为了使用ObservableCollection,必须加ToList();
+            Axes = SqlSugarHelper.DB.Queryable<Axis>().Includes(t => t.AxisPositions.ToList()).ToList();
+            //Axes = SqlSugarHelper.DB.Queryable<Axis>().ToList();
+            //foreach (Axis axis in Axes)
+            //{
+            //    var positions = SqlSugarHelper.DB.Queryable<AxisPosition>().Where(o => o.AxisId == axis.AxisId).ToList();
+            //    axis.AxisPositions = new ObservableCollection<AxisPosition>(positions);
+            //}
+            //当查询到的集合与现有轴数量不符时重新添加轴
+            if (Axes.Count != Enum.GetValues<EAxisName>().Length)
+            {
+                Axes = new List<Axis>();
+                //清空表
+                SqlSugarHelper.DB.DbMaintenance.TruncateTable("Axis");
+                SqlSugarHelper.DB.DbMaintenance.TruncateTable("AxisPosition");
+                foreach (var item in Enum.GetValues<EAxisName>())
+                {
+                    Axis axis = new Axis();
+                    axis.AxisPositions = new ObservableCollection<AxisPosition>();
+                    axis.AxisId = (int)item;
+                    axis.AxisName = item.GetDescription();
+                    AxisPosition position = new AxisPosition();
+                    position.AxisId = (int)item;
+                    position.Id = (int)item * 10000;
+                    position.Name = "原点偏移";
+                    position.IsInPosition = true;
+                    axis.AxisPositions.Add(position);
+                    Axes.Add(axis);
+                }
+                //为了使用ObservableCollection所以不使用导航查询，因为ObservableCollection会找不到主键(更新到5.1.4.188-preview11后可用)
+                SqlSugarHelper.DB.InsertNav<Axis>(Axes).Include(z => z.AxisPositions.ToList()).ExecuteCommand();
+                //SqlSugarHelper.DB.Insertable(Axes).ExecuteCommand();
+                //foreach (var item in Axes)
+                //{
+                //    SqlSugarHelper.DB.Insertable<AxisPosition>(item.AxisPositions).ExecuteCommand();
+                //}
+            }
+            #endregion
         }
     }
 }

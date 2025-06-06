@@ -17,8 +17,12 @@ namespace IModule.FDLPT.Instrument
 {
     public abstract class MachineBase
     {
-        private static readonly CoolWaterMachine coolWaterMachine = new CoolWaterMachine();
-        private static readonly Altimeter altimeter = new Altimeter();
+        // 使用Lazy<T>进行延迟初始化
+        private static readonly Lazy<CoolWaterMachine> coolWaterMachine =
+            new Lazy<CoolWaterMachine>(() => new CoolWaterMachine());
+
+        private static readonly Lazy<Altimeter> altimeter =
+            new Lazy<Altimeter>(() => new Altimeter());
         public SerialPort sp = new SerialPort();
         public abstract string MachineName { get; set; }
         public abstract string SerialPort { get; set; }
@@ -122,17 +126,17 @@ namespace IModule.FDLPT.Instrument
             return false;
         }
 
-        public static MachineBase GetMachine<T>() where T : MachineBase
+        public static T GetMachine<T>() where T : MachineBase
         {
             if (typeof(T) == typeof(CoolWaterMachine))
             {
-                return coolWaterMachine;
+                return (T)(MachineBase)(coolWaterMachine.Value);
             }
             else if(typeof(T) == typeof(Altimeter))
             {
-                return altimeter;
+                return (T)(MachineBase)(altimeter.Value);
             }
-            return null;
+            return default;
         }
     }
 }

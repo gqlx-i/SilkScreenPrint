@@ -1,5 +1,7 @@
 ﻿using IModule.FDLPT.ViewModel.QuickAccessToolBar;
+using System.Diagnostics;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace IModule.FDLPT.View.QuickAccessToolBar
 {
@@ -11,7 +13,7 @@ namespace IModule.FDLPT.View.QuickAccessToolBar
         public QuickAccessToolBarView(QuickAccessToolBarViewModel viewModel)
         {
             InitializeComponent();
-            DataContext = viewModel;
+            DataContext = viewModel;    
         }
     }
 }

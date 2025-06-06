@@ -1,5 +1,4 @@
-﻿using IModule.FDLPT.Camera;
-using IModule.FDLPT.Common;
+﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
 using Master.Core.Camera;
 using Master.Core.Module;

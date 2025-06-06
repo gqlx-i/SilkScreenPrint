@@ -423,7 +423,7 @@ PRINT_TABLE_ZERO_HIGH,1143,0,4,台面零点高度,Table Zero High,,,,,
 PRINT_PRINT_LIFT_HIGH,1145,0,4,印刷升降高度,Print Up Down High,,,,,
 CAMERA_TRIG_A,1200,0,2,A工位相机触发,,相机地址,,,,
 CAMERA_TRIG_B,1201,0,2,B工位相机触发,,,,,,
-CAMERA_TRIG_C,1202,0,2,C工位相机触发,,,,,,
+CAMERA_TRIG_C,1202,0,2,C工位相机触发,,,,,,F
 CAMERA_TRIG_D,1203,0,2,D工位相机触发,,,,,,
 CAMERA_NG_A,1204,0,2,A工位预校NG,,,,,,
 CAMERA_NG_B,1205,0,2,B工位预校NG,,,,,,

@@ -26,6 +26,23 @@ namespace IModule.FDLPT.ViewModel
         private TableBenchmarkTeachingData _currentTableBenchmarkTeachingData;
         [ObservableProperty]
         private TableId _selectedTableId;
+        partial void OnSelectedTableIdChanged(TableId value)
+        {
+            bool res = _service.CameraCalibrationData.TableBenchmarkTeachingData.TryGetValue(value, out TableBenchmarkTeachingData tableBenchmarkTeachingData);
+            if (res)
+            {
+                if (tableBenchmarkTeachingData == null)
+                {
+                    tableBenchmarkTeachingData = new TableBenchmarkTeachingData(value);
+                }
+                CurrentTableBenchmarkTeachingData = tableBenchmarkTeachingData;
+            }
+            else
+            {
+                CurrentTableBenchmarkTeachingData = new TableBenchmarkTeachingData(value);
+                _service.CameraCalibrationData.TableBenchmarkTeachingData.Add(value, CurrentTableBenchmarkTeachingData);
+            };
+        }
         [ObservableProperty]
         private bool _isSave;
         #endregion
@@ -36,10 +53,8 @@ namespace IModule.FDLPT.ViewModel
         private CancellationTokenSource cts = new CancellationTokenSource();
         public BenchmarkTeachingViewModel()
         {
-            // 初始化当前标定数据
-            _selectedTableId = TableId.A;
-            _service.CameraCalibrationData.TableBenchmarkTeachingData.TryGetValue(SelectedTableId, out TableBenchmarkTeachingData tableBenchmarkTeachingData);
-            CurrentTableBenchmarkTeachingData = tableBenchmarkTeachingData;
+            // 初始化当前标定数据   
+            OnSelectedTableIdChanged(SelectedTableId);
         }
         #region Method
         /// <summary>
@@ -287,5 +302,11 @@ namespace IModule.FDLPT.ViewModel
             }
         }
         #endregion
+
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
     }
 }

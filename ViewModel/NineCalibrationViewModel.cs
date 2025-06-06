@@ -3,6 +3,7 @@ using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.ViewModel.Page;
 using IModule.FDLPT.Vision;
@@ -35,6 +36,7 @@ namespace IModule.FDLPT.ViewModel
         public HWindow HWindow { get; set; }
         int index;
         IPLC plc;
+        MotionController motion;
 
         // 创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -43,57 +45,56 @@ namespace IModule.FDLPT.ViewModel
             // 初始化当前标定数据
             CurrentNineCalibrationData = _service.CameraCalibrationData.CamToNineCalibration;
             plc = IPlatformService.Default.GetSingleton<IPLC>();
+            motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
         }
         #region Method
         /// <summary>
         /// 吸真空
         /// </summary>
         [RelayCommand]
-        public void OpenVacuum()
+        public async Task OpenVacuum()
         {
             try
             {
-                // TODO: 实现吸真空控制
-                LogManager.GetInstance().Log(ELogType.Info, "打开真空");
+                var op = await motion.SetTableVacuumAsync(SelectedTableId, true);
+                if (!op.IsSuccess)
+                {
+                    MessageBox.Show($"吸真空失败: {op.Message}");
+                }
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"吸真空失败: {ex.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"吸真空失败: {ex.Message}");
             }
         }
         /// <summary>
         /// 破真空
         /// </summary>
         [RelayCommand]
-        public void CloseVacuum()
+        public async Task CloseVacuum()
         {
             try
             {
-                // TODO: 实现破真空控制
-                LogManager.GetInstance().Log(ELogType.Debug, "关闭真空");
+                await motion.SetTableVacuumAsync(SelectedTableId, false);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"破真空失败: {ex.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"破真空失败: {ex.Message}");
             }
         }
         /// <summary>
         /// 转动转台
         /// </summary>
         [RelayCommand]
-        public void RotateTurntable()
+        public async Task RotateTurntable()
         {
             try
             {
-                // TODO: 实现转台控制
-                LogManager.GetInstance().Log(ELogType.Debug, "转台旋转");
+                await motion.RotateTableAsync();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"转台旋转失败: {ex.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"转台旋转失败: {ex.Message}");
             }
         }
 
@@ -243,26 +244,28 @@ namespace IModule.FDLPT.ViewModel
                 // 准备标定数据
                 // 准备标定数据
                 var pixelRows = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => p.PointRC.Row)
-                    .ToList();
+                    .Select(p => (double)p.PointRC.Row)
+                    .ToArray();
                 var pixelColumns = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => p.PointRC.Column)
-                    .ToList();
+                    .Select(p => (double)p.PointRC.Column)
+                    .ToArray();
                 var xs = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => p.PointXY.X)
-                    .ToList();
+                    .Select(p => (double)p.PointXY.X)
+                    .ToArray();
                 var ys = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => p.PointXY.Y)
-                    .ToList();
+                    .Select(p => (double)p.PointXY.Y)
+                    .ToArray();
 
                 foreach (var item in Enum.GetValues<TableId>())
                 {
                     // 1. 计算单应性矩阵
-                    var res = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateHomMat2D(xs, ys, pixelRows, pixelColumns, _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].CamParam, _service.CameraCalibrationData.CamToTableCalibration[item].Pose);
+                    var res = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateHomMat2D(xs, ys, pixelRows, pixelColumns,
+                        _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].HCamParam,
+                        _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o=>o.CameraId == CameraId.Camera4).HPose);
                     if (!res.IsSuccess)
                     {
-                        IPlatformService.Default.ShowToastMessage($"计算HomMat2D矩阵失败: {res.Message}");
-                        return;
+                        MessageBox.Show($"计算HomMat2D矩阵失败: {res.Message}");
+                        //return;
                     }
                     _service.CameraCalibrationData.CamToTableCalibration[item].Result = res.Content;
                 }
@@ -405,25 +408,27 @@ namespace IModule.FDLPT.ViewModel
         private HPointRC CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-            var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
-            var op = cam.GetOneFrameWithExposure((float)exposure);
-            if (!op.IsSuccess)
-            {
-                IPlatformService.Default.ShowToastMessage("取图失败");
-                return null;
-            }
-            if (IsSave)
-            {
-                op.Content1.WriteImage("png", 0, $"Nine_{camId}_{index}");
-            }
-            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
+            //var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+            //var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+            //var op = cam.GetOneFrameWithExposure((float)exposure);
+            //if (!op.IsSuccess)
+            //{
+            //    IPlatformService.Default.ShowToastMessage("取图失败");
+            //    return null;
+            //}
+            //if (IsSave)
+            //{
+            //    op.Content1.WriteImage("png", 0, $"Nine_{camId}_{index}");
+            //}
+            //var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
+            HImage hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(hImage, HWindow);
             if (!res.IsSuccess)
             {
                 IPlatformService.Default.ShowToastMessage("获取Mark点失败");
                 return null;
             }
-            HalconHelper.SaveImageAsync(HWindow, $"D:TEST_IMAGES//{camId}//Nine{DateTime.Now}");
+            HalconHelper.SaveImageAsync(HWindow, $"D:/TEST_IMAGES/{camId}/Nine{DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")}");
             return res.Content;
         }
 
@@ -431,16 +436,22 @@ namespace IModule.FDLPT.ViewModel
         private async Task<HPointXY> GetCurrentPosition()
         {
             // 添加随机延迟模拟实际获取过程
-            var x = plc.ReadAsync<double>("tagx");
-            var y = plc.ReadAsync<double>("tagy");
+            //var x = plc.ReadAsync<double>("tagx");
+            //var y = plc.ReadAsync<double>("tagy");
 
-            Task.WaitAll(x, y);
-            // TODO: 实现运动系统位置获取逻辑
-            // 示例：返回模拟数据
+            //Task.WaitAll(x, y);
+            //// TODO: 实现运动系统位置获取逻辑
+            //// 示例：返回模拟数据
+            //return new HPointXY
+            //{
+            //    X = x.Result.Content,  // 替换为实际的位置数据
+            //    Y = y.Result.Content,  // 替换为实际的位置数据
+            //};
+            
             return new HPointXY
             {
-                X = x.Result.Content,  // 替换为实际的位置数据
-                Y = y.Result.Content,  // 替换为实际的位置数据
+                X = (index-1) / 3 * 0.1,  // 替换为实际的位置数据
+                Y = (index-1) % 3 * 0.1,  // 替换为实际的位置数据
             };
         }
         #endregion

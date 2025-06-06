@@ -1,13 +1,441 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using HandyControl.Tools.Converter;
+using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Instrument;
+using IModule.FDLPT.Model;
+using IModule.FDLPT.MotionControl;
+using IModule.FDLPT.PLC;
+using Master.Core.Module;
+using System.Drawing;
+using System.IO;
+using System.Reflection.PortableExecutable;
+using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
     public partial class HeightMeasureViewModel : ObservableRecipient
     {
+        private string path = Path.Combine(CommonInfo.ParameterFileDirectory, "Height.txt");
 
+        [ObservableProperty]
+        private int _selectedTabIndex;
+
+        partial void OnSelectedTabIndexChanged(int value)
+        {
+            if (value == 1) //台面标定
+            {
+                IsShowNext = true;
+                Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
+                //machine.Open();
+                machine.ValueChaned += HeightValueChaned;
+                //测高高度
+                AxisZPos = IPlatformService.Default.GetSingleton<GlobalService>().PrintParamSet.SilkHeightDetectPos;
+                UpdateParam();
+            }
+            else
+            {
+                IsShowNext = false;
+                Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
+                //machine.Close();
+                machine.ValueChaned -= HeightValueChaned;
+            }
+            if(value == 2) //轴标定
+            {
+                _timer.Start();
+            }
+            else
+            {
+                _timer.Stop();
+            }
+        }
+
+        private async void _timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
+        {
+            var task1 = _motion.GetCurrentPositionAsync((int)EAxisName.PrintH);
+            var task2 = _motion.GetCurrentPositionAsync((int)EAxisName.Scraper);
+            var task3 = _motion.GetCurrentPositionAsync((int)EAxisName.Ink);
+            Task.WaitAll(task1, task2, task3);
+
+            AxisPrintActPos = task1.Result.GetValue();
+            AxisScraperActPos = task2.Result.GetValue();
+            AxisInkActPos = task3.Result.GetValue();
+        }
+
+        #region 台面标定
+        [ObservableProperty]
+        private TableId _selectedTableId;
+
+        partial void OnSelectedTableIdChanged(TableId value)
+        {
+            if (value != CurrentTableId)
+            {
+                Step = -1;
+                IsShowNext = false;
+                Message = "台面与所选台面不一致，请旋转转台或重新选择";
+            }
+            else
+            {
+                Step = 0;
+                IsShowNext = true;
+                Message = "";
+            }
+            UpdateParam();
+        }
+
+        [ObservableProperty]
+        private TableId _currentTableId;
+        [ObservableProperty]
+        private List<bool> _actionsIsEnable = new List<bool> { true, false, false, false };
+
+        private void HeightValueChaned(object? sender, double e)
+        {
+            HeightValue = e;
+        }
+
+        [ObservableProperty]
+        private int _selectedOffsetIndex;
+        [ObservableProperty]
+        private int _selectedObjIndex;
+        partial void OnSelectedObjIndexChanged(int value)
+        {
+            UpdateParam();
+        }
+        [ObservableProperty]
+        private string _message;
+
+        [ObservableProperty]
+        private double _heightValue;
+        [ObservableProperty]
+        private double _heightTempValue;
+        [ObservableProperty]
+        private double _highMeasurePos;
+        [ObservableProperty]
+        private double _axisZPos;
+        [ObservableProperty]
+        private double _tableZero;
+        [ObservableProperty]
+        private List<List<LabelDataBase>> _calibrateResults = new List<List<LabelDataBase>>();
+        [ObservableProperty]
+        private List<LabelDataBase> _currentCalibrateResult = new List<LabelDataBase>();
+
+        [ObservableProperty]
+        private bool _isShowNext;
+
+        private int _step;
+        public int Step
+        {
+            get => _step;
+            set
+            {
+                for (int i = 0; i < ActionsIsEnable.Count; i++)
+                {
+                    ActionsIsEnable[i] = i <= value;
+                }
+                _step = value;
+                IsShowNext = value < 3;
+                OnPropertyChanged(nameof(ActionsIsEnable));
+            }
+        }
+        #endregion
+
+        #region 轴标定
+        [ObservableProperty]
+        private double _axisPrintActPos;
+        [ObservableProperty]
+        private double _axisScraperActPos;
+        [ObservableProperty]
+        private double _axisInkActPos;
+        [ObservableProperty]
+        private double _selectedPrintSpeed;
+        [ObservableProperty]
+        private double _selectedScraperSpeed;
+        [ObservableProperty]
+        private double _selectedInkSpeed;
+        [ObservableProperty]
+        private PrintParamSet _printParam = IPlatformService.Default.GetSingleton<GlobalService>().PrintParamSet;
+        [ObservableProperty]
+        private List<double> _speeds = [0.1, 1, 2, 5, 10];
+        #endregion
+
+        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>();
+        private System.Timers.Timer _timer;
+        private MotionController _motion = (IPlatformService.Default.GetSingleton<IMotionController>()) as MotionController;
+
+        public HeightMeasureViewModel()
+        {
+            #region 台面标定
+            var op = CalibrateResults.Read(path);
+            if (op.IsSuccess)
+            {
+                if (op.Content != null)
+                {
+                    CalibrateResults = op.Content;
+                    return;
+                }
+            }
+
+            List<LabelDataBase> ldbs;
+            foreach (var item in Enum.GetValues<TableId>())
+            {
+                ldbs = new List<LabelDataBase>();
+                ldbs.Add(new LabelData<string>("Obj", item.ToString()) { Description = "标定项", IsReadOnly = true });
+                ldbs.Add(new LabelData<double>("TableZero", 0) { Description = "台面零点", IsReadOnly = true });
+                ldbs.Add(new LabelData<double>("HeightValue", 0) { Description = "测高仪值" });
+                ldbs.Add(new LabelData<double>("AxisZPos", 0) { Description = "Z轴值" });
+                ldbs.Add(new LabelData<bool>("Finish", false) { Description = "标定状态" });
+                CalibrateResults.Add(ldbs);
+            }
+            ldbs =
+            [
+                new LabelData<string>("Obj", "Silk") { Description = "标定项", IsReadOnly = true },
+                new LabelData<double>("TableZero", 0) { Description = "台面零点", IsReadOnly = true },
+                new LabelData<double>("HeightValue", 0) { Description = "测高仪值" },
+                new LabelData<double>("AxisZPos", 0) { Description = "Z轴值" },
+                new LabelData<bool>("Finish", false) { Description = "标定状态" }
+            ];
+            CalibrateResults.Add(ldbs);
+            #endregion
+
+            _timer = new System.Timers.Timer();
+            _timer.Elapsed += _timer_Elapsed;
+            _timer.Interval = 300;
+            SelectedInkSpeed = Speeds[0];
+            SelectedScraperSpeed = Speeds[0];
+            SelectedPrintSpeed = Speeds[0];
+        }
+
+        #region 台面标定
+        /// <summary>
+        /// 更新当前标定结果
+        /// </summary>
+        public void UpdateParam()
+        {
+            if (SelectedObjIndex == 0)
+            {
+                CurrentCalibrateResult = CalibrateResults[(int)SelectedTableId];
+            }
+            else
+            {
+                CurrentCalibrateResult = CalibrateResults[4];
+            }
+        }
+
+        /// <summary>
+        /// 设置台面零点
+        /// </summary>
+        [RelayCommand]
+        public void SetHightTempValue() => HeightTempValue = HeightValue;
+
+        /// <summary>
+        /// 设置台面零点
+        /// </summary>
+        [RelayCommand]
+        public async Task MoveToHighMeasurePos()
+        {
+            await _motion.MoveToAxisPostion(EAxisName.PrintV, 5);
+        }
+
+        /// <summary>
+        /// 设置台面零点
+        /// </summary>
+        [RelayCommand]
+        public void SetTableZero()
+        {
+            Thread.Sleep(200);
+            
+            //写入到PLC
+            var tag = _plc.GetTagInfoByGroup("Print").FirstOrDefault();
+            int tableId = (int)SelectedTableId;
+            int index = 14 + tableId;
+            _plc.Write(tag.Members[index].TT, TableZero);
+
+            //保存到数据库
+            switch (SelectedTableId)
+            {
+                case TableId.A:
+                    _printParam.SilkPrintHeight_A = TableZero;
+                    break;
+                case TableId.B:
+                    _printParam.SilkPrintHeight_B = TableZero;
+                    break;
+                case TableId.C:
+                    _printParam.SilkPrintHeight_C = TableZero;
+                    break;
+                case TableId.D:
+                    _printParam.SilkPrintHeight_D = TableZero;
+                    break;
+            }
+            SqlSugarHelper.DB.Storageable(_printParam).ExecuteCommand();
+
+            ((LabelData<string>)CalibrateResults[tableId][0]).Data = SelectedTableId.ToString();
+            ((LabelData<double>)CalibrateResults[tableId][1]).Data = TableZero;
+            ((LabelData<double>)CalibrateResults[tableId][2]).Data = HeightValue;
+            ((LabelData<double>)CalibrateResults[tableId][3]).Data = AxisZPos;
+            ((LabelData<bool>)CalibrateResults[tableId][4]).Data = true;
+
+            bool flag = true;
+            for (int i = 0; i < 4; i++)
+            {
+                if (!((LabelData<bool>)CalibrateResults[i][4]).Data)
+                {
+                    flag = false;
+                    break;
+                }
+            }
+            if (flag)
+            {
+                double zeroMin = CalibrateResults.Select(o => ((LabelData<double>)o[1]).Data).Min();
+                double zeroMax = CalibrateResults.Select(o => ((LabelData<double>)o[1]).Data).Max();
+                double highMin = CalibrateResults.Select(o => ((LabelData<double>)o[2]).Data).Min();
+                double highMax = CalibrateResults.Select(o => ((LabelData<double>)o[2]).Data).Max();
+                var tableHighs = CalibrateResults.Where(o => ((LabelData<bool>)o[4]).Data).Select(o => ((LabelData<double>)o[2]).Data).ToList();
+                var average = tableHighs.Average();
+                if (zeroMax - zeroMin > 0.3 || highMax - highMin > 0.5)
+                {
+                    MessageBox.Show("台面高度差距过大");
+                }
+                ((LabelData<string>)CalibrateResults[4][0]).Data = "Slik";
+                ((LabelData<double>)CalibrateResults[4][1]).Data = TableZero;
+                ((LabelData<double>)CalibrateResults[4][2]).Data = average;
+                ((LabelData<double>)CalibrateResults[4][3]).Data = AxisZPos;
+                ((LabelData<bool>)CalibrateResults[4][4]).Data = true;
+            }
+            CalibrateResults.Write(path);
+        }
+
+        /// <summary>
+        /// 转台转动
+        /// </summary>
+        [RelayCommand]
+        public async Task TurntableActionAsync()
+        {
+            await _motion.RotateTableAsync();
+        }
+
+        [RelayCommand]
+        public void NextStep()
+        {
+            Step += 1;
+        }
+        #endregion
+
+        #region 轴标定
+        /// <summary>
+        /// 设置
+        /// </summary>
+        /// <param name="param"></param>
+        [RelayCommand]
+        public async void SetValue(object param)
+        {
+            if (!int.TryParse((string)param, out int num))
+            {
+                return;
+            }
+            switch (num)
+            {
+                case 1:
+                    PrintParam.StartPrintPos = AxisPrintActPos;
+                    break;
+                case 2:
+                    PrintParam.EndPrintPos = AxisPrintActPos;
+                    break;
+                case 3:
+                    PrintParam.ScraperTopHeight = AxisScraperActPos;
+                    break;
+                case 4:
+                    PrintParam.ScraperBottomHeight = AxisScraperActPos;
+                    break;
+                case 5:
+                    PrintParam.InkBladeTopHeight = AxisInkActPos;
+                    break;
+                case 6:
+                    PrintParam.InkBladeBottomHeight = AxisInkActPos;
+                    break;
+                default:
+                    break;
+            }
+        }
+        
+        public async Task Forward(string name, bool status)
+        {
+            switch (name)
+            {
+                case "PrintForward":
+                    if (status)
+                    {
+                        _motion.SetJogSpeed((int)EAxisName.PrintH, SelectedPrintSpeed);
+                    }
+                    await _motion.JogPositiveAsync((int)EAxisName.PrintH, status);
+                    break;
+                case "ScraperForward":
+                    if (status)
+                    {
+                        _motion.SetJogSpeed((int)EAxisName.Scraper, SelectedScraperSpeed);
+                    }
+                    await _motion.JogPositiveAsync((int)EAxisName.Scraper, status);
+                    break;
+                case "InkForward":
+                    if (status)
+                    {
+                        _motion.SetJogSpeed((int)EAxisName.Ink, SelectedInkSpeed);
+                    }
+                    await _motion.JogPositiveAsync((int)EAxisName.Ink, status);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        public async Task Back(string name, bool status)
+        {
+            switch (name)
+            {
+                case "PrintBack":
+                    if (status)
+                    {
+                        _motion.SetJogSpeed((int)EAxisName.PrintH, SelectedPrintSpeed);
+                    }
+                    await _motion.JogNegativeAsync((int)EAxisName.PrintH, status);
+                    break;
+                case "ScraperBack":
+                    if (status)
+                    {
+                        _motion.SetJogSpeed((int)EAxisName.Scraper, SelectedScraperSpeed);
+                    }
+                    await _motion.JogNegativeAsync((int)EAxisName.Scraper, status);
+                    break;
+                case "InkBack":
+                    if (status)
+                    {
+                        _motion.SetJogSpeed((int)EAxisName.Ink, SelectedInkSpeed);
+                    }
+                    await _motion.JogNegativeAsync((int)EAxisName.Ink, status);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// 下降
+        /// </summary>
+        [RelayCommand]
+        public void CylinderDescent()
+        {
+            IPlatformService.Default.ShowAlertMessage("未实现", Master.Core.AlertMessageType.Info);
+        }
+        #endregion
+
+
+        /// <summary>
+        /// 关闭窗口
+        /// </summary>
+        [RelayCommand]
+        public void Exit()
+        {
+            //关闭计时器
+            //关闭串口
+            HelperWindowModel.GetInstance().HideWindow();
+        }
     }
 }

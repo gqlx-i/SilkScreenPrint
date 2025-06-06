@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
@@ -19,6 +20,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class AnimationViewModel : ObservableRecipient
     {
         private IPLC _plc;
+        private MoveParameter _moveParameter;
         Timer _timer;
         [ObservableProperty]
         private List<ProductGroup> _inBeltProductInfo = new List<ProductGroup>();
@@ -52,7 +54,7 @@ namespace IModule.FDLPT.ViewModel
                 cellInfo.ProductRight.Status = (EProductStatus)Random.Shared.Next(4);
                 if (i < 2)
                 {
-                    cellInfo.Pos = $"CV{i}";
+                    cellInfo.Pos = $"CV{i+1}";
                     InBeltProductInfo.Insert(0, cellInfo);
                 }
                 else if (i > 1 && i < 6)
@@ -62,7 +64,7 @@ namespace IModule.FDLPT.ViewModel
                 }
                 else
                 {
-                    cellInfo.Pos = $"CV{i - 4}";
+                    cellInfo.Pos = $"CV{i - 3}";
                     OutBeltProductInfo.Insert(0, cellInfo);
                 }        
             }
@@ -107,26 +109,52 @@ namespace IModule.FDLPT.ViewModel
                 float[] datas = ((OPC)_plc).ReadArray<float>(tag.TT).GetValue();
                 if (datas == null)
                 {
+                    for (int k = 0; k < TableProductInfo.Count; k++)
+                    {
+                        TableProductInfo[k].Pos = "X";
+                    }
                     return;
                 }
-                int i = 0;
-                int j = InBeltProductInfo.Count - 1;
-                foreach (var item in InBeltProductInfo)
+                _moveParameter = SqlSugarHelper.DB.Queryable<MoveParameter>().Single();
+                if (_moveParameter != null && !_moveParameter.IsShowWaferId)
                 {
-                    InBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
-                    InBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                    InBeltProductInfo.ForEach(o =>
+                    {
+                        o.ProductLeft = new ProductItem();
+                        o.ProductRight = new ProductItem();
+                    });
+                    OutBeltProductInfo.ForEach(o =>
+                    {
+                        o.ProductLeft = new ProductItem();
+                        o.ProductRight = new ProductItem();
+                    });
+                    TableProductInfo.ForEach(o =>
+                    {
+                        o.ProductLeft = new ProductItem();
+                        o.ProductRight = new ProductItem();
+                    });
                 }
-                j = OutBeltProductInfo.Count - 1;
-                foreach (var item in OutBeltProductInfo)
+                else
                 {
-                    OutBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
-                    OutBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
-                }
-                j = 0;
-                foreach (var item in TableProductInfo)
-                {
-                    TableProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
-                    TableProductInfo[j++].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                    int i = 0;
+                    int j = InBeltProductInfo.Count - 1;
+                    foreach (var item in InBeltProductInfo)
+                    {
+                        InBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
+                        InBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                    }
+                    j = OutBeltProductInfo.Count - 1;
+                    foreach (var item in OutBeltProductInfo)
+                    {
+                        OutBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
+                        OutBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                    }
+                    j = 0;
+                    foreach (var item in TableProductInfo)
+                    {
+                        TableProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
+                        TableProductInfo[j++].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                    }
                 }
                 int pos = (int)datas[16];
                 for (int k = 0; k < TableProductInfo.Count; k++)
@@ -153,6 +181,8 @@ namespace IModule.FDLPT.ViewModel
         public void Unload()
         {
             _timer.Stop();
+            _timer.Elapsed -= _timer_Elapsed;
+            _timer.Dispose();
         }
     }
 }

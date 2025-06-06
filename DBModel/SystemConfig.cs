@@ -295,17 +295,6 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _isMonitorSilkGap, value);
         }
 
-        private bool _isSoftTrigger;
-        /// <summary>
-        /// 软触发
-        /// </summary>
-        [Display(Name = "软触发", GroupName = "PrintSetting")]
-        public bool IsSoftTrigger
-        {
-            get => _isSoftTrigger;
-            set => SetProperty(ref _isSoftTrigger, value);
-        }
-
         private bool _isConnectStove;
         /// <summary>
         /// 接炉子

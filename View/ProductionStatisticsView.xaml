@@ -22,7 +22,7 @@
             <StackPanel VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <hc:TimePicker Width="160" SelectedTime="{Binding StatisticsSetting.HandOverTime}" TimeFormat="HH:mm" hc:InfoElement.Title="早班交接时间:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TimePickerExtend}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="15, 2"/>
-                    <ComboBox Width="160" SelectedIndex="0" ItemsSource="{Binding IntervalList}" SelectedItem="{Binding StatisticsSetting.StatisticsInterval}" hc:InfoElement.Title="统计间隔(小时):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource ComboBoxExtend}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="15, 2"/>
+                    <ComboBox Width="160" ItemsSource="{Binding IntervalList}" SelectedItem="{Binding StatisticsSetting.StatisticsInterval}" hc:InfoElement.Title="统计间隔(小时):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource ComboBoxExtend}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="15, 2"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <TextBox Text="{Binding StatisticsSetting.ProductionNumber}" Width="160" IsReadOnly="True" hc:InfoElement.Title="印刷累计:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="15, 2"/>

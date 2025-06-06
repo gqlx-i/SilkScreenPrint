@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using IModule.FDLPT.CustomAttribute;
+using Master.Core.Module;
 
 namespace IModule.FDLPT.Common
 {

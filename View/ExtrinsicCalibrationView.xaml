@@ -52,10 +52,10 @@
                 <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CurrentExtrinsicData.CalibrationPoints}" AutoGenerateColumns="False" Margin="5">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="序号" Width="*" Binding="{Binding Index}"/>
-                        <DataGridTextColumn Header="像素坐标X" Width="*" Binding="{Binding PointRC.Row}"/>
-                        <DataGridTextColumn Header="像素坐标Y" Width="*" Binding="{Binding PointRC.Column}"/>
-                        <DataGridTextColumn Header="标定板坐标X" Width="*" Binding="{Binding PointXY.X}"/>
-                        <DataGridTextColumn Header="标定板坐标Y" Width="*" Binding="{Binding PointXY.Y}"/>
+                        <DataGridTextColumn Header="像素坐标Row" Width="3*" Binding="{Binding PointRC.Row}"/>
+                        <DataGridTextColumn Header="像素坐标Column" Width="3*" Binding="{Binding PointRC.Column}"/>
+                        <DataGridTextColumn Header="标定板坐标X" Width="2*" Binding="{Binding PointXY.X}"/>
+                        <DataGridTextColumn Header="标定板坐标Y" Width="2*" Binding="{Binding PointXY.Y}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </GroupBox>
@@ -68,13 +68,19 @@
                     <RowDefinition/>
                     <RowDefinition/>
                     <RowDefinition/>
+                    <RowDefinition/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Text="CamParam:"/>
                 <TextBox IsReadOnly="True" Grid.Row="0" Grid.Column="1" Text="{Binding CurrentIntrinsicData.CamParam, Converter={x:Static convert:Arry2StringConverter.Instance}, Mode=OneWay}" TextWrapping="Wrap" Margin="5,2"/>
+                
                 <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Text="Pose:"/>
-                <TextBox IsReadOnly="True" Grid.Row="1" Grid.Column="1" Text="{Binding CurrentTableData.Pose, Converter={x:Static convert:Arry2StringConverter.Instance}, Mode=OneWay}" TextWrapping="Wrap" Margin="5, 2"/>
-                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Text="HomMat2D:"/>
-                <Grid Grid.Row="2" Grid.Column="1">
+                <TextBox IsReadOnly="True" Grid.Row="1" Grid.Column="1" Text="{Binding CurrentExtrinsicData.Pose, Converter={x:Static convert:Arry2StringConverter.Instance}, Mode=OneWay}" TextWrapping="Wrap" Margin="5, 2"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Text="Error:"/>
+                <TextBox IsReadOnly="True" Grid.Row="2" Grid.Column="1" Text="{Binding Error, Converter={x:Static convert:Arry2StringConverter.Instance}, Mode=OneWay}" TextWrapping="Wrap" Margin="5, 2"/>
+                
+                <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Text="HomMat2D:"/>
+                <Grid Grid.Row="3" Grid.Column="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="6*"/>
                         <ColumnDefinition Width="*"/>
@@ -107,7 +113,7 @@
                             <ColumnDefinition Width="3*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="相机选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource CameraId}, Converter={StaticResource Enum2EnumDescription}}" SelectedIndex="0" SelectedItem="{Binding SelectedCameraId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Enum2EnumDescription}}" Margin="5"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource CameraId}, Converter={StaticResource Enum2EnumDescription}}" SelectedItem="{Binding SelectedCameraId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Enum2EnumDescription}}" Margin="5"/>
                     </Grid>
                 </StackPanel>
             </GroupBox>

@@ -2,6 +2,7 @@
 using IModule.FDLPT.ViewModel.Page;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace IModule.FDLPT.View.Page
 {
@@ -28,7 +29,7 @@ namespace IModule.FDLPT.View.Page
 
         private void HControl1_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindows[CameraId.Camera1] = (sender as HSmartWindowControlWPF).HalconWindow; 
+            ((HomeViewModel)DataContext).HWindows[CameraId.Camera1] = (sender as HSmartWindowControlWPF).HalconWindow;
         }
         private void HControl3_HInitWindow(object sender, EventArgs e)
         {

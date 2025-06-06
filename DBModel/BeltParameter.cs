@@ -16,209 +16,172 @@ namespace IModule.FDLPT.DBModel
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int Id { get; set; }
 
-        private double _cv1OutProductDistance;
+        private double _cv1AOutProductDistance;
         /// <summary>
-        /// CV1出片距离
+        /// CV1A侧出片距离
         /// </summary>
-        [Display(Name = "CV1出片距离")]
-        public double CV1OutProductDistance
+        [Display(Name = "CV1A侧出片距离")]
+        public double CV1AOutProductDistance
         {
-            get => _cv1OutProductDistance;
-            set => SetProperty(ref _cv1OutProductDistance, value);
+            get => _cv1AOutProductDistance;
+            set => SetProperty(ref _cv1AOutProductDistance, value);
         }
-        private double _cv1EndPosition;
+        private double _cv1AEndPosition;
         /// <summary>
-        /// CV1停片位置
+        /// CV1A侧停片位置
         /// </summary>
-        [Display(Name = "CV1停片位置")]
-        public double CV1EndPosition
+        [Display(Name = "CV1A侧停片位置")]
+        public double CV1AEndPosition
         {
-            get => _cv1EndPosition;
-            set => SetProperty(ref _cv1EndPosition, value);
-        }
-
-        private double _cv2InProductDistance;
-        /// <summary>
-        /// CV2进片距离
-        /// </summary>
-        [Display(Name = "CV2进片距离")]
-        public double CV2InProductDistance
-        {
-            get => _cv2InProductDistance;
-            set => SetProperty(ref _cv2InProductDistance, value);
-        }
-        private double _cv2OutProductDistance;
-        /// <summary>
-        /// CV2出片距离
-        /// </summary>
-        [Display(Name = "CV2出片距离")]
-        public double CV2OutProductDistance
-        {
-            get => _cv2OutProductDistance;
-            set => SetProperty(ref _cv2OutProductDistance, value);
-        }
-        private double _cv2EndPosition;
-        /// <summary>
-        /// CV2停片位置
-        /// </summary>
-        [Display(Name = "CV2停片位置")]
-        public double CV2EndPosition
-        {
-            get => _cv2EndPosition;
-            set => SetProperty(ref _cv2EndPosition, value);
+            get => _cv1AEndPosition;
+            set => SetProperty(ref _cv1AEndPosition, value);
         }
 
-        private double _cv3InProductDistance;
+        private double _cv1BOutProductDistance;
         /// <summary>
-        /// CV3进片距离
+        /// CV1B侧出片距离
         /// </summary>
-        [Display(Name = "CV3进片距离")]
-        public double CV3InProductDistance
+        [Display(Name = "CV1B侧出片距离")]
+        public double CV1BOutProductDistance
         {
-            get => _cv3InProductDistance;
-            set => SetProperty(ref _cv3InProductDistance, value);
+            get => _cv1BOutProductDistance;
+            set => SetProperty(ref _cv1BOutProductDistance, value);
         }
-        private double _cv3OutProductDistance;
+        private double _cv1BEndPosition;
         /// <summary>
-        /// CV3出片距离
+        /// CV1B侧停片位置
         /// </summary>
-        [Display(Name = "CV3出片距离")]
-        public double CV3OutProductDistance
+        [Display(Name = "CV1B侧停片位置")]
+        public double CV1BEndPosition
         {
-            get => _cv3OutProductDistance;
-            set => SetProperty(ref _cv3OutProductDistance, value);
-        }
-        private double _cv3EndPosition;
-        /// <summary>
-        /// CV3停片位置
-        /// </summary>
-        [Display(Name = "CV3停片位置")]
-        public double CV3EndPosition
-        {
-            get => _cv3EndPosition;
-            set => SetProperty(ref _cv3EndPosition, value);
-        }
-        private double _cv4InProductDistance;
-        /// <summary>
-        /// CV4进片距离
-        /// </summary>
-        [Display(Name = "CV4进片距离")]
-        public double CV4InProductDistance
-        {
-            get => _cv4InProductDistance;
-            set => SetProperty(ref _cv4InProductDistance, value);
-        }
-        private double _cv4OutProductDistance;
-        /// <summary>
-        /// CV4出片距离
-        /// </summary>
-        [Display(Name = "CV4出片距离")]
-        public double CV4OutProductDistance
-        {
-            get => _cv4OutProductDistance;
-            set => SetProperty(ref _cv4OutProductDistance, value);
-        }
-        private double _cv4EndPosition;
-        /// <summary>
-        /// CV4停片位置
-        /// </summary>
-        [Display(Name = "CV4停片位置")]
-        public double CV4EndPosition
-        {
-            get => _cv4EndPosition;
-            set => SetProperty(ref _cv4EndPosition, value);
-        }
-        private double _cv5InProductDistance;
-        /// <summary>
-        /// CV5进片距离
-        /// </summary>
-        [Display(Name = "CV5进片距离")]
-        public double CV5InProductDistance
-        {
-            get => _cv5InProductDistance;
-            set => SetProperty(ref _cv5InProductDistance, value);
-        }
-        private double _cv5OutProductDistance;
-        /// <summary>
-        /// CV5出片距离
-        /// </summary>
-        [Display(Name = "CV5出片距离")]
-        public double CV5OutProductDistance
-        {
-            get => _cv5OutProductDistance;
-            set => SetProperty(ref _cv5OutProductDistance, value);
-        }
-        private double _cv5EndPosition;
-        /// <summary>
-        /// CV5停片位置
-        /// </summary>
-        [Display(Name = "CV5停片位置")]
-        public double CV5EndPosition
-        {
-            get => _cv5EndPosition;
-            set => SetProperty(ref _cv5EndPosition, value);
-        }
-        private double _cv5WeighingTransDistance;
-        /// <summary>
-        /// CV5称重传送距离
-        /// </summary>
-        [Display(Name = "CV5称重传送距离")]
-        public double CV5WeighingTransDistance
-        {
-            get => _cv5WeighingTransDistance;
-            set => SetProperty(ref _cv5WeighingTransDistance, value);
-        }
-        private double _cv6InProductDistance;
-        /// <summary>
-        /// CV6进片距离
-        /// </summary>
-        [Display(Name = "CV6进片距离")]
-        public double CV6InProductDistance
-        {
-            get => _cv6InProductDistance;
-            set => SetProperty(ref _cv6InProductDistance, value);
-        }
-        private double _cv6OutProductDistance;
-        /// <summary>
-        /// CV6出片距离
-        /// </summary>
-        [Display(Name = "CV6出片距离")]
-        public double CV6OutProductDistance
-        {
-            get => _cv6OutProductDistance;
-            set => SetProperty(ref _cv6OutProductDistance, value);
-        }
-        private double _cv6EndPosition;
-        /// <summary>
-        /// CV6停片位置
-        /// </summary>
-        [Display(Name = "CV6停片位置")]
-        public double CV6EndPosition
-        {
-            get => _cv6EndPosition;
-            set => SetProperty(ref _cv6EndPosition, value);
-        }
-        private double _cv6WeighingEndPosition;
-        /// <summary>
-        /// CV6称重停片位置
-        /// </summary>
-        [Display(Name = "CV6称重停片位置")]
-        public double CV6WeighingEndPosition
-        {
-            get => _cv6WeighingEndPosition;
-            set => SetProperty(ref _cv6WeighingEndPosition, value);
-        }
-        private double _cv6WeighingTransDistance;
-        /// <summary>
-        /// CV6称重传送距离
-        /// </summary>
-        [Display(Name = "CV6称重传送距离")]
-        public double CV6WeighingTransDistance
-        {
-            get => _cv6WeighingTransDistance;
-            set => SetProperty(ref _cv6WeighingTransDistance, value);
+            get => _cv1BEndPosition;
+            set => SetProperty(ref _cv1BEndPosition, value);
         }
 
+        private double _cv2AOutProductDistance;
+        /// <summary>
+        /// CV2A侧出片距离
+        /// </summary>
+        [Display(Name = "CV2A侧出片距离")]
+        public double CV2AOutProductDistance
+        {
+            get => _cv2AOutProductDistance;
+            set => SetProperty(ref _cv2AOutProductDistance, value);
+        }
+        private double _cv2AEndPosition;
+        /// <summary>
+        /// CV2A侧停片位置
+        /// </summary>
+        [Display(Name = "CV2A侧停片位置")]
+        public double CV2AEndPosition
+        {
+            get => _cv2AEndPosition;
+            set => SetProperty(ref _cv2AEndPosition, value);
+        }
+
+        private double _cv2BOutProductDistance;
+        /// <summary>
+        /// CV2B侧出片距离
+        /// </summary>
+        [Display(Name = "CV2B侧出片距离")]
+        public double CV2BOutProductDistance
+        {
+            get => _cv2BOutProductDistance;
+            set => SetProperty(ref _cv2BOutProductDistance, value);
+        }
+        private double _cv2BEndPosition;
+        /// <summary>
+        /// CV2B侧停片位置
+        /// </summary>
+        [Display(Name = "CV2B侧停片位置")]
+        public double CV2BEndPosition
+        {
+            get => _cv2BEndPosition;
+            set => SetProperty(ref _cv2BEndPosition, value);
+        }
+        private double _cv3AOutProductDistance;
+        /// <summary>
+        /// CV3A侧出片距离
+        /// </summary>
+        [Display(Name = "CV3A侧出片距离")]
+        public double CV3AOutProductDistance
+        {
+            get => _cv3AOutProductDistance;
+            set => SetProperty(ref _cv3AOutProductDistance, value);
+        }
+        private double _cv3AEndPosition;
+        /// <summary>
+        /// CV3A侧停片位置
+        /// </summary>
+        [Display(Name = "CV3A侧停片位置")]
+        public double CV3AEndPosition
+        {
+            get => _cv3AEndPosition;
+            set => SetProperty(ref _cv3AEndPosition, value);
+        }
+
+        private double _cv3BOutProductDistance;
+        /// <summary>
+        /// CV3B侧出片距离
+        /// </summary>
+        [Display(Name = "CV3B侧出片距离")]
+        public double CV3BOutProductDistance
+        {
+            get => _cv3BOutProductDistance;
+            set => SetProperty(ref _cv3BOutProductDistance, value);
+        }
+        private double _cv3BEndPosition;
+        /// <summary>
+        /// CV3B侧停片位置
+        /// </summary>
+        [Display(Name = "CV3B侧停片位置")]
+        public double CV3BEndPosition
+        {
+            get => _cv3BEndPosition;
+            set => SetProperty(ref _cv3BEndPosition, value);
+        }
+
+        private double _cv4AOutProductDistance;
+        /// <summary>
+        /// CV4A侧出片距离
+        /// </summary>
+        [Display(Name = "CV4A侧出片距离")]
+        public double CV4AOutProductDistance
+        {
+            get => _cv4AOutProductDistance;
+            set => SetProperty(ref _cv4AOutProductDistance, value);
+        }
+        private double _cv4AEndPosition;
+        /// <summary>
+        /// CV4A侧停片位置
+        /// </summary>
+        [Display(Name = "CV4A侧停片位置")]
+        public double CV4AEndPosition
+        {
+            get => _cv4AEndPosition;
+            set => SetProperty(ref _cv4AEndPosition, value);
+        }
+
+        private double _cv4BOutProductDistance;
+        /// <summary>
+        /// CV4B侧出片距离
+        /// </summary>
+        [Display(Name = "CV4B侧出片距离")]
+        public double CV4BOutProductDistance
+        {
+            get => _cv4BOutProductDistance;
+            set => SetProperty(ref _cv4BOutProductDistance, value);
+        }
+        private double _cv4BEndPosition;
+        /// <summary>
+        /// CV4B侧停片位置
+        /// </summary>
+        [Display(Name = "CV4B侧停片位置")]
+        public double CV4BEndPosition
+        {
+            get => _cv4BEndPosition;
+            set => SetProperty(ref _cv4BEndPosition, value);
+        }
         private double _cvTransSpeed;
         /// <summary>
         /// 皮带传送速度
@@ -228,6 +191,16 @@ namespace IModule.FDLPT.DBModel
         {
             get => _cvTransSpeed;
             set => SetProperty(ref _cvTransSpeed, value);
+        }
+        private double _cvStopSpeed;
+        /// <summary>
+        /// 皮带停片速度
+        /// </summary>
+        [Display(Name = "皮带停片速度")]
+        public double CVStopSpeed
+        {
+            get => _cvStopSpeed;
+            set => SetProperty(ref _cvStopSpeed, value);
         }
         private double _cvTransAcceleration;
         /// <summary>

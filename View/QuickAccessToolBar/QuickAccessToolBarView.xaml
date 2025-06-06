@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:hc="https://handyorg.github.io/handycontrol"
     xmlns:local="clr-namespace:IModule.FDLPT.View.QuickAccessToolBar"
+    xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
     xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel.QuickAccessToolBar"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Height="30"
@@ -13,6 +14,8 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
+        <Button Content="视觉调试模式" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Foreground="{Binding IsDebug, Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" Command="{Binding SwitchDebugCommand}"/>
+        <Button Content="视觉文件重载" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding ReloadCommand}"/>
         <Button Content="测试" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding TestCommand}"/>
         <Button Content="运行目录" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding OpenBaseDirectoryCommand}"/>
         <Button Content="日志" Margin="10,0" Style="{StaticResource QuickAccessToolBarButtonStyle}" Command="{Binding OpenLogWindowCommand}"/>

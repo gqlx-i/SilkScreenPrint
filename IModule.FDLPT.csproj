@@ -32,7 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Camera\DaHuaCamera.cs" />
     <Compile Remove="Class1.cs" />
+    <Compile Remove="PLC\EIP.cs" />
     <Compile Remove="PLC\ModbusTcp.cs" />
   </ItemGroup>
 
@@ -80,6 +82,7 @@
   <ItemGroup>
     <Folder Include="Assets\Fonts\" />
     <Folder Include="Assets\Images\" />
+    <Folder Include="Camera\" />
   </ItemGroup>
 
   <ItemGroup>

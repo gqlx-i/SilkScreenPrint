@@ -1,10 +1,15 @@
-﻿using IModule.FDLPT.Model;
+﻿using HandyControl.Controls;
+using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
+using IModule.FDLPT.Model;
+using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text;
@@ -39,12 +44,12 @@ namespace IModule.FDLPT.Common
 
         public CameraCalibrationData()
         {
-            IntrinsicDatas = new Dictionary<CameraId, IntrinsicData>();
-            CamToRotateCalibration = new RotateCalibrationData() { CameraId = CameraId.Camera4 };
-            CamToNineCalibration = new NineCalibrationData() { CameraId = CameraId.Camera4 };
-            CamToTableCalibration = new Dictionary<TableId, TableData>();
-            TableBenchmarkTeachingData = new Dictionary<TableId, TableBenchmarkTeachingData>();
-            InitializeSystem();
+            //InitializeSystem();
+            IntrinsicDatas = LoadParameter<Dictionary<CameraId, IntrinsicData>>("IntrinsicCalibrationData.json") ?? new Dictionary<CameraId, IntrinsicData>();
+            CamToRotateCalibration = LoadParameter<RotateCalibrationData>("RotateCalibrationData.json") ?? new RotateCalibrationData() { CameraId = CameraId.Camera4 };
+            CamToNineCalibration = LoadParameter<NineCalibrationData>("NineCalibrationData.json") ?? new NineCalibrationData() { CameraId = CameraId.Camera4 };
+            CamToTableCalibration = LoadParameter<Dictionary<TableId, TableData>>("ExtrinsicCalibrationData.json") ?? new Dictionary<TableId, TableData>();
+            TableBenchmarkTeachingData = LoadParameter<Dictionary<TableId, TableBenchmarkTeachingData>>("BenchmarkTeachingData.json") ?? new Dictionary<TableId, TableBenchmarkTeachingData>();
         }
 
         private void InitializeSystem()
@@ -61,6 +66,30 @@ namespace IModule.FDLPT.Common
                 {
                     IntrinsicDatas[cam] = new IntrinsicData();
                 }
+            }
+        }
+
+        public T LoadParameter<T>(string file)
+        {
+            try
+            {
+                file = Path.Combine(CommonInfo.CalibrationFileDirectory, file);
+                // 确保calibration文件夹存在
+                if (!File.Exists(file))
+                {
+                    //MessageBox.Show("没有历史数据，请先保存数据。");
+                    return default;
+                }
+
+                // 读取并反序列化数据
+                var jsonData = File.ReadAllText(file);
+                return JsonConvert.DeserializeObject<T>(jsonData);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"加载失败: {ex.Message}");
+                LogManager.GetInstance().Log(ELogType.Error, $"加载失败: {ex.Message}");
+                return default;
             }
         }
     }
@@ -259,8 +288,39 @@ namespace IModule.FDLPT.Common
             private set => Result = value;
         }
         HTuple? hResult;
+        
+        public TableData(TableId tableId)
+        {
+            TableId = tableId;
+            CameraExtrinsicDatas = new ObservableCollection<ExtrinsicCalibrationData>();
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera1));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera3));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera4));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera5));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera7));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera9));
+        }
+    }
 
-
+    /// <summary>
+    /// 相机外参标定数据
+    /// </summary>
+    public partial class ExtrinsicCalibrationData : CALDataBase
+    {
+        /// <summary>
+        /// 清除标定数据
+        /// </summary>
+        public override void ClearCalData()
+        {
+            base.ClearCalData();
+            Pose = new object[0];
+            Error = 0;
+        }
+        public TableId TableId { get; set; }
+        public TableSide TableSide { get; set; }
+        public CameraId CameraId { get; set; }
+        [ObservableProperty]
+        private double _error;
         /// <summary>
         /// Pose
         /// </summary>
@@ -292,39 +352,6 @@ namespace IModule.FDLPT.Common
             private set => Pose = value?.ToOArr();
         }
         HTuple? hPose = new();
-        public TableData()
-        {
-
-        }
-        public TableData(TableId tableId)
-        {
-            TableId = tableId;
-            CameraExtrinsicDatas = new ObservableCollection<ExtrinsicCalibrationData>();
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera1));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera3));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera4));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera5));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera7));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera9));
-        }
-    }
-
-    /// <summary>
-    /// 相机外参标定数据
-    /// </summary>
-    public class ExtrinsicCalibrationData : CALDataBase
-    {
-        /// <summary>
-        /// 清除标定数据
-        /// </summary>
-        public override void ClearCalData()
-        {
-            base.ClearCalData();
-        }
-        public TableId TableId { get; set; }
-        public TableSide TableSide { get; set; }
-        public CameraId CameraId { get; set; }
-        public double ReprojectionError { get; set; }
 
         public ExtrinsicCalibrationData()
         {

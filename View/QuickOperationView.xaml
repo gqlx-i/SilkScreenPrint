@@ -11,11 +11,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
-        <convert:Bool2IconConverter x:Key="Bool2IconConverter"
+        <convert:Bool2IconExtensionConverter x:Key="Bool2IconExtensionConverter"
                                     TrueValue="M511.5 1023C229.006 1023 0 793.994 0 511.5S229.006 0 511.5 0 1023 229.006 1023 511.5 793.994 1023 511.5 1023zM844 286c-15.753-15.745-38.394-18.644-50.57-6.474l-380.173 380-138.5-138.433c-14.818-14.812-37.147-16.506-49.874-3.785l-5.377 5.374c-12.727 12.722-11.032 35.041 3.786 49.853L390.543 739.7c14.819 14.812 37.148 16.506 49.875 3.785l2.286-2.284a24.788 24.788 0 0 0 8.447-5.51L850.48 336.547c12.176-12.17 9.276-34.801-6.48-50.547z"
                                     FalseValue="M512 51.2c-253.952 0-460.8 206.848-460.8 460.8s206.848 460.8 460.8 460.8S972.8 765.952 972.8 512s-206.848-460.8-460.8-460.8zM747.52 532.48h-450.56c-12.288 0-20.48-8.192-20.48-20.48s8.192-20.48 20.48-20.48h450.56c12.288 0 20.48 8.192 20.48 20.48s-8.192 20.48-20.48 20.48z"/>
-        <convert:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
-        <convert:Bool2TextConverter x:Key="Bool2TextConverter"/>
+        <convert:Bool2TextExtensionConverter x:Key="Bool2TextExtensionConverter"/>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:QuickOperationViewModel/>
@@ -75,9 +74,9 @@
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="75" Width="75">
-                        <Path Fill="{Binding IsNeedProduct,Converter={StaticResource Bool2ColorConverter}}" Stretch="Uniform" Data="{Binding IsNeedProduct,Converter={StaticResource Bool2IconConverter}}"/>
+                        <Path Fill="{Binding IsNeedProduct,Converter={x:Static convert:Bool2ColorConverter.Instance}}" Stretch="Uniform" Data="{Binding IsNeedProduct,Converter={StaticResource Bool2IconExtensionConverter}}"/>
                     </Viewbox>
-                    <TextBlock Text="{Binding IsNeedProduct,Converter={StaticResource Bool2TextConverter},StringFormat={}{0}进片}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding IsNeedProduct,Converter={StaticResource Bool2TextExtensionConverter},StringFormat={}{0}进片}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Button.Content>
         </Button>

@@ -23,6 +23,10 @@
         <vm:BenchmarkTeachingViewModel/>
     </UserControl.DataContext>
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="80"/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
             <ColumnDefinition Width="300"/>
@@ -56,8 +60,8 @@
                         <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas}" AutoGenerateColumns="False" Margin="5">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="相机Id" Width="*" Binding="{Binding CameraId, Converter={StaticResource Enum2EnumDescription}}"/>
-                                <DataGridTextColumn Header="像素坐标X" Width="*" Binding="{Binding BasePosition.Row}"/>
-                                <DataGridTextColumn Header="像素坐标Y" Width="*" Binding="{Binding BasePosition.Column}"/>
+                                <DataGridTextColumn Header="像素坐标Row" Width="*" Binding="{Binding BasePosition.Row}"/>
+                                <DataGridTextColumn Header="像素坐标Column" Width="*" Binding="{Binding BasePosition.Column}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </GroupBox>
@@ -94,5 +98,8 @@
                 </UniformGrid>
             </GroupBox>
         </Grid>
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Margin="10, 5" Width="100" Height="40"/>
+        </StackPanel>
     </Grid>
 </UserControl>

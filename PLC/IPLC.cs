@@ -17,9 +17,9 @@ namespace IModule.FDLPT.PLC
         /// 设备状态改变后触发事件
         /// </summary>
         public event Action<string, MachineConnectStatus>? ConnectStatusChanged;
-        public Dictionary<string, PlcTag> PLCHashTable { get; set; }
+        public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
         public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
-        public Task<OperateResult> ConnectServer();
+        public OperateResult ConnectServer();
         public OperateResult ConnectClose();
         public OperateResult<T> Read<T>(string address, int priority = 1);
         public Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1);

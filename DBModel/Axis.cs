@@ -47,6 +47,15 @@ namespace IModule.FDLPT.DBModel
             get => _currentPosition;
             set => SetProperty(ref _currentPosition, value);
         }
+        private double _currentSpeed;
+        /// <summary>
+        /// 轴当前速度
+        /// </summary>
+        public double CurrentSpeed
+        {
+            get => _currentSpeed;
+            set => SetProperty(ref _currentSpeed, value);
+        }
         private double _absolutePositon;
         /// <summary>
         /// 绝对位置

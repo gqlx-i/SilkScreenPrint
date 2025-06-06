@@ -21,7 +21,7 @@ namespace IModule.FDLPT.Instrument
         public override string TestCommand { get; set; } = "SR,01,519\r\n";
 
         private byte[] readBytes;
-        public EventHandler<double> ValueChaned;
+        public event EventHandler<double> ValueChaned;
 
 
         public Altimeter()

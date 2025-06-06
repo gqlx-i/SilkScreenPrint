@@ -1,8 +1,10 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.CustomAttribute;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.ViewModel;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,6 +31,14 @@ namespace IModule.FDLPT.View
         public AxisControlView()
         {
             InitializeComponent();
+        }
+        private async void PJog_IsMouseCapturedChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            await ((AxisControlViewModel)DataContext).JogPositive((bool)e.NewValue);
+        }
+        private async void NJog_IsMouseCapturedChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            await ((AxisControlViewModel)DataContext).JogNegative((bool)e.NewValue);
         }
     }
 }

@@ -1,123 +1,128 @@
 ﻿using HandyControl.Tools.Extension;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
+using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
+using LiveChartsCore.SkiaSharpView;
 using Master.Core.Extensions;
+using Master.Core.Module;
+using Microsoft.IdentityModel.Logging;
 using SqlSugar;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Timers;
 using System.Windows;
+using Axis = IModule.FDLPT.DBModel.Axis;
+using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class AxisControlViewModel : ObservableRecipient
+    public partial class AxisControlViewModel : ObservableRecipient, IHandle
     {
         [ObservableProperty]
         private List<Axis> _axes;
 
         [ObservableProperty]
         private Axis _selectedAxis;
-        private MotionController _motionController;
+
+        Timer _timer;
+        private MotionController _motionController = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
 
         public AxisControlViewModel()
         {
-            //禁止在构造函数中初始化AxisPositions（子集合）,否则导航查询拿不到子集合。
-            //为了使用ObservableCollection,必须加ToList();
-            Axes = SqlSugarHelper.DB.Queryable<Axis>().Includes(t => t.AxisPositions.ToList()).ToList();
-            //Axes = SqlSugarHelper.DB.Queryable<Axis>().ToList();
-            //foreach (Axis axis in Axes)
-            //{
-            //    var positions = SqlSugarHelper.DB.Queryable<AxisPosition>().Where(o => o.AxisId == axis.AxisId).ToList();
-            //    axis.AxisPositions = new ObservableCollection<AxisPosition>(positions);
-            //}
-            //当查询到的集合与现有轴数量不符时重新添加轴
-            if (Axes.Count != Enum.GetValues<EAxisName>().Length)
-            {
-                Axes = new List<Axis>();
-                //清空表
-                SqlSugarHelper.DB.DbMaintenance.TruncateTable("Axis");
-                SqlSugarHelper.DB.DbMaintenance.TruncateTable("AxisPosition");
-                foreach (var item in Enum.GetValues<EAxisName>())
-                {
-                    Axis axis = new Axis();
-                    axis.AxisPositions = new ObservableCollection<AxisPosition>();
-                    axis.AxisId = (int)item;
-                    axis.AxisName = item.GetDescription();
-                    AxisPosition position = new AxisPosition();
-                    position.AxisId = (int)item;
-                    position.Id = (int)item * 10000;
-                    position.Name = "原点偏移";
-                    position.IsInPosition = true;
-                    axis.AxisPositions.Add(position);
-                    Axes.Add(axis);
-                }
-                //为了使用ObservableCollection所以不使用导航查询，因为ObservableCollection会找不到主键(更新到5.1.4.188-preview11后可用)
-                SqlSugarHelper.DB.InsertNav<Axis>(Axes).Include(z => z.AxisPositions.ToList()).ExecuteCommand();
-                //SqlSugarHelper.DB.Insertable(Axes).ExecuteCommand();
-                //foreach (var item in Axes)
-                //{
-                //    SqlSugarHelper.DB.Insertable<AxisPosition>(item.AxisPositions).ExecuteCommand();
-                //}
-            }
+            Axes = IPlatformService.Default.GetSingleton<GlobalService>().Axes;
+            _timer = new Timer();
+            _timer.Interval = 1000 * 1;
+            _timer.Elapsed += _timer_Elapsed;
         }
 
         #region Command Binding
         [RelayCommand]
         public void Enable()
         {
-            _motionController.EnableAsync(SelectedAxis.AxisId);
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            _motionController.Enable(SelectedAxis.AxisId);
         }
         [RelayCommand]
         public void Disable()
         {
-            _motionController.DisableAsync(SelectedAxis.AxisId);
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            _motionController.Disable(SelectedAxis.AxisId);
         }
         [RelayCommand]
         public void Home()
         {
-            _motionController.HomeAsync(SelectedAxis.AxisId);
+            _motionController.Home(SelectedAxis.AxisId);
+        }
+        [RelayCommand]
+        public void Reset()
+        {
+            _motionController.Reset(SelectedAxis.AxisId);
         }
         [RelayCommand]
         public void Stop()
         {
-            _motionController.StopAsync(SelectedAxis.AxisId);
+            _motionController.Stop(SelectedAxis.AxisId);
+        }
+        public async Task JogPositive(bool status)
+        {
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            if (status)
+            {
+                _motionController.SetJogSpeed(SelectedAxis.AxisId, SelectedAxis.JogSpeed);
+            }
+            await _motionController.JogPositiveAsync(SelectedAxis.AxisId, status);
+        }
+        public async Task JogNegative(bool status)
+        {
+            if (status)
+            {
+                _motionController.SetJogSpeed(SelectedAxis.AxisId, SelectedAxis.JogSpeed);
+            }
+            await _motionController.JogNegativeAsync(SelectedAxis.AxisId, status);
         }
         [RelayCommand]
-        public void JogPositive()
+        public async Task AbsoluteMove()
         {
-            _motionController.JogPositiveAsync(SelectedAxis.AxisId, SelectedAxis.JogSpeed);
+            await _motionController.AbsoluteMove(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
-        public void JogNegative()
+        public async Task RelativeMove()
         {
-            _motionController.JogNegativeAsync(SelectedAxis.AxisId, SelectedAxis.JogSpeed);
+            await _motionController.RelativeMove(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
-        public void AbsoluteMove()
+        public async Task MoveToPosition()
         {
-            _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed);
-        }
-        [RelayCommand]
-        public void RelativeMove()
-        {
-            _motionController.RelativeMoveAsync(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
-        }
-        [RelayCommand]
-        public void MoveToPosition()
-        {
-            _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.SelectedAxisPosition.Position, SelectedAxis.SelectedAxisPosition.Velocity);
+            var id = SelectedAxis.SelectedAxisPosition.Id % (SelectedAxis.AxisId * 10000);
+            await _motionController.AbsoluteMove(SelectedAxis.AxisId, SelectedAxis.SelectedAxisPosition.Position, SelectedAxis.SelectedAxisPosition.Velocity, (short)id);
         }
 
         [RelayCommand]
-        public async void AddPositionAsync()
+        public async Task AddPositionAsync()
         {
 
             var axisPosition = new AxisPosition()
@@ -136,8 +141,13 @@ namespace IModule.FDLPT.ViewModel
             }
         }
         [RelayCommand]
-        public async void ModifyPositionAsync()
+        public async Task ModifyPositionAsync()
         {
+            if (SelectedAxis == null || SelectedAxis.SelectedAxisPosition == null)
+            {
+                MessageBox.Show("请先选中轴或点位");
+                return;
+            }
             var axisPosition = new AxisPosition()
             {
                 Id = SelectedAxis.SelectedAxisPosition.Id,
@@ -177,6 +187,58 @@ namespace IModule.FDLPT.ViewModel
         public void Exit()
         {
             HelperWindowModel.GetInstance().HideWindow();
+        }
+
+        public void Load()
+        {
+            _timer.Start();
+        }
+
+        private async void _timer_Elapsed(object? sender, ElapsedEventArgs e)
+        {
+            try
+            {
+                //Stopwatch sw = new Stopwatch();
+                //sw.Start();
+                foreach (var item in Axes)
+                {
+                    //使能状态
+                    var enable = _motionController.GetIsEnabledAsync(item.AxisId);
+
+                    //正负限位状态
+                    var status = _motionController.GetLimitStatusAsync(item.AxisId);
+
+                    //回零状态
+                    //解析轴参数中的homed
+                    var homed = _motionController.GetIsHomedAsync(item.AxisId);
+
+                    //当前位置
+                    var pos = _motionController.GetCurrentPositionAsync(item.AxisId);
+
+                    //当前速度
+                    var speed = _motionController.GetCururentSpeedAsync(item.AxisId);
+
+                    await Task.WhenAll(enable, status, homed, pos, speed).WaitAsync(TimeSpan.FromMilliseconds(800));
+
+                    item.IsEnabled = enable.Result.GetValue();
+                    item.IsHomed = homed.Result.GetValue();
+                    item.IsPositiveLimit = status.Result.Content2;
+                    item.IsNegativeLimit = status.Result.Content1;
+                    item.CurrentPosition = pos.Result.GetValue();
+                    item.CurrentSpeed = speed.Result.GetValue();
+                }
+                //sw.Stop();
+                //Debug.WriteLine(sw.ElapsedMilliseconds);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().LogError(ex.Message);
+            }
+        }
+
+        public void Unload()
+        {
+            _timer.Stop();
         }
         #endregion
     }

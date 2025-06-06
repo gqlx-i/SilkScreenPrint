@@ -1,9 +1,16 @@
 ﻿using HandyControl.Controls;
+using HandyControl.Tools.Extension;
 using IModule.FDLPT.Common;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Master.Core;
+using MathNet.Numerics;
+using Microsoft.IdentityModel.Logging;
+using NPOI.SS.Formula.Functions;
 using System.Data.Common;
 using System.Drawing;
+using System.IO;
+using WindowsFormsApp3;
 
 namespace IModule.FDLPT.Vision
 {
@@ -13,7 +20,6 @@ namespace IModule.FDLPT.Vision
         public VisionHelper()
         {
             //初始化视觉引擎
-            HalconSourceCode.init_project();
         }
 
         public async Task<OperateResult<HPointXY>> DetectMarkAsync(HImage start_image, HImage end_image, TableSide side)
@@ -44,7 +50,18 @@ namespace IModule.FDLPT.Vision
             };
             return p;
         }
-        
+        public void Init()
+        {
+            try
+            {
+                HDevEngineHelpers.Load(typeof(HalconSourceCode));
+                HDevEngineHelpers.SetDebugMode(false);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().LogError(ex.Message);
+            }
+        }
 
         /// <summary>
         /// 计算旋转中心
@@ -55,17 +72,28 @@ namespace IModule.FDLPT.Vision
         /// <param name="distances">像素点到圆心距离</param>
         /// <param name="angles">相邻两个像素点到圆心连线的夹角</param>
         /// <returns>旋转中心</returns>
-        public OperateResult<HPointRC> CalRotateCenter(List<double?> rows, List<double?> columns, out HTuple radius, out HTuple distances, out HTuple angles)
+        public OperateResult<HPointRC> CalRotateCenter(double[] rows, double[] columns, out HTuple radius, out HTuple distances, out HTuple angles)
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
-            HalconSourceCode.cal_rotate_center(new HTuple(rows), new HTuple(columns), out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out angles);
-            if (centerRow.Length == 0)
+            radius = null;
+            distances = null;
+            angles = null;
+            try
             {
-                op.SetFailure("计算旋转中心失败");
+                HalconSourceCode.cal_rotate_center(new HTuple(rows), new HTuple(columns), out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out angles);
+                if (centerRow.Length == 0)
+                {
+                    op.SetFailure("计算旋转中心失败");
+                    return op;
+                }
+                op.Content = new HPointRC(centerRow.D, centerColumn.D);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = new HPointRC(centerRow.D, centerColumn.D);
             return op;
         }
 
@@ -79,17 +107,26 @@ namespace IModule.FDLPT.Vision
         /// <param name="columns">像素坐标Column</param>
         /// <param name="error">误差</param>
         /// <returns>位姿</returns>
-        public OperateResult<object[]> CalculatePose(HTuple camParam, List<double?> worldXs, List<double?> worldYs, List<double?> rows, List<double?> columns, out HTuple error)
+        public OperateResult<object[]> CalculatePose(HTuple camParam, double[] worldXs, double[] worldYs, double[] rows, double[] columns, out HTuple error)
         {
             OperateResult<object[]> op = new OperateResult<object[]>();
             op.IsSuccess = true;
-            HalconSourceCode.cal_camera_pose(camParam, new HTuple(worldXs), new HTuple(worldYs), new HTuple(rows), new HTuple(columns), out HTuple pose, out error);
-            if (pose.Length == 0)
+            error = null;
+            try
             {
-                op.SetFailure("计算Pose失败");
+                HalconSourceCode.cal_camera_pose(camParam, new HTuple(worldXs), new HTuple(worldYs), new HTuple(rows), new HTuple(columns), out HTuple pose, out error);
+                if (pose.Length == 0)
+                {
+                    op.SetFailure("计算Pose失败");
+                    return op;
+                }
+                op.Content = pose.ToOArr();
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = pose.ToOArr();
             return op;
         }
 
@@ -103,37 +140,53 @@ namespace IModule.FDLPT.Vision
         /// <param name="camParam">内参</param>
         /// <param name="pose">位姿</param>
         /// <returns>HomMat2D</returns>
-        public OperateResult<double[]> CalculateHomMat2D(List<double?> xs, List<double?> ys, List<double?> rows, List<double?> columns, HTuple camParam, HTuple pose)
+        public OperateResult<double[]> CalculateHomMat2D(double[] xs, double[] ys, double[] rows, double[] columns, HTuple camParam, HTuple pose)
         {
             OperateResult<double[]> op = new OperateResult<double[]>();
             op.IsSuccess = true;
-            HalconSourceCode.cal_calib_axis_homMat2d(new HTuple(xs), new HTuple(ys), new HTuple(rows), new HTuple(columns), camParam, pose, out HTuple homMat2D, out HTuple message);
-            if (homMat2D.Length == 0)
+            try
             {
-                op.SetFailure("计算HomMat2D失败");
+                HalconSourceCode.cal_calib_axis_homMat2d(new HTuple(xs), new HTuple(ys), new HTuple(rows), new HTuple(columns), camParam, pose, out HTuple homMat2D, out HTuple message);
+                if (homMat2D.Length == 0)
+                {
+                    op.SetFailure("计算HomMat2D失败");
+                    return op;
+                }
+                op.Content = homMat2D.ToDArr();
+                op.Message = message;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = homMat2D.ToDArr();
-            op.Message = message;
             return op;
         }
 
-        public OperateResult<HPointXY> CalOffsetAngle(List<double?> baseRows, List<double?> baseColumns, List<double?> curRows, List<double?> curColumns,
-            HTuple camParams, HTuple poses, HPointRC rotateCenter, HTuple bottomCamParam, HTuple bottomPose, HTuple homMat2D)
+        public OperateResult<HPointXY> CalOffsetAngle(double[] baseRows, double[] baseColumns, double[] curRows, double[] curColumns,
+            HTupleVector camParams, HTupleVector poses, HPointRC rotateCenter, HTuple homMat2D)
         {
             OperateResult<HPointXY> op = new OperateResult<HPointXY>();
             op.IsSuccess = true;
-            HalconSourceCode.cal_offset_angle(new HTuple(baseRows), new HTuple(baseColumns), new HTuple(curRows), new HTuple(curColumns), camParams, poses,
-                rotateCenter.HRow, rotateCenter.HColumn, bottomCamParam, bottomPose, homMat2D, out HTuple x, out HTuple y, out HTuple angle, out HTuple info);
-
-            if (!op.IsSuccess)
+            try
             {
-                op.SetFailure("计算偏移失败");
+                HalconSourceCode.cal_offset_angle(new HTuple(baseRows), new HTuple(baseColumns), new HTuple(curRows), new HTuple(curColumns), camParams, poses,
+                rotateCenter.HRow, rotateCenter.HColumn, homMat2D, out HTuple x, out HTuple y, out HTuple angle, out HTuple info);
+
+                if (x.Length == 0)
+                {
+                    op.SetFailure("计算偏移失败");
+                    return op;
+                }
+                op.Content = new HPointXY(x, y) { R = angle };
+                //成功时取出Message信息
+                op.Message = info.SArr.ToJsonString();
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = new HPointXY(x, y) { R = angle };
-            //成功时取出Message信息
-            op.Message = info.S;
             return op;
         }
 
@@ -147,13 +200,22 @@ namespace IModule.FDLPT.Vision
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
-            HalconSourceCode.get_print_mark(image, window, out HTuple row, out HTuple column);
-            if (row.Length == 0)
+            try
             {
-                op.SetFailure("未识别到Mark点");
+                HalconSourceCode.get_print_mark(image, window, out HTuple row, out HTuple column);
+                if (row.Length == 0)
+                {
+                    op.SetFailure("未识别到Mark点");
+                    return op;
+                }
+                window.SetPart(0, 0, -2, -2);
+                op.Content = new HPointRC(row, column);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = new HPointRC(row, column);
             return op;
         }
 
@@ -167,13 +229,22 @@ namespace IModule.FDLPT.Vision
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
-            HalconSourceCode.get_product_mark(image, window, out HTuple row, out HTuple column);
-            if (row.Length == 0)
+            try
             {
-                op.SetFailure("未识别到Mark点");
+                HalconSourceCode.get_product_mark(image, window, out HTuple row, out HTuple column);
+                if (row.Length == 0)
+                {
+                    op.SetFailure("未识别到Mark点");
+                    return op;
+                }
+                window.SetPart(0, 0, -2, -2);
+                op.Content = new HPointRC(row, column);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = new HPointRC(row, column);
             return op;
         }
 
@@ -187,13 +258,22 @@ namespace IModule.FDLPT.Vision
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
-            HalconSourceCode.get_nine_rotate_mark(image, window, out HTuple row, out HTuple column);
-            if (row.Length == 0)
+            try
             {
-                op.SetFailure("识别Mark失败");
+                HalconSourceCode.get_nine_rotate_mark(image, window, out HTuple row, out HTuple column);
+                if (row.Length == 0)
+                {
+                    op.SetFailure("识别Mark失败");
+                    return op;
+                }
+                window.SetPart(0, 0, -2, -2);
+                op.Content = new HPointRC(row.D, column.D);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            op.Content = new HPointRC(row.D, column.D);
             return op;
         }
 
@@ -207,18 +287,27 @@ namespace IModule.FDLPT.Vision
         {
             OperateResult<List<HPointRC>> op = new OperateResult<List<HPointRC>>();
             op.IsSuccess = true;
-            HalconSourceCode.get_calib_mark(image, window, out HTuple rows, out HTuple columns);
-            if (rows.Length != 0)
+            try
             {
-                op.SetFailure("识别Mark失败");
+                HalconSourceCode.get_calib_mark(image, window, out HTuple rows, out HTuple columns);
+                if (rows.Length == 0)
+                {
+                    op.SetFailure("识别Mark失败");
+                    return op;
+                }
+                window.SetPart(0, 0, -2, -2);
+                List<HPointRC> pixs = new List<HPointRC>();
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    pixs.Add(new HPointRC(rows.DArr[i], columns.DArr[i]));
+                }
+                op.Content = pixs;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
             }
-            List<HPointRC> pixs = new List<HPointRC>();
-            for (int i = 0; i < rows.Length; i++)
-            {
-                pixs.Add(new HPointRC(rows.DArr[i], columns.DArr[i]));
-            }
-            op.Content = pixs;
             return op;
         }
     }

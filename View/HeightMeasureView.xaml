@@ -5,12 +5,179 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:IModule.FDLPT.View"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
+             xmlns:model="clr-namespace:IModule.FDLPT.Model"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <ObjectDataProvider x:Key="ETableId" MethodName="GetValues" ObjectType="{x:Type model:TableId}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type Type="model:TableId"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+        <cvtr:Bool2TextExtensionConverter TrueValue="完成" FalseValue="未标定" x:Key="Bool2TextExtensionConverter"/>
+    </UserControl.Resources>
     <UserControl.DataContext>
         <vm:HeightMeasureViewModel/>
     </UserControl.DataContext>
     <Grid>
-            
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="80"/>
+        </Grid.RowDefinitions>
+        <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedTabIndex}">
+            <TabItem Header="测高设置">
+                <Grid>
+                    <CheckBox Content="更新丝网后自动测高"/>
+                    <Button Content="自动测高"/>
+                </Grid>
+            </TabItem>
+            <TabItem Header="台面标定">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="55"/>
+                        <RowDefinition Height="3*"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <ComboBox SelectedItem="{Binding SelectedTableId}" ItemsSource="{Binding Source={StaticResource ETableId}}" Margin="10" Width="120" Height="30" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="标定台面" hc:InfoElement.TitlePlacement="Left"/>
+                        <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="10" Width="120" Height="30" hc:InfoElement.Title="当前台面" hc:InfoElement.TitlePlacement="Left" Text="{Binding CurrentTableId}"/>
+                        <Button Content="台面转动" Command="{Binding TurntableActionCommand}" Margin="10" Width="100"/>
+                        <TextBox IsReadOnly="True" Text="{Binding Message}" Width="320" Margin="5, 2"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <GroupBox Grid.Column="0" Header="步骤1" Style="{StaticResource BaseStyle}" IsEnabled="{Binding ActionsIsEnable[0]}">
+                            <ComboBox Style="{StaticResource ComboBoxExtend}" SelectedIndex="{Binding SelectedOffsetIndex}" Width="120" Height="55" hc:InfoElement.Title="标定块补偿值(mm):" hc:InfoElement.TitlePlacement="Top">
+                                <ComboBoxItem Content="0"/>
+                                <ComboBoxItem Content="2"/>
+                            </ComboBox>
+                        </GroupBox>
+                        <GroupBox Grid.Column="1" Header="步骤2" Style="{StaticResource BaseStyle}" IsEnabled="{Binding ActionsIsEnable[1]}">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="测高仪当前值(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding HeightValue}"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="测高仪暂存值(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding HeightTempValue}"/>
+                                <Button Content="暂存测高仪当前值" Command="{Binding SetHightTempValueCommand}" Margin="2" Width="120" Height="40"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Grid.Column="2" Header="步骤3" Style="{StaticResource BaseStyle}" IsEnabled="{Binding ActionsIsEnable[2]}">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="测高高度值(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding HighMeasurePos}"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="当前z轴位置(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding AxisZPos}"/>
+                                <Button Content="运动到测高高度" Command="{Binding MoveToHighMeasurePosCommand}" Margin="2" Width="120" Height="40"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Grid.Column="3" Header="步骤4" Style="{StaticResource BaseStyle}" IsEnabled="{Binding ActionsIsEnable[3]}">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="测高仪暂存值(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding HeightTempValue}"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="测高仪当前值(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding HeightValue}"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="当前台面零点(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding TableZero}"/>
+                                <Button Content="设置台面零点" Command="{Binding SetTableZeroCommand}" Margin="2" Width="120" Height="40"/>
+                            </StackPanel>
+                        </GroupBox>
+                    </Grid>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <ComboBox Margin="10" Width="160" Height="30" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="标定项" SelectedIndex="{Binding SelectedObjIndex}" hc:InfoElement.TitlePlacement="Left">
+                            <ComboBoxItem Content="当前台面零点"/>
+                            <ComboBoxItem Content="丝网高度"/>
+                        </ComboBox>
+                        <ItemsControl ItemsSource="{Binding CurrentCalibrateResult}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="10" Width="120" Height="30" Visibility="{Binding IsReadOnly, Converter={StaticResource Boolean2VisibilityReConverter}}" hc:InfoElement.Title="{Binding Description}" hc:InfoElement.TitlePlacement="Left" Text="{Binding Data}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="刮刀/墨刀/前后轴标定">
+                <UniformGrid Columns="1">
+                    <GroupBox Grid.Column="0" Header="前后轴" Style="{StaticResource BaseStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="2">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="150" Height="30" hc:InfoElement.VerticalAlignment="Center"  hc:InfoElement.Title="起始位置" hc:InfoElement.TitlePlacement="Left" Text="{Binding PrintParam.StartPrintPos}"/>
+                                <Button Content="设置" Command="{Binding SetValueCommand}" CommandParameter="1" Margin="2" Width="50"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="150" Height="30" hc:InfoElement.VerticalAlignment="Center"  hc:InfoElement.Title="结束位置" hc:InfoElement.TitlePlacement="Left" Text="{Binding PrintParam.EndPrintPos}"/>
+                                <Button Content="设置" Command="{Binding SetValueCommand}" CommandParameter="2" Margin="2" Width="50"/>
+                            </UniformGrid>
+                            <UniformGrid Grid.Column="1" Columns="4">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="100" Height="50" hc:InfoElement.Title="当前位置" hc:InfoElement.TitlePlacement="Top" Text="{Binding AxisPrintActPos}"/>
+                                <ComboBox Margin="2" Width="70" Height="50" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="速度" ItemsSource="{Binding Speeds}" SelectedItem="{Binding SelectedPrintSpeed}" hc:InfoElement.TitlePlacement="Top"/>
+                                <Button Name="PrintForward" Content="前进" IsMouseCapturedChanged="Forward_IsMouseCapturedChanged" Margin="2" Width="50"/>
+                                <Button Name="PrintBack" Content="后退" IsMouseCapturedChanged="Back_IsMouseCapturedChanged" Margin="2" Width="50"/>
+                            </UniformGrid>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Grid.Column="0" Header="刮刀" Style="{StaticResource BaseStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="2">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="150" Height="30" hc:InfoElement.VerticalAlignment="Center"  hc:InfoElement.Title="上位置" hc:InfoElement.TitlePlacement="Left" Text="{Binding PrintParam.ScraperTopHeight}"/>
+                                <Button Content="设置" Command="{Binding SetValueCommand}" CommandParameter="3" Margin="2" Width="50"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="150" Height="30" hc:InfoElement.VerticalAlignment="Center"  hc:InfoElement.Title="零点位置" hc:InfoElement.TitlePlacement="Left" Text="{Binding PrintParam.ScraperBottomHeight}"/>
+                                <Button Content="设置" Command="{Binding SetValueCommand}" CommandParameter="4" Margin="2" Width="50"/>
+                            </UniformGrid>
+                            <Grid Grid.Column="1" Background="AliceBlue">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3*"/>
+                                    <ColumnDefinition Width="3*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="100" Height="50" hc:InfoElement.Title="当前位置" hc:InfoElement.TitlePlacement="Top" Text="{Binding AxisScraperActPos}"/>
+                                <ComboBox Grid.Column="1" Margin="2" Width="70" Height="50" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="速度" ItemsSource="{Binding Speeds}" SelectedItem="{Binding SelectedScraperSpeed}" hc:InfoElement.TitlePlacement="Top"/>
+                                <Button Grid.Column="2" Content="气缸下" Command="{Binding CylinderDescentCommand}" Margin="2" Width="70"/>
+                                <Button Name="ScraperBack" Grid.Column="3" Content="上升" IsMouseCapturedChanged="Back_IsMouseCapturedChanged" Margin="2" Width="50"/>
+                                <Button Name="ScraperForward" Grid.Column="4" Content="下降" IsMouseCapturedChanged="Forward_IsMouseCapturedChanged" Margin="2" Width="50"/>
+                            </Grid>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Grid.Column="0" Header="墨刀" Style="{StaticResource BaseStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <UniformGrid Grid.Column="0" Columns="2">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="150" Height="30" hc:InfoElement.VerticalAlignment="Center"  hc:InfoElement.Title="上位置" hc:InfoElement.TitlePlacement="Left" Text="{Binding PrintParam.InkBladeTopHeight}"/>
+                                <Button Content="设置" Command="{Binding SetValueCommand}" CommandParameter="5" Margin="2" Width="50"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="150" Height="30" hc:InfoElement.VerticalAlignment="Center"  hc:InfoElement.Title="下位置" hc:InfoElement.TitlePlacement="Left" Text="{Binding PrintParam.InkBladeBottomHeight}"/>
+                                <Button Content="设置" Command="{Binding SetValueCommand}" CommandParameter="6" Margin="2" Width="50"/>
+                            </UniformGrid>
+                            <UniformGrid Grid.Column="1" Columns="4">
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="100" Height="50" hc:InfoElement.Title="当前位置" hc:InfoElement.TitlePlacement="Top" Text="{Binding AxisInkActPos}"/>
+                                <ComboBox Margin="2" Width="70" Height="50" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="速度" ItemsSource="{Binding Speeds}" SelectedItem="{Binding SelectedInkSpeed}" hc:InfoElement.TitlePlacement="Top"/>
+                                <Button Name="InkBack" Content="上升" IsMouseCapturedChanged="Back_IsMouseCapturedChanged" Margin="2" Width="50"/>
+                                <Button Name="InkForward" Content="下降" IsMouseCapturedChanged="Forward_IsMouseCapturedChanged" Margin="2" Width="50"/>
+                            </UniformGrid>
+                        </Grid>
+                    </GroupBox>
+                </UniformGrid>
+            </TabItem>
+        </TabControl>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="下一步" Command="{Binding NextStepCommand}" Visibility="{Binding IsShowNext, Converter={StaticResource Boolean2VisibilityConverter}}" Margin="10,5" Width="100"/>
+            <Button Content="退出" Command="{Binding ExitCommand}" Margin="10,5" Style="{StaticResource ButtonWarning}" Width="100"/>
+        </StackPanel>
     </Grid>
 </UserControl>

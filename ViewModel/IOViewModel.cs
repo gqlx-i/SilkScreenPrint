@@ -6,6 +6,8 @@ using Master.Core.Module;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -20,8 +22,12 @@ namespace IModule.FDLPT.ViewModel
         private List<LabelDataBase> _output = new List<LabelDataBase>();
         [ObservableProperty]
         private List<LabelDataBase> _input = new List<LabelDataBase>();
+        [ObservableProperty]
+        private List<LabelDataBase> _rollPaperIO = new List<LabelDataBase>();
+
         System.Timers.Timer timer;
         IPLC plc;
+        private static readonly object _locker = new object();
 
         public IOViewModel()
         {
@@ -33,7 +39,7 @@ namespace IModule.FDLPT.ViewModel
                 {
                     continue;
                 }
-                var input = new LabelData<bool> { Label = desc, Data = false, IsReadOnly = desc != "备用" };
+                var input = new LabelData<bool> { Label = desc, Data = false };
                 Input.Add(input);
             }
             plc.BitDescriptionHashTable.TryGetValue("Output", out List<string> outDescList);
@@ -43,8 +49,24 @@ namespace IModule.FDLPT.ViewModel
                 {
                     continue;
                 }
-                var output = new LabelData<bool> { Label = desc, Data = false, IsReadOnly = desc != "备用" };
+                var output = new LabelData<bool> { Label = desc, Data = false };
                 Output.Add(output);
+            }
+            plc.BitDescriptionHashTable.TryGetValue("RollPaperIO", out List<string> rollPaperIODescList);
+            int i = 0;
+            foreach (var desc in rollPaperIODescList)
+            {
+                if (desc == "备用")
+                {
+                    i++;
+                    continue;
+                }
+                var io = new LabelData<bool> { Label = desc, Data = false};
+                if (i++ % 32 < 16)
+                {
+                    io.IsReadOnly = true;
+                }
+                RollPaperIO.Add(io);
             }
         }
 
@@ -81,7 +103,37 @@ namespace IModule.FDLPT.ViewModel
                     IPlatformService.Default.ShowToastMessage("状态切换失败" + r_op.Message);
                 }
             }
-           
+        }
+
+        [RelayCommand]
+        public void SwitchRollPaperIOStatus(object param)
+        {
+            //找到对应的描述语句
+            if (param is LabelData<bool> ld)
+            {
+                var index = plc.BitDescriptionHashTable["RollPaperIO"].FindIndex(o => o == ld.Label);
+                var tag = plc.GetTagInfoByGroup("RollPaperIO").FirstOrDefault();
+
+                var datas = ((OPC)plc).ReadArray<uint>(tag.TT).GetValue();
+
+                if (datas != null)
+                {
+                    var b = (uint)(datas[index / 32] ^ (1 << index % 32));
+                    var w_op = plc.Write<uint>(tag.Members[index / 32].TT, b);
+                    if (w_op.IsSuccess)
+                    {
+                        IPlatformService.Default.ShowToastMessage("状态切换成功");
+                    }
+                    else
+                    {
+                        IPlatformService.Default.ShowToastMessage("状态切换失败" + w_op.Message);
+                    }
+                }
+                else
+                {
+                    IPlatformService.Default.ShowToastMessage("状态切换失败" + "读取原状态失败");
+                }
+            }
         }
 
         /// <summary>
@@ -97,7 +149,7 @@ namespace IModule.FDLPT.ViewModel
         {
             timer = new System.Timers.Timer();
             timer.Elapsed += Timer_Elapsed;
-            timer.Interval = 1000 * 1;
+            timer.Interval = 1000 * 2;
             timer.Start();
         }
 
@@ -133,6 +185,24 @@ namespace IModule.FDLPT.ViewModel
                         var index = plc.BitDescriptionHashTable["Output"].FindIndex(o => o == item.Label);
                         ((LabelData<bool>)item).Data = outBits[index];
                     }
+                }
+
+                //刷新RollPaperIO状态
+                var rollPaperIOTag = plc.GetTagInfoByGroup("RollPaperIO").FirstOrDefault();
+                List<BitArray> rollPaperIOBits = new List<BitArray>();
+                var op3 = ((OPC)plc).ReadArray<uint>(rollPaperIOTag.TT);
+                if (op3.IsSuccess)
+                {
+                    op3.Content.ForEach(o =>
+                    {
+                        rollPaperIOBits.Add(new BitArray(BitConverter.GetBytes(o)));
+                    });
+                }
+                foreach (var item in RollPaperIO)
+                {
+                    //找到对应的描述语句
+                    var index = plc.BitDescriptionHashTable["RollPaperIO"].FindIndex(o => o == item.Label);
+                    ((LabelData<bool>)item).Data = rollPaperIOBits[index / 32][index % 32];
                 }
             }
             catch (Exception ex)

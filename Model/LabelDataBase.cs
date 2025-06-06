@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Interface;
 using IModule.FDLPT.PLC;
 using Master.Core;
 using Master.Core.Module;
@@ -102,6 +103,7 @@ namespace IModule.FDLPT.Model
             var op = IPlatformService.Default.GetSingleton<IPLC>().Read<T>(Address);
             if (op.IsSuccess)
             {
+                RemoteData = op.Content;
                 Data = op.Content;
                 OnPropertyChanged(nameof(IsEqual));
             }

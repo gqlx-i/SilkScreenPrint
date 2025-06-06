@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using IModule.FDLPT.Alarm;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Instrument;
@@ -11,6 +12,7 @@ using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using NPOI.SS.Formula.Functions;
 using Opc.Ua;
 using OpenTK.Audio.OpenAL;
 using System;
@@ -44,11 +46,72 @@ namespace IModule.FDLPT.ViewModel.Page
         private int _selectedTypeIndex = 0;
         [ObservableProperty]
         private bool _isArray;
+
+        private OPC _plc = ((OPC)IPlatformService.Default.GetSingleton<IPLC>());
         public SystemSettingViewModel()
         {
+            IPlatformService.Default.ModuleActionsRegister(3, OnModuleSwitched, OnInit, OnRelease);
             IPlatformService.Default.OnLogionChanged += LoginInfoChanged;
         }
 
+        public void OnModuleSwitched(bool isSwitch)
+        {
+            if (isSwitch)
+            {
+                var tag = _plc.GetTagInfoByGroup("System").FirstOrDefault();
+                var datas = _plc.ReadArray<float>(tag.TT).GetValue();
+                if (datas != null)
+                {
+                    _service.SystemConfig.PrintMachineType = (EPrintMachineType)datas[0];
+                    _service.SystemConfig.TapeDirection = (ETapeDirection)datas[1];
+                    _service.SystemConfig.IsIgnoreSilkCheck = datas[2] != 0;
+                    _service.SystemConfig.IsShowCornerAngle = datas[3] != 0;
+                    _service.SystemConfig.IsMonitorSilkGap = datas[4] != 0;
+                    //_service.SystemConfig.TapeDirection = datas[5]; 变量弃用
+                    _service.SystemConfig.IsConnectStove = datas[6] != 0;
+                    _service.SystemConfig.IsCheckConnectError = datas[7] != 0;
+                    _service.SystemConfig.IsCWMEnable = datas[8] != 0;
+                    _service.SystemConfig.IsCWMMonitorEnable = datas[9] != 0;
+                    _service.SystemConfig.IsOverPrint = datas[10] != 0;
+                    _service.SystemConfig.IsSingleCrystal = datas[11] != 0;
+                    _service.SystemConfig.IsAOICheck = datas[12] != 0;
+                    _service.SystemConfig.IsAOILift = datas[13] != 0;
+                    _service.SystemConfig.IsLogCamInfo = datas[14] != 0;
+                    _service.SystemConfig.IsLogPrintOffset = datas[15] != 0;
+                    _service.SystemConfig.IsSaveNGImage = datas[16] != 0;
+                    _service.SystemConfig.IsLogMarkDistance = datas[17] != 0;
+                    _service.SystemConfig.IsContinueLayoutLocation = datas[18] != 0;
+                    _service.SystemConfig.ContinueLayoutLocationNum = datas[19];
+                    _service.SystemConfig.InProductTable = (TableId)datas[20];
+                    _service.SystemConfig.IsWeighing = datas[21] != 0;
+                    _service.SystemConfig.WeighingOffset = datas[22];
+                    _service.SystemConfig.MachineId = datas[23];
+                    _service.SystemConfig.IsCameraOpen = datas[24] != 0;
+                    _service.SystemConfig.IsNoProductPrint = datas[25] != 0;
+                    _service.SystemConfig.IsIdleOver = datas[26] != 0;
+                    _service.SystemConfig.IsRunOver = datas[27] != 0;
+                    _service.SystemConfig.IdleOverTime = datas[28];
+                    _service.SystemConfig.RunOverTime = datas[29];
+                    _service.SystemConfig.PrintType = (EPrintType)datas[30];
+                    _service.SystemConfig.IsBeltClear = datas[31] != 0;
+                    _service.SystemConfig.IsSmartCache = datas[32] != 0;
+                    _service.SystemConfig.IsCanUnprintOut = datas[33] != 0;
+                    _service.SystemConfig.IsDirectPass = datas[34] != 0;
+                    _service.SystemConfig.IsDisCharge = datas[35] != 0;
+                    _service.SystemConfig.IsSizeDetect = datas[36] != 0;
+                    _service.SystemConfig.IsTableMissCornerDetect = datas[37] != 0;
+                }
+            }
+        }
+
+        public async void OnInit(IProgress<ISplashInfo> progress)
+        {
+            
+        }
+
+        public void OnRelease()
+        {
+        }
 
         #region 系统选项
 
@@ -137,8 +200,7 @@ namespace IModule.FDLPT.ViewModel.Page
             switch (userInfo.Role)
             {
                 case Role.None:
-                case Role.Customize:
-                case Role.Employee:
+                case Role.Operator:
                     EngineerAuthority = false;
                     AdminAuthority = false;
                     break;
@@ -146,7 +208,8 @@ namespace IModule.FDLPT.ViewModel.Page
                     EngineerAuthority = true;
                     AdminAuthority = false;
                     break;
-                case Role.Supplier:
+                case Role.Admin:
+                case Role.SuperAdmin:
                     EngineerAuthority = true;
                     AdminAuthority = true;
                     break;
@@ -188,7 +251,56 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         public void Save()
         {
+            //存到本地
             SqlSugarHelper.DB.Updateable<SystemConfig>(Service.SystemConfig).Where(o => o.Id == Service.SystemConfig.Id).ExecuteCommand();
+
+            //写入PLC
+            WriteParameterToPLC();
+        }
+
+        public void WriteParameterToPLC()
+        {
+            var tag = _plc.GetTagInfoByGroup("System").FirstOrDefault();
+            var datas = new float[tag.ElemenCount];
+            datas[0] = (float)_service.SystemConfig.PrintMachineType;
+            datas[1] = (float)_service.SystemConfig.TapeDirection;
+            datas[2] = _service.SystemConfig.IsIgnoreSilkCheck ? 1 : 0;
+            datas[3] = _service.SystemConfig.IsShowCornerAngle ? 1 : 0;
+            datas[4] = _service.SystemConfig.IsMonitorSilkGap ? 1 : 0;
+            //datas[5] = _service.SystemConfig.TapeDirection = datas[5]; 变量弃用
+            datas[6] = _service.SystemConfig.IsConnectStove ? 1 : 0;
+            datas[7] = _service.SystemConfig.IsCheckConnectError ? 1 : 0;
+            datas[8] = _service.SystemConfig.IsCWMEnable ? 1 : 0;
+            datas[9] = _service.SystemConfig.IsCWMMonitorEnable ? 1 : 0;
+            datas[10] = _service.SystemConfig.IsOverPrint ? 1 : 0;
+            datas[11] = _service.SystemConfig.IsSingleCrystal ? 1 : 0;
+            datas[12] = _service.SystemConfig.IsAOICheck ? 1 : 0;
+            datas[13] = _service.SystemConfig.IsAOILift ? 1 : 0;
+            datas[14] = _service.SystemConfig.IsLogCamInfo ? 1 : 0;
+            datas[15] = _service.SystemConfig.IsLogPrintOffset ? 1 : 0;
+            datas[16] = _service.SystemConfig.IsSaveNGImage ? 1 : 0;
+            datas[17] = _service.SystemConfig.IsLogMarkDistance ? 1 : 0;
+            datas[18] = _service.SystemConfig.IsContinueLayoutLocation ? 1 : 0;
+            datas[19] = (float)_service.SystemConfig.ContinueLayoutLocationNum;
+            datas[20] = (float)_service.SystemConfig.InProductTable;
+            datas[21] = _service.SystemConfig.IsWeighing ? 1 : 0;
+            datas[22] = (float)_service.SystemConfig.WeighingOffset;
+            datas[23] = (float)_service.SystemConfig.MachineId;
+            datas[24] = _service.SystemConfig.IsCameraOpen ? 1 : 0;
+            datas[25] = _service.SystemConfig.IsNoProductPrint ? 1 : 0;
+            datas[26] = _service.SystemConfig.IsIdleOver ? 1 : 0;
+            datas[27] = _service.SystemConfig.IsRunOver ? 1 : 0;
+            datas[28] = (float)_service.SystemConfig.IdleOverTime;
+            datas[29] = (float)_service.SystemConfig.RunOverTime;
+            datas[30] = (float)_service.SystemConfig.PrintType;
+            datas[31] = _service.SystemConfig.IsBeltClear ? 1 : 0;
+            datas[32] = _service.SystemConfig.IsSmartCache ? 1 : 0;
+            datas[33] = _service.SystemConfig.IsCanUnprintOut ? 1 : 0;
+            datas[34] = _service.SystemConfig.IsDirectPass ? 1 : 0;
+            datas[35] = _service.SystemConfig.IsDisCharge ? 1 : 0;                     
+            datas[36] = _service.SystemConfig.IsSizeDetect ? 1 : 0;
+            datas[37] = _service.SystemConfig.IsTableMissCornerDetect ? 1 : 0;
+            _plc.WriteArray<float>(tag.TT, datas).Check("系统设置");
         }
 
         /// <summary>
@@ -367,7 +479,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         async Task PLCWriteSymbolVal(string item)
         {
-            EIP plc = (EIP)IPlatformService.Default.GetSingleton<IPLC>();
+            OPC plc = (OPC)IPlatformService.Default.GetSingleton<IPLC>();
             try
             {
                 if (IsArray)
@@ -411,7 +523,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     else
                     {
                         var arr = PLCValue.FromJSON<string[]>();
-                        var res = plc.WriteStringArray(PLCLabel, arr);
+                        var res = plc.WriteArray(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                 }
@@ -456,7 +568,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     else
                     {
                         var arr = PLCValue.FromJSON<string>();
-                        var res = plc.WriteString(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                 }

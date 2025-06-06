@@ -15,6 +15,7 @@ namespace IModule.FDLPT.Common
         private readonly ConcurrentQueue<ProductInfo> _stationLeftProducts = new ConcurrentQueue<ProductInfo>();
         private readonly ConcurrentQueue<ProductInfo> _stationRightProducts = new ConcurrentQueue<ProductInfo>();
         private readonly GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+        private readonly MotionController motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
         private readonly ManualResetEvent manual = new ManualResetEvent(true);
         
         //当前左边产品
@@ -184,10 +185,10 @@ namespace IModule.FDLPT.Common
                 {
                     LogManager.GetInstance().Log(ELogType.Process, "左侧开始印刷{0}", product.Id);
                     // 1. 移动到基准位置加偏移
-                    await ((MotionController)_service.MotionController).MoveToPositionWithOffset(TableSide.Left, product.Offset);
+                    await motion.MoveToPositionWithOffset(TableSide.Left, product.Offset);
 
                     // 2. 执行印刷
-                    await ((MotionController)_service.MotionController).PrintAsync(TableSide.Left);
+                    await motion.PrintAsync(TableSide.Left);
 
                     product.IsPrinted = true;
                     product.PrintTime = DateTime.Now;
@@ -237,10 +238,10 @@ namespace IModule.FDLPT.Common
                 {
                     LogManager.GetInstance().Log(ELogType.Process, "右侧开始印刷{0}", product.Id);
                     // 1. 移动到基准位置加偏移
-                    await ((MotionController)_service.MotionController).MoveToPositionWithOffset(TableSide.Right, product.Offset);
+                    await motion.MoveToPositionWithOffset(TableSide.Right, product.Offset);
 
                     // 2. 执行印刷
-                    await ((MotionController)_service.MotionController).PrintAsync(TableSide.Right);
+                    await motion.PrintAsync(TableSide.Right);
 
                     _current_right.IsPrinted = true;
                     _current_right.PrintTime = DateTime.Now;
@@ -277,7 +278,7 @@ namespace IModule.FDLPT.Common
             {
 
                 // 2. 执行转台
-                await ((MotionController)_service.MotionController).RotateTableAsync();
+                await motion.RotateTableAsync();
                 WeakReferenceMessenger.Default.Send("60", "ValueChanged");
 
                 LogManager.GetInstance().Log(ELogType.Info, "转台完成");

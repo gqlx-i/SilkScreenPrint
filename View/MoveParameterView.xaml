@@ -163,8 +163,8 @@
                         <RowDefinition/>
                         <RowDefinition/>
                     </Grid.RowDefinitions>
-                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="夹片1夹片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductDistance}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="夹片2夹片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker2PickProductDistance}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="夹片1张开位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductPosition}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="夹片1夹片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductDistance}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
                 </Grid>
             </GroupBox>
             <GroupBox Header="设置" Style="{StaticResource BaseStyle}" Width="200">

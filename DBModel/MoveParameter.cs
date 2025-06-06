@@ -178,6 +178,46 @@ namespace IModule.FDLPT.DBModel
             get => _scraperBackDEC;
             set => SetProperty(ref _scraperBackDEC, value);
         }
+        private double _inkBladeForwardACC;
+        /// <summary>
+        /// 墨刀前进加速度
+        /// </summary>
+        [Display(Name = "墨刀前进加速度")]
+        public double InkBladeForwardACC
+        {
+            get => _inkBladeForwardACC;
+            set => SetProperty(ref _inkBladeForwardACC, value);
+        }
+        private double _inkBladeForwardDEC;
+        /// <summary>
+        /// 墨刀前进减速度
+        /// </summary>
+        [Display(Name = "墨刀前进减速度")]
+        public double InkBladeForwardDEC
+        {
+            get => _inkBladeForwardDEC;
+            set => SetProperty(ref _inkBladeForwardDEC, value);
+        }
+        private double _inkBladeBackACC;
+        /// <summary>
+        /// 墨刀返回加速度
+        /// </summary>
+        [Display(Name = "墨刀返回加速度")]
+        public double InkBladeBackACC
+        {
+            get => _inkBladeBackACC;
+            set => SetProperty(ref _inkBladeBackACC, value);
+        }
+        private double _inkBladeBackDEC;
+        /// <summary>
+        /// 墨刀返回减速度
+        /// </summary>
+        [Display(Name = "墨刀返回减速度")]
+        public double InkBladeBackDEC
+        {
+            get => _inkBladeBackDEC;
+            set => SetProperty(ref _inkBladeBackDEC, value);
+        }
         private double _printHForwardACC;
         /// <summary>
         /// 平移轴前进加速度
@@ -218,46 +258,6 @@ namespace IModule.FDLPT.DBModel
         {
             get => _printHBackDEC;
             set => SetProperty(ref _printHBackDEC, value);
-        }
-        private double _inkBladeForwardACC;
-        /// <summary>
-        /// 墨刀前进加速度
-        /// </summary>
-        [Display(Name = "墨刀前进加速度")]
-        public double InkBladeForwardACC
-        {
-            get => _inkBladeForwardACC;
-            set => SetProperty(ref _inkBladeForwardACC, value);
-        }
-        private double _inkBladeForwardDEC;
-        /// <summary>
-        /// 墨刀前进减速度
-        /// </summary>
-        [Display(Name = "墨刀前进减速度")]
-        public double InkBladeForwardDEC
-        {
-            get => _inkBladeForwardDEC;
-            set => SetProperty(ref _inkBladeForwardDEC, value);
-        }
-        private double _inkBladeBackACC;
-        /// <summary>
-        /// 墨刀返回加速度
-        /// </summary>
-        [Display(Name = "墨刀返回加速度")]
-        public double InkBladeBackACC
-        {
-            get => _inkBladeBackACC;
-            set => SetProperty(ref _inkBladeBackACC, value);
-        }
-        private double _inkBladeBackDEC;
-        /// <summary>
-        /// 墨刀返回减速度
-        /// </summary>
-        [Display(Name = "墨刀返回减速度")]
-        public double InkBladeBackDEC
-        {
-            get => _inkBladeBackDEC;
-            set => SetProperty(ref _inkBladeBackDEC, value);
         }
         private double _printOffsetXBottomLimited;
         /// <summary>
@@ -399,6 +399,16 @@ namespace IModule.FDLPT.DBModel
             get => _machineSelfMaintenancePrintNum;
             set => SetProperty(ref _machineSelfMaintenancePrintNum, value);
         }
+        private double _picker1PickProductPosition;
+        /// <summary>
+        /// 夹爪1张开位置
+        /// </summary>
+        [Display(Name = "夹爪1张开位置")]
+        public double Picker1PickProductPosition
+        {
+            get => _picker1PickProductPosition;
+            set => SetProperty(ref _picker1PickProductPosition, value);
+        }
         private double _picker1PickProductDistance;
         /// <summary>
         /// 夹爪1夹片距离
@@ -409,15 +419,35 @@ namespace IModule.FDLPT.DBModel
             get => _picker1PickProductDistance;
             set => SetProperty(ref _picker1PickProductDistance, value);
         }
-        private double _picker2PickProductDistance;
+        private bool _isShowWaferId;
         /// <summary>
-        /// 夹爪2夹片距离
+        /// 显示WaferId
         /// </summary>
-        [Display(Name = "夹爪2夹片距离")]
-        public double Picker2PickProductDistance
+        [Display(Name = "显示WaferId")]
+        public bool IsShowWaferId
         {
-            get => _picker2PickProductDistance;
-            set => SetProperty(ref _picker2PickProductDistance, value);
+            get => _isShowWaferId;
+            set => SetProperty(ref _isShowWaferId, value);
+        }
+        private double _turntableInProductDistance;
+        /// <summary>
+        /// 转台进片距离
+        /// </summary>
+        [Display(Name = "转台进片距离")]
+        public double TurntableInProductDistance
+        {
+            get => _turntableInProductDistance;
+            set => SetProperty(ref _turntableInProductDistance, value);
+        }
+        private double _tableInProductSpeed;
+        /// <summary>
+        /// 台面进片速度
+        /// </summary>
+        [Display(Name = "台面进片速度")]
+        public double TableInProductSpeed
+        {
+            get => _tableInProductSpeed;
+            set => SetProperty(ref _tableInProductSpeed, value);
         }
         private bool _isAutoRollPaper;
         /// <summary>
@@ -458,36 +488,6 @@ namespace IModule.FDLPT.DBModel
         {
             get => _autoRollPaperInterval;
             set => SetProperty(ref _autoRollPaperInterval, value);
-        }
-        private bool _isShowWaferId;
-        /// <summary>
-        /// 显示WaferId
-        /// </summary>
-        [Display(Name = "显示WaferId")]
-        public bool IsShowWaferId
-        {
-            get => _isShowWaferId;
-            set => SetProperty(ref _isShowWaferId, value);
-        }
-        private double _turntableInProductDistance;
-        /// <summary>
-        /// 转台进片距离
-        /// </summary>
-        [Display(Name = "转台进片距离")]
-        public double TurntableInProductDistance
-        {
-            get => _turntableInProductDistance;
-            set => SetProperty(ref _turntableInProductDistance, value);
-        }
-        private double _tableInProductSpeed;
-        /// <summary>
-        /// 台面进片速度
-        /// </summary>
-        [Display(Name = "台面进片速度")]
-        public double TableInProductSpeed
-        {
-            get => _tableInProductSpeed;
-            set => SetProperty(ref _tableInProductSpeed, value);
         }
     }
 }

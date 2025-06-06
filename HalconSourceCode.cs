@@ -81,12 +81,10 @@ namespace IModule.FDLPT
         HTuple ModelColumns,
         HTuple CurrentRows,
         HTuple CurrentColumns,
-        HTuple CamPars,
-        HTuple Poses,
+        HTupleVector CamPars,
+        HTupleVector Poses,
         HTuple RotateRow,
         HTuple RotateColumn,
-        HTuple CamParBottom,
-        HTuple PoseBottom,
         HTuple HomMat2D,
         out HTuple X,
         out HTuple Y,
@@ -104,8 +102,6 @@ namespace IModule.FDLPT
         SetParameter(call,"Poses",Poses);
         SetParameter(call,"RotateRow",RotateRow);
         SetParameter(call,"RotateColumn",RotateColumn);
-        SetParameter(call,"CamParBottom",CamParBottom);
-        SetParameter(call,"PoseBottom",PoseBottom);
         SetParameter(call,"HomMat2D",HomMat2D);
         call.Execute();
         X = GetParameterHTuple(call,"X");
@@ -206,16 +202,6 @@ namespace IModule.FDLPT
       }
     }
 
-    public static void init_project(
-    )
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _init_project.Value.CreateCall())
-      {
-        call.Execute();
-      }
-    }
-
 
     /****************************************************************************
     * ResourcePath
@@ -268,8 +254,6 @@ namespace IModule.FDLPT
             = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "get_print_mark"));
     private static Lazy<HDevProcedure> _get_product_mark
             = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "get_product_mark"));
-    private static Lazy<HDevProcedure> _init_project
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "init_project"));
         
     private static HTuple GetParameterHTuple(HDevProcedureCall call, string name)
     {

@@ -1,4 +1,9 @@
-﻿using IModule.FDLPT.Model;
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
+using IModule.FDLPT.Vision;
+using Master.Core.Module;
+using Opc.Ua;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -8,21 +13,10 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class TestViewModel : ObservableRecipient
+    public partial class TestViewModel : ObservableRecipient, IHandle
     {
-        private string _name;
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                if (_name != value)
-                {
-                    _name = value;
-                    SetProperty(ref _name, value);
-                }
-            }
-        }
+        [ObservableProperty]
+        private Dictionary<string, List<PlcTag>> _data;
 
 
 
@@ -30,7 +24,32 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void fun()
         {
-            Debug.WriteLine(Name);
+            Data = IPlatformService.Default.GetSingleton<IPLC>().PLCHashTable;
+        }
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
+        }
+
+        public void Load()
+        {
+            SubscribeModel model = new SubscribeModel("test111", "ns=3;i=1008");
+            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Subscribe(model);
+            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ValueChanged += ValueChanged;
+        }
+
+        private void ValueChanged(string name, object value, DateTime timestamp, Opc.Ua.StatusCode status)
+        {
+            if (name == "test111")
+            {
+                Debug.WriteLine("test111-value:" + ((double)value));
+            }
+        }
+
+        public void Unload()
+        {
+            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Unsubscribe("test111");
         }
     }
 }

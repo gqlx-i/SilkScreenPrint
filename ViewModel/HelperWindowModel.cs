@@ -47,15 +47,29 @@ namespace IModule.FDLPT.ViewModel
         /// <param name="size">窗口大小</param>
         public void Show<T>(string title, ECustomWindowSize size) where T : UserControl
         {
+            if (_window != null && _window.IsVisible)
+            {
+                _window.Topmost = true;
+                _window.Show();
+                _window.Topmost = false;
+                _window.Focus();
+                return;
+            }
             _window.Width = _width * (int)size;
             _window.Height = _height * (int)size;
+            //窗口居中
             CenterToScreenFix();
             _window.Title = title;
             ContentView = SingletonRegistry.GetView<T>();
+            //窗口打开前执行
+            if (ContentView.DataContext is IHandle handle)
+            {
+                handle.Load();
+            }
             _window.Topmost = true;
             _window.Show();
-            _window.Focus();
             _window.Topmost = false;
+            _window.Focus();
             LogManager.GetInstance().Log(ELogType.Operation, _window.Title + "窗口打开");
         }
 
@@ -114,19 +128,24 @@ namespace IModule.FDLPT.ViewModel
         /// <typeparam name="T">注册单例的用户控件</typeparam>
         public void Show<T>() where T : UserControl, ICustomWindow
         {
+            //如果窗口存在，显示窗口
             if (_window != null && _window.IsVisible)
             {
+                //设置窗口处于最上层
                 _window.Topmost = true;
                 _window.Show();
                 _window.Topmost = false;
+                _window.Focus();
                 return;
             }
             ICustomWindow view = SingletonRegistry.GetView<T>();
             _window.Width = _width * (int)view.Size;
             _window.Height = _height * (int)view.Size;
+            //窗口居中
             CenterToScreenFix();
             _window.Title = view.Title;
             ContentView = (UserControl)view;
+            //窗口打开前执行
             if (ContentView.DataContext is IHandle handle)
             {
                 handle.Load();

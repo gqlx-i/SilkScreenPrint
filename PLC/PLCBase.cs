@@ -49,12 +49,12 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// PLC数据点位信息字典，键为标签名，值为数据点位信息
         /// </summary>
-        public Dictionary<string, PlcTag> PLCHashTable { get; set; }
+        public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
         public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
 
         public PLCBase()
         {
-            PLCHashTable = new Dictionary<string, PlcTag>();
+            PLCHashTable = new Dictionary<string, List<PlcTag>>();
             BitDescriptionHashTable = new Dictionary<string, List<string>>();
             //解析PLC文件
             ParsePLCFile();
@@ -66,7 +66,7 @@ namespace IModule.FDLPT.PLC
         /// 连接到PLC服务器
         /// </summary>
         /// <returns>操作结果，包含成功标志和错误信息</returns>
-        public abstract Task<OperateResult> ConnectServer();
+        public abstract OperateResult ConnectServer();
 
         /// <summary>
         /// 关闭PLC连接
@@ -156,7 +156,15 @@ namespace IModule.FDLPT.PLC
                 PlcTag tag = ParseTag(allLines, ref lineIndex);
                 if (tag != null)
                 {
-                    PLCHashTable[tag.Tag] = tag;
+                    var res = PLCHashTable.TryGetValue(tag.Group, out var value);
+                    if (res)
+                    {
+                        value.Add(tag);
+                    }
+                    else
+                    {
+                        PLCHashTable.Add(tag.Group, new List<PlcTag>() { tag });
+                    }
                 }
             }
         }
@@ -248,6 +256,14 @@ namespace IModule.FDLPT.PLC
                 PlcTag member = ParseTag(lines, ref lineIndex, parent);
                 if (member == null)
                 {
+                    while (parent != null && parent.Members.Count < parent.ElemenCount)
+                    {
+                        string[] strs = new string[] { parent.Group, $"[{parent.Members.Count}]", ((int)(parent.DataType)).ToString(), "1", "备用" };
+                        if (TryParseTagInfo(strs, out PlcTag tag, parent))
+                        {
+                            parent.Members.Add(tag);
+                        };
+                    }
                     break;
                 }
                 parent.Members.Add(member);
@@ -261,7 +277,8 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public List<PlcTag> GetTagInfoByGroup(string group)
         {
-            return PLCHashTable.Values.Where(o => o.Group == group).ToList();
+            PLCHashTable.TryGetValue(group, out var tags);   
+            return tags ?? new List<PlcTag>();
         }
 
         /// <summary>
@@ -271,7 +288,8 @@ namespace IModule.FDLPT.PLC
         /// <returns></returns>
         public PlcTag GetTagInfoByTag(string tag)
         {
-            return PLCHashTable[tag];
+            //return PLCHashTable[tag];
+            return null;
         }
 
 

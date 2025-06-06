@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.PLC;
 using Master.Core;
 using Master.Core.Extensions;
 using Master.Core.Module;
@@ -9,7 +10,7 @@ using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class PLCDataInteractionViewModel : ObservableRecipient
+    public partial class PLCDataInteractionViewModel : ObservableRecipient, IHandle
     {
         [ObservableProperty]
         private List<LabelData<List<LabelDataBase>>> _pLCDatas = new List<LabelData<List<LabelDataBase>>>();
@@ -19,6 +20,7 @@ namespace IModule.FDLPT.ViewModel
         private List<ObjectSelect<string>> _pLCDataItems;
 
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+        private System.Timers.Timer _timer;
 
         public PLCDataInteractionViewModel()
         {
@@ -36,7 +38,7 @@ namespace IModule.FDLPT.ViewModel
             var axes = SqlSugarHelper.DB.Queryable<Axis>().ToList();
             foreach (var axis in axes)
             {
-                axis_staus.Data.Add(new PLCDataInteractionModel<bool>(axis.IsHomed, false) { Label = axis.AxisName });
+                axis_staus.Data.Add(new PLCDataInteractionModel<bool>(axis.IsHomed, false) { Label = axis.AxisName, IsReadOnly = true });
             }
             PLCDatas.Add(axis_staus);
             //皮带参数
@@ -55,6 +57,58 @@ namespace IModule.FDLPT.ViewModel
             PLCDatas.Add(system_param);
 
             PLCDataItems = PLCDatas.Select(o => new ObjectSelect<string>(o.Label)).ToList();
+
+            //初始化地址
+            List<string> groups = ["Print", "AxisParam", "Move", "Belt"];
+            List<PlcTag> plcTags = new List<PlcTag>();
+            foreach (var group in groups)
+            {
+                foreach (var tag in IPlatformService.Default.GetSingleton<IPLC>().GetTagInfoByGroup(group))
+                {
+                    plcTags.Add(tag);
+                }
+            }
+            int tagIndex = -1;
+            int memberIndex = 0;
+            for (int i = 0; i < PLCDatas.Count; i++)
+            {
+                if (i == 2)
+                {
+                    tagIndex = plcTags.Count - 3;
+                }
+                tagIndex++;
+                for (int j = 0; j < PLCDatas[i].Data.Count; j++)
+                {
+                    memberIndex = j;
+                    if (i == 0 && j >= 25)
+                    {
+                        memberIndex = j + 15; // 跳过不需要的项
+                    }
+                    else if (i == 1)
+                    {
+                        memberIndex = 0; // 零点信号
+                        string desc;
+                        if (j > 7 && j < 16 || j == 25)
+                        {
+                            desc = "CV共有";
+                        }
+                        else
+                        {
+                            desc = ((EAxisName)j+1).GetDescription();
+                        }
+                        tagIndex = plcTags.FindIndex(o => o.Description == desc);
+                    }
+                    else if (i == 3 && j >= 38)
+                    {
+                        memberIndex = j+1; // 跳过不需要的项
+                    }
+                    PLCDatas[i].Data[j].Address = plcTags[tagIndex].Members[memberIndex].TT; 
+                }
+            }
+
+            _timer = new System.Timers.Timer();
+            _timer.Elapsed += _timer_Elapsed;
+            _timer.Interval = 1000 * 1;
         }
 
         /// <summary>
@@ -72,7 +126,7 @@ namespace IModule.FDLPT.ViewModel
             }
             else if (propertyType == typeof(double))
             {
-                return new PLCDataInteractionModel<double>((double)value, 0.0);
+                return new PLCDataInteractionModel<float>(Convert.ToSingle(value), 0f);
             }
             else if (propertyType == typeof(string))
             {
@@ -80,7 +134,7 @@ namespace IModule.FDLPT.ViewModel
             }
             else if (propertyType == typeof(bool))
             {
-                return new PLCDataInteractionModel<bool>((bool)value, false);
+                return new PLCDataInteractionModel<float>((bool)value ? 1f : 0f, 0f);
             }
             // 添加其他类型的处理...
 
@@ -184,100 +238,6 @@ namespace IModule.FDLPT.ViewModel
         /// 下发到PLC
         /// </summary>
         [RelayCommand]
-        public void WriteSingleToPLC(object param)
-        {
-            if (param is string label)
-            {
-                var data = PLCDatas[SelectedIndex].Data.FirstOrDefault(o => o.Label == label);
-                data?.Write();
-                //switch (data)
-                //{
-                //    case PLCDataInteractionModel<int> intData:
-                //        GlobalService.PLC.Write(intData.Address, intData.Data);
-                //        break;
-                //    case PLCDataInteractionModel<double> doubleData:
-                //        GlobalService.PLC.Write(doubleData.Address, doubleData.Data);
-                //        break;
-                //    case PLCDataInteractionModel<bool> boolData:
-                //        GlobalService.PLC.Write(boolData.Address, boolData.Data);
-                //        break;
-                //    case PLCDataInteractionModel<float> floatData:
-                //        GlobalService.PLC.Write(floatData.Address, floatData.Data);
-                //        break;
-                //    default:
-                //        break;
-                //}
-                //var val = data.GetType().GetProperty("Data")?.GetValue(data);
-                //GlobalService.PLC.Write(data.Address, val);
-            }
-        }
-
-        /// <summary>
-        /// 从PLC读取
-        /// </summary>
-        [RelayCommand]
-        public void ReadSingleFromPLC(object param)
-        {
-            if (param is string label)
-            {
-                var data = PLCDatas[SelectedIndex].Data.FirstOrDefault(o => o.Label == label);
-                data?.Read();
-                //switch (data)
-                //{
-                //    case PLCDataInteractionModel<int> intData:
-                //        var intOp = GlobalService.PLC.Read<int>(intData.Address);
-                //        if (intOp.IsSuccess)
-                //        {
-                //            intData.RemoteData = intOp.Content;
-                //        }
-                //        else
-                //        {
-                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {intOp.Message}", AlertMessageType.Warn);
-                //        }
-                //        break;
-                //    case PLCDataInteractionModel<double> doubleData:
-                //        var doubleOp = GlobalService.PLC.Read<double>(doubleData.Address);
-                //        if (doubleOp.IsSuccess)
-                //        {
-                //            doubleData.RemoteData = doubleOp.Content;
-                //        }
-                //        else
-                //        {
-                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {doubleOp.Message}", AlertMessageType.Warn);
-                //        }
-                //        break;
-                //    case PLCDataInteractionModel<bool> boolData:
-                //        var boolOp = GlobalService.PLC.Read<bool>(boolData.Address);
-                //        if (boolOp.IsSuccess)
-                //        {
-                //            boolData.RemoteData = boolOp.Content;
-                //        }
-                //        else
-                //        {
-                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {boolOp.Message}", AlertMessageType.Warn);
-                //        }
-                //        break;
-                //    case PLCDataInteractionModel<float> floatData:
-                //        var floatOp = GlobalService.PLC.Read<float>(floatData.Address);
-                //        if (floatOp.IsSuccess)
-                //        {
-                //            floatData.RemoteData = floatOp.Content;
-                //        }
-                //        else
-                //        {
-                //            IPlatformService.Default.ShowAlertMessage($"读取{data.Description}失败: {floatOp.Message}", AlertMessageType.Warn);
-                //        }
-                //        break;
-                //    default:
-                //        break;
-                //}
-            }
-        }
-
-        /// <summary>
-        /// 下发到PLC
-        /// </summary>
-        [RelayCommand]
         public void WriteAllToPLC()
         {
             bool res = PLCDataItems.Any(o => o.IsChecked);
@@ -355,6 +315,31 @@ namespace IModule.FDLPT.ViewModel
         public void Exit()
         {
             HelperWindowModel.GetInstance().HideWindow();
+        }
+
+        public void Load()
+        {
+            _timer.Start();
+        }
+
+        public void Unload()
+        {
+            _timer.Stop();
+        }
+
+        private void _timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
+        {
+            for (int i = 0; i < PLCDatas.Count; i++)
+            {
+                if (i == 1)
+                {
+                    continue;
+                }
+                foreach (var item in PLCDatas[i].Data)
+                {
+                    item.Read();
+                }
+            }
         }
     }
 }

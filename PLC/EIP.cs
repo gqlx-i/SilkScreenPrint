@@ -421,7 +421,16 @@ namespace IModule.FDLPT.PLC
                     int length = retVal[0].nDataLength;
                     byte[] bytes = new byte[length];
                     Marshal.Copy(retVal[0].pData, bytes, 0, length);
-                    SplitStructData(ref op, PLCHashTable[tagName].Members, bytes);
+                    foreach(var item in PLCHashTable)
+                    {
+                        foreach (var tag in item.Value)
+                        {
+                            if (tag.Tag == tagName)
+                            {
+                                SplitStructData(ref op, tag.Members, bytes);
+                            }
+                        }
+                    }
                     return op;
                 }
                 else

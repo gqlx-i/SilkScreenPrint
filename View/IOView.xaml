@@ -5,12 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:IModule.FDLPT.View"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
-             xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
+             xmlns:converter="clr-namespace:IModule.FDLPT.Converter"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <UserControl.Resources>
-        <convert:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
-    </UserControl.Resources>
     <UserControl.DataContext>
         <vm:IOViewModel/>
     </UserControl.DataContext>
@@ -22,15 +19,16 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="4*"/>
             <ColumnDefinition Width="5*"/>
+            <ColumnDefinition Width="5*"/>
         </Grid.ColumnDefinitions>
         <GroupBox Grid.Column="0" Header="Input" Style="{StaticResource GroupBoxTab}" Background="White">
             <DataGrid ItemsSource="{Binding Input}" Background="White" AutoGenerateColumns="False">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="名称" Width="*" Binding="{Binding Label}" CanUserSort="False"/>
+                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
                     <DataGridTemplateColumn Header="状态" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={StaticResource Bool2ColorConverter}}"/>
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -40,11 +38,11 @@
         <GroupBox Grid.Column="1" Header="Output" Style="{StaticResource GroupBoxTab}" Background="White">
             <DataGrid ItemsSource="{Binding Output}" Background="White" AutoGenerateColumns="False">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="名称" Width="*" Binding="{Binding Label}" CanUserSort="False"/>
+                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
                     <DataGridTemplateColumn Header="状态" Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={StaticResource Bool2ColorConverter}}"/>
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -59,8 +57,30 @@
                 </DataGrid.Columns>
             </DataGrid>
         </GroupBox>
-        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Orientation="Horizontal">
-            <Button Content="退出" Command="{Binding ExitCommand}" Margin="10,5" Style="{StaticResource ButtonWarning}" Width="100"/>
+        <GroupBox Grid.Column="2" Header="RollPaperIO" Style="{StaticResource GroupBoxTab}" Background="White">
+            <DataGrid ItemsSource="{Binding RollPaperIO}" Background="White" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
+                    <DataGridTemplateColumn Header="状态" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <!-- 使用TemplateColumn代替TextColumn，实现Visibility绑定 -->
+                    <DataGridTemplateColumn Header="操作" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button HorizontalAlignment="Left" Content="切换状态" Visibility="{Binding IsReadOnly,Converter={StaticResource Boolean2VisibilityReConverter}}" Command="{Binding DataContext.SwitchRollPaperIOStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=UserControl}}" CommandParameter="{Binding }"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Margin="10, 5" Width="100" Height="40"/>
         </StackPanel>
     </Grid>
 </UserControl>

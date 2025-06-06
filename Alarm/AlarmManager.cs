@@ -118,7 +118,7 @@ namespace IModule.FDLPT.Alarm
                     try
                     {
                         //读取报警信息
-                        var op = ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ReadArray<bool>(AlarmLabel.TT);
+                        var op = ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ReadArray<bool>(AlarmLabel?.TT);
                         //ushort[]转化位每一位报警
                         if (op.IsSuccess)
                         {

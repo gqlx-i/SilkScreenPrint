@@ -89,6 +89,8 @@ namespace IModule.FDLPT.ViewModel
         public void Unload()
         {
             _timer.Stop();
+            _timer.Elapsed -= _timer_Elapsed;
+            _timer.Dispose();
         }
     }
 }

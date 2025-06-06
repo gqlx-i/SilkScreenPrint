@@ -18,51 +18,49 @@
             <RowDefinition Height="80"/>
         </Grid.RowDefinitions>
         <UniformGrid Columns="6">
-            <TextBlock VerticalAlignment="Center" Text="CV1出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV1OutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV1停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV1EndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV2进片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2InProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV2出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2OutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV2停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2EndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV3进片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3InProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV3出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3OutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV3停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3EndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV4进片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4InProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV4出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4OutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV4停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4EndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV5进片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV5InProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV5出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV5OutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV5停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV5EndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV5称重传送距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV5WeighingTransDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6进片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV6InProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV6OutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV6EndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6称重传送距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV6WeighingTransDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6称重停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV6WeighingEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV1_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV1AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV1_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV1AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV1_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV1BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV1_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV1BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+
+            <TextBlock VerticalAlignment="Center" Text="CV2_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV2AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV2_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV2AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV2_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV2BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV2_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV2BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+
+            <TextBlock VerticalAlignment="Center" Text="CV3_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV3AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV3_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV3AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV3_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV3BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV3_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV3BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+
+            <TextBlock VerticalAlignment="Center" Text="CV4_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV4AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV4_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV4AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV4_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV4BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV4_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CV4BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            
             <TextBlock VerticalAlignment="Center" Text="CV传送速度" HorizontalAlignment="Right" Margin="5, 2"/>
             <hc:NumericUpDown Value="{Binding BeltParameter.CVTransSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6传送加速度" HorizontalAlignment="Right" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV停片速度" HorizontalAlignment="Right" Margin="5, 2"/>
+            <hc:NumericUpDown Value="{Binding BeltParameter.CVStopSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV传送加速度" HorizontalAlignment="Right" Margin="5, 2"/>
             <hc:NumericUpDown Value="{Binding BeltParameter.CVTransAcceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV6传送减速度" HorizontalAlignment="Right" Margin="5, 2"/>
+            <TextBlock VerticalAlignment="Center" Text="CV传送减速度" HorizontalAlignment="Right" Margin="5, 2"/>
             <hc:NumericUpDown Value="{Binding BeltParameter.CVTransDeceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
         </UniformGrid>
         <Separator Grid.Row="1"  Width="750"/>

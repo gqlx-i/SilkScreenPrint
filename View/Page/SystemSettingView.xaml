@@ -274,7 +274,7 @@
                 Header="印刷机选择"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <ComboBox SelectedIndex="0" Width="80" Height="35" SelectedItem="{Binding SystemConfig.PrintMachineType,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource EPrintMachineType}, Converter={StaticResource Enum2EnumDescription}}"/>
+                <ComboBox Width="80" Height="35" SelectedItem="{Binding SystemConfig.PrintMachineType,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource EPrintMachineType}, Converter={StaticResource Enum2EnumDescription}}"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -283,7 +283,7 @@
                 Header="模式设置"
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
-                <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.TapeDirection,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource ETapeDirection},Converter={StaticResource Enum2EnumDescription}}" Width="120" Height="35"/>
+                <ComboBox SelectedItem="{Binding SystemConfig.TapeDirection,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource ETapeDirection},Converter={StaticResource Enum2EnumDescription}}" Width="120" Height="35"/>
             </GroupBox>
             <GroupBox
                 Margin="5"
@@ -311,15 +311,6 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <CheckBox IsChecked="{Binding SystemConfig.IsMonitorSilkGap}" Content="网距监控开启" Width="100"/>
-            </GroupBox>
-            <GroupBox
-                 Margin="5"
-                 DataContext="{Binding Service}"
-                 Background="White"
-                 Header="触发模式"
-                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
-                 Style="{StaticResource GroupBoxTab}">
-                <CheckBox IsChecked="{Binding SystemConfig.xx}" Content="软触发" Width="80"/>
             </GroupBox>
             <GroupBox
                  Margin="5"
@@ -419,7 +410,7 @@
                  IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                  Style="{StaticResource GroupBoxTab}">
                 <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                    <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.InProductTable}" Height="35" Width="120" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="进片台面" hc:InfoElement.TitlePlacement="Left" ItemsSource="{Binding Source={StaticResource ETableId}}"/>
+                    <ComboBox SelectedItem="{Binding SystemConfig.InProductTable}" Height="35" Width="120" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="进片台面" hc:InfoElement.TitlePlacement="Left" ItemsSource="{Binding Source={StaticResource ETableId}}"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsWeighing}" Content="称重功能开启" Width="150" Margin="10"/>
                     <hc:NumericUpDown Value="{Binding SystemConfig.WeighingOffset}" hc:InfoElement.Title="称重间补偿值:" Margin="10" Style="{StaticResource NumericUpDownExtend}" hc:InfoElement.TitlePlacement="Left"/>
                 </StackPanel>
@@ -459,7 +450,7 @@
                 IsEnabled="{Binding DataContext.AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">
                 <UniformGrid Columns="2">
-                    <ComboBox SelectedIndex="0" SelectedItem="{Binding SystemConfig.PrintType,Converter={StaticResource Enum2EnumDescription}}" Height="35" ItemsSource="{Binding Source={StaticResource EPrintType}, Converter={StaticResource Enum2EnumDescription}}"/>
+                    <ComboBox SelectedItem="{Binding SystemConfig.PrintType,Converter={StaticResource Enum2EnumDescription}}" Height="35" ItemsSource="{Binding Source={StaticResource EPrintType}, Converter={StaticResource Enum2EnumDescription}}"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsBeltClear}" Content="皮带清洁" Margin="5"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsSmartCache}" Content="智能缓存" Margin="5"/>
                     <CheckBox IsChecked="{Binding SystemConfig.IsCanUnprintOut}" Content="允许未印出片" Margin="5"/>

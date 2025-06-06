@@ -15,7 +15,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
     public partial class StatusBarViewModel : ObservableRecipient
     {
         [ObservableProperty]
-        private ObservableCollection<LabelData<bool>> _machineStatusList = new ObservableCollection<LabelData<bool>>();
+        private List<LabelData<bool>> _machineStatusList = new List<LabelData<bool>>();
         [ObservableProperty]
         private string _info = string.Empty;
 
@@ -40,7 +40,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
                 var machine = MachineStatusList.FirstOrDefault(o => o.Label == info.Label);
                 if (machine == null)
                 {
-                    MachineStatusList.Add(info);
+                        MachineStatusList.Add(info);
                 }
                 else
                 {
@@ -51,7 +51,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
         }
         public void OnInfoChanged(object obj, string info)
         {
-            Info = info;
+            //Info = info;
         }
 
         [RelayCommand]

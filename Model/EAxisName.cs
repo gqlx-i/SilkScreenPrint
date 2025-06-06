@@ -9,37 +9,55 @@ namespace IModule.FDLPT.Model
 {
     public enum EAxisName
     {
-        [Description("升降轴")]
-        PrintV = 1,
-        [Description("平移轴")]
-        PrintH,
-        [Description("刮刀轴")]
-        Scraper,
-        [Description("墨刀轴")]
-        Ink,
-        [Description("丝网X轴")]
-        PrintX,
-        [Description("丝网Y轴")]
+        [Description("矫正X轴")]
+        PrintX = 1,
+        [Description("矫正Y轴")]
         PrintY,
-        [Description("丝网T轴")]
+        [Description("矫正T轴")]
         PrintT,
-        [Description("夹片1")]
-        Picker1,
-        [Description("夹片2")]
-        Picker2,
-        [Description("皮带1")]
-        CV1,
-        [Description("皮带2")]
-        CV2,
-        [Description("A工位卷纸轴")]
-        AReel,
-        [Description("B工位卷纸轴")]
-        BReel,
-        [Description("C工位卷纸轴")]
-        CReel,
-        [Description("D工位卷纸轴")]
-        DReel,
+        [Description("印刷刮刀")]
+        Scraper,
+        [Description("印刷墨刀")]
+        Ink,
+        [Description("印刷平移轴")]
+        PrintH,
+        [Description("印刷升降轴")]
+        PrintV,
+        [Description("CV1_A")]
+        CV1_A,
+        [Description("CV1_B")]
+        CV1_B,
+        [Description("CV2_A")]
+        CV2_A,
+        [Description("CV2_B")]
+        CV2_B,
+        [Description("CV3_A")]
+        CV3_A,
+        [Description("CV3_B")]
+        CV3_B,
+        [Description("CV4_A")]
+        CV4_A,
+        [Description("CV4_B")]
+        CV4_B,
+        [Description("卷纸进片A")]
+        AReelIn,
+        [Description("卷纸出片A")]
+        AReelOut,
+        [Description("卷纸进片B")]
+        BReelIn,
+        [Description("卷纸出片B")]
+        BReelOut, 
+        [Description("卷纸进片C")]
+        CReelIn,
+        [Description("卷纸出片C")]
+        CReelOut, 
+        [Description("卷纸进片D")]
+        DReelIn,
+        [Description("卷纸出片D")]
+        DReelOut,
         [Description("转台")]
-        Turntable
+        Turntable,
+        [Description("归正")]
+        Refrom
     }
 }

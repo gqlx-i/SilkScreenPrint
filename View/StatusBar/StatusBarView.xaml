@@ -13,9 +13,6 @@
     d:DesignWidth="1000"
     d:DataContext="{d:DesignInstance vm:StatusBarViewModel}"
     mc:Ignorable="d">
-    <UserControl.Resources>
-        <cvtr:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
-    </UserControl.Resources>
     <Grid Background="#213A5A">
         <ItemsControl HorizontalAlignment="Right" ItemsSource="{Binding MachineStatusList}">
             <ItemsControl.ItemsPanel>
@@ -28,7 +25,7 @@
                     <StackPanel Orientation="Horizontal">
                         <hc:Divider Margin="5,5,0,5" VerticalAlignment="Center" LineStroke="Wheat" LineStrokeThickness="1" Orientation="Vertical" />
                         <TextBlock Margin="5,0,5,0" VerticalAlignment="Center" Foreground="White" Text="{Binding Label}" />
-                        <mcs:CircularPulse VerticalAlignment="Center" d:Background="red" Background="{Binding Data, Converter={StaticResource Bool2ColorConverter}}" Diameter="15" />
+                        <mcs:CircularPulse VerticalAlignment="Center" d:Background="red" Background="{Binding Data, Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" Diameter="15" />
                     </StackPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

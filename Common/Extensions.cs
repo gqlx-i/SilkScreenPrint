@@ -18,6 +18,9 @@ using System.ComponentModel;
 using System.Reflection;
 using HandyControl.Data;
 using System.ComponentModel.DataAnnotations;
+using IModule.FDLPT.Log;
+using IModule.FDLPT.DBModel;
+using System.Windows;
 
 namespace IModule.FDLPT.Common
 {
@@ -1392,18 +1395,25 @@ namespace IModule.FDLPT.Common
         {
             return (T)service.Services.GetService(typeof(T));
         }
+
+        public static Target GetSingleton<Source, Target>(this IPlatformService service) where Target : Source
+        {
+            return (Target)service.GetSingleton<Source>();
+        }
+
         //设置操作失败信息
         public static void SetFailure(this OperateResult op, string message)
         {
             op.IsSuccess = false;
             op.Message = message;
+            LogManager.GetInstance().LogError(message);
         }
         //获取操作结果
         public static T GetValue<T>(this OperateResult<T> op)
         {
             if (!op.IsSuccess)
             {
-                IPlatformService.Default.ShowToastMessage(op.Message);
+                //IPlatformService.Default.ShowToastMessage(op.Message);
                 return default;
             }
             return op.Content;
@@ -1413,24 +1423,95 @@ namespace IModule.FDLPT.Common
         {
             if (!op.IsSuccess)
             {
-                IPlatformService.Default.ShowToastMessage(op.Message);
+                IPlatformService.Default.ShowToastMessage(message + "操作失败\n" + op.Message);
+                return;
             }
-            IPlatformService.Default.ShowToastMessage(message);
+            IPlatformService.Default.ShowToastMessage(message + "操作成功");
         }
-        //检测操作结果
-        public static void Check<T>(this OperateResult<T> op, string message = "操作成功")
+
+        public static OperateResult<T> Read<T>(this T obj, string file) where T : class, new()
         {
-            if (!op.IsSuccess)
+            OperateResult<T> op = new OperateResult<T>();
+            op.IsSuccess = true;
+            try
             {
-                IPlatformService.Default.ShowToastMessage(op.Message);
+                // 确保calibration文件夹存在
+                if (!Directory.Exists(CommonInfo.ParameterFileDirectory))
+                {
+                    Directory.CreateDirectory(CommonInfo.ParameterFileDirectory);
+                }
+
+                string path = Path.Combine(CommonInfo.ParameterFileDirectory, file);
+                if (!File.Exists(path))
+                {
+                    op.SetFailure("没有历史数据，请先保存数据。");
+                    return op;
+                }
+
+                // 读取并反序列化数据
+                var jsonSettings = new JsonSerializerSettings
+                {
+                    TypeNameHandling = TypeNameHandling.Auto,
+                    Formatting = Formatting.Indented,
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore
+                };
+                var jsonData = File.ReadAllText(path);
+                var loadedData  = JsonConvert.DeserializeObject<T>(jsonData, jsonSettings);
+
+                if (loadedData != null)
+                {
+                    LogManager.GetInstance().Log(ELogType.Debug, $"加载数据从: {path}");
+                    op.Content = loadedData;
+                    return op;
+                }
+                else
+                {
+                    op.SetFailure("数据为空");
+                    return op;
+                }
             }
-            IPlatformService.Default.ShowToastMessage(message);
+            catch (Exception ex)
+            {
+                op.SetFailure($"加载失败: {ex.Message}");
+                return op;
+            }
         }
-        public static string GetDisplayName<T>(this T obj, string propertyName)
+
+        /// <summary>
+        /// 保存数据
+        /// </summary>
+        public static OperateResult Write<T>(this T obj, string file) where T : new()
         {
-            var prop = typeof(T).GetProperty(propertyName);
-            var attr = prop?.GetCustomAttribute<DisplayAttribute>();
-            return attr?.Name ?? propertyName;
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                // 确保calibration文件夹存在
+                if (!Directory.Exists(CommonInfo.ParameterFileDirectory))
+                {
+                    Directory.CreateDirectory(CommonInfo.ParameterFileDirectory);
+                }
+
+                string path = Path.Combine(CommonInfo.ParameterFileDirectory, file);
+
+                // 序列化整个标定数据
+                var jsonSettings = new JsonSerializerSettings
+                {
+                    TypeNameHandling = TypeNameHandling.Auto,
+                    Formatting = Formatting.Indented,
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore
+                };
+                var jsonData = JsonConvert.SerializeObject(obj, jsonSettings);
+                File.WriteAllText(path, jsonData);
+
+                LogManager.GetInstance().Log(ELogType.Debug, $"保存数据到: {path}");
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"保存失败: {ex.Message}");
+                return op;
+            }
         }
         public static string GetDisplayName(this PropertyInfo prop)
         {

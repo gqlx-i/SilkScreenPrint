@@ -16,9 +16,9 @@ namespace IModule.FDLPT.Model
         Camera1 = 1,
         [Description("Mark2")]
         Camera3 = 3,
-        [Description("下相机")]
+        [Description("Bottom")]
         Camera4 = 4,
-        [Description("碎片检测相机")]
+        [Description("Check")]
         Camera5 = 5,
         [Description("Mark3")]
         Camera7 = 7,

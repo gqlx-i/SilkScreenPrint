@@ -4,6 +4,8 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using NPOI.Util;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -89,7 +91,7 @@ namespace IModule.FDLPT.ViewModel
 
                             temp.ReadCamPar(i.ParamPath);
                             var index = hCamPars.FindIndex(i => i.Item2.TupleEqual(temp.RawData));
-                            if (index < 0)
+                            if (index < 0 || true)
                             {
                                 //没有找到 说明不重复
                                 hCamPars.Add(new Tuple<string, HTuple>(i.CameraName, temp.RawData));
@@ -149,8 +151,50 @@ namespace IModule.FDLPT.ViewModel
                                 }
 
                             }
+                            else
+                            {
+                                VisionParam vision = new VisionParam()
+                                {
+                                    ProductID = _service.CurrentProduct.Id,
+                                    CameraID = i.CameraID,
+                                    ParamName = "CamParam",
+                                    ParamType = EDataType.HCamPar,
+                                    ParamValue = byte_temp,
+                                    UpdateTime = DateTime.Now,
+                                };
+                                values.Add(new Tuple<int, byte[]>(i.CameraID, byte_temp));
+
+                                SqlSugarHelper.DB.Insertable(vision).ExecuteCommand();
+                            }
+                            _service.CameraCalibrationData.IntrinsicDatas.TryGetValue((CameraId)i.CameraID, out var data);
+                            if (data != null)
+                            {
+                                data.CamParam = temp.RawData.ToOArr();
+                            }
+                            else
+                            {
+                                data = new IntrinsicData();
+                                data.CamParam = temp.RawData.ToOArr();
+                                _service.CameraCalibrationData.IntrinsicDatas.Add((CameraId)i.CameraID, data);
+                            }
+                        }
+                        // 获取应用程序执行路径下的calibration文件夹
+                        string calibrationPath = CommonInfo.CalibrationFileDirectory;
+
+                        // 确保calibration文件夹存在
+                        if (!Directory.Exists(calibrationPath))
+                        {
+                            Directory.CreateDirectory(calibrationPath);
                         }
 
+                        // 序列化整个标定数据
+                        var jsonSettings = new JsonSerializerSettings
+                        {
+                            Formatting = Formatting.Indented,
+                            ReferenceLoopHandling = ReferenceLoopHandling.Ignore
+                        };
+                        var jsonData = JsonConvert.SerializeObject(_service.CameraCalibrationData.IntrinsicDatas, jsonSettings);
+                        File.WriteAllText(Path.Combine(calibrationPath, "IntrinsicCalibrationData.json"), jsonData);
 
                     });
 

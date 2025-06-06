@@ -21,7 +21,7 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class ExtrinsicCalibrationViewModel : ObservableRecipient
     {
-        private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "ExtrinsicData.json");
+        private string _calibrationFilePath = Path.Combine(CommonInfo.CalibrationFileDirectory, "ExtrinsicCalibrationData.json");
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
@@ -36,15 +36,29 @@ namespace IModule.FDLPT.ViewModel
         partial void OnSelectedTableIdChanged(TableId value)
         {
             //更新台盘外参
-            _service.CameraCalibrationData.CamToTableCalibration.TryGetValue(value, out var tableExtrinsicData);
-            CurrentTableData = tableExtrinsicData;
-            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
+            bool res = _service.CameraCalibrationData.CamToTableCalibration.TryGetValue(value, out var tableExtrinsicData);
+            if (res)
+            {
+                if (tableExtrinsicData == null)
+                {
+                    tableExtrinsicData = new TableData(value);
+                    
+                }
+                CurrentTableData = tableExtrinsicData;
+            }
+            else
+            {
+                CurrentTableData = new TableData(value);
+                _service.CameraCalibrationData.CamToTableCalibration.Add(value, CurrentTableData);
+            }
+            OnSelectedCameraIdChanged(SelectedCameraId);
         }
 
         partial void OnSelectedCameraIdChanged(CameraId value)
         {
-            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
-            CurrentIntrinsicData = _service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId];
+            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == value);
+            _service.CameraCalibrationData.IntrinsicDatas.TryGetValue(value, out var intrinsicData);
+            CurrentIntrinsicData = intrinsicData;
         }
 
         [ObservableProperty]
@@ -54,7 +68,7 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private IntrinsicData _currentIntrinsicData;
         [ObservableProperty]
-        private CameraId _selectedCameraId;
+        private CameraId _selectedCameraId = CameraId.Camera1;
         [ObservableProperty]
         private double[] _error;
         #endregion
@@ -67,11 +81,7 @@ namespace IModule.FDLPT.ViewModel
         public ExtrinsicCalibrationViewModel()
         {
             //更新当前台盘外参
-            _service.CameraCalibrationData.CamToTableCalibration.TryGetValue(SelectedTableId, out var tableExtrinsicData);
-            CurrentTableData = tableExtrinsicData ?? new TableData();
-            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == SelectedCameraId);
-            _service.CameraCalibrationData.IntrinsicDatas.TryGetValue(SelectedCameraId, out IntrinsicData data);
-            CurrentIntrinsicData = data ?? new IntrinsicData();
+            OnSelectedTableIdChanged(SelectedTableId);
             plc = IPlatformService.Default.GetSingleton<IPLC>();
 
             InitWorldPoint();
@@ -98,7 +108,7 @@ namespace IModule.FDLPT.ViewModel
             CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera9]);
 
             //下相机
-            GenerateWorldPoint(CameraId.Camera4, -154.1, -112.8, 3, direction:_service.SystemConfig.TapeDirection);
+            GenerateWorldPoint(CameraId.Camera4, -154.1, -122.8, 3, direction:_service.SystemConfig.TapeDirection);
             //Debug.WriteLine("!!!!!!!!!!!");
             //foreach (var item in CommonInfo.WorldPoint.Values)
             //{
@@ -107,15 +117,15 @@ namespace IModule.FDLPT.ViewModel
         }
         public void GenerateWorldPoint(CameraId id, double startX, double startY, int length = 5, double xInterval = 5, double yInterval = 5, ETapeDirection direction = ETapeDirection.RightInLeftOut)
         {
-            if (direction == ETapeDirection.LeftInRightOut)
+            //if (direction == ETapeDirection.LeftInRightOut)
+            //{
+            //    startX = Math.Abs(startX) - (length - 1) * xInterval;// 反向后需要找到左上角的点
+            //}
+            for (int row = 0; row < length; row++)
             {
-                startX = Math.Abs(startX) - (length - 1) * xInterval;// 反向后需要找到左上角的点
-            }
-            for (int i = 0; i < length; i++)
-            {
-                for (int j = 0; j < length; j++)
+                for (int column = 0; column < length; column++)
                 {
-                    CommonInfo.WorldPoint[id].Add(new HPointXY(startX + i * xInterval, startY - j * yInterval));
+                    CommonInfo.WorldPoint[id].Add(new HPointXY((startX + column * xInterval) / 1000.0, (startY - row * yInterval) / 1000.0));
                 }
             }
         }
@@ -215,6 +225,7 @@ namespace IModule.FDLPT.ViewModel
                     // 检查是否取消
                     if (cts.Token.IsCancellationRequested) return;
 
+                    cameraData.CalibrationPoints.Clear();
 
                    for (int i = 0; i < pointsRC.Count; i++)
                     {
@@ -316,17 +327,17 @@ namespace IModule.FDLPT.ViewModel
 
                 // 准备标定数据
                 var pixelRows = cameraData.CalibrationPoints
-                    .Select(p => p.PointRC.Row)
-                    .ToList();
+                    .Select(p => (double)p.PointRC.Row)
+                    .ToArray();
                 var pixelColumns = cameraData.CalibrationPoints
-                    .Select(p => p.PointRC.Column)
-                    .ToList();
+                    .Select(p => (double)p.PointRC.Column)
+                    .ToArray();
                 var worldXs = cameraData.CalibrationPoints
-                    .Select(p => p.PointXY.X)
-                    .ToList();
+                    .Select(p => (double)p.PointXY.X)
+                    .ToArray();
                 var worldYs = cameraData.CalibrationPoints
-                    .Select(p => p.PointXY.Y )
-                    .ToList();
+                    .Select(p => (double)p.PointXY.Y )
+                    .ToArray();
 
                 // 计算位姿与误差
                 var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalculatePose(_service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId].HCamParam, worldXs, worldYs, pixelRows, pixelColumns, out HTuple error);
@@ -335,7 +346,7 @@ namespace IModule.FDLPT.ViewModel
                     IPlatformService.Default.ShowToastMessage("计算位姿失败");
                     return;
                 }
-                CurrentTableData.Pose = op.Content;
+                CurrentExtrinsicData.Pose = op.Content;
                 Error = error.DArr;
 
                 LogManager.GetInstance().Log(ELogType.Debug,
@@ -356,6 +367,7 @@ namespace IModule.FDLPT.ViewModel
         {
             foreach (var table in _service.CameraCalibrationData.CamToTableCalibration)
             {
+                table.Value.Result = new double[0];
                 foreach (var camData in table.Value.CameraExtrinsicDatas)
                 {
                     camData.ClearCalData();
@@ -374,11 +386,11 @@ namespace IModule.FDLPT.ViewModel
                 // 获取应用程序执行路径下的calibration文件夹
                 string calibrationPath = CommonInfo.CalibrationFileDirectory;
                 
-                // 确保calibration文件夹存在
-                if (!Directory.Exists(calibrationPath))
-                {
-                    Directory.CreateDirectory(calibrationPath);
-                }
+                //// 确保calibration文件夹存在
+                //if (!Directory.Exists(calibrationPath))
+                //{
+                //    Directory.CreateDirectory(calibrationPath);
+                //}
 
                 // 序列化整个标定数据
                 var jsonSettings = new JsonSerializerSettings
@@ -406,12 +418,9 @@ namespace IModule.FDLPT.ViewModel
         public void Load()
         {
             try
-            {
-                // 获取应用程序执行路径下的calibration文件夹
-                string calibrationPath = CommonInfo.CalibrationFileDirectory;
-                
+            {             
                 // 确保calibration文件夹存在
-                if (!Directory.Exists(calibrationPath))
+                if (!File.Exists(_calibrationFilePath))
                 {
                     MessageBox.Show("没有历史数据，请先保存数据。");
                     return;
@@ -526,25 +535,28 @@ namespace IModule.FDLPT.ViewModel
         private List<HPointRC> CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-            var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
-            var op = cam.GetOneFrameWithExposure((float)exposure);
-            if (!op.IsSuccess)
-            {
-                IPlatformService.Default.ShowToastMessage("取图失败");
-                return null;
-            }
-            if (IsSave)
-            {
-                op.Content1.WriteImage("png", 0, $"Extri_{camId}");
-            }
-            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(op.Content1, HWindow);
+            //var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+            //var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+            //var op = cam.GetOneFrameWithExposure((float)exposure);
+            //if (!op.IsSuccess)
+            //{
+            //    IPlatformService.Default.ShowToastMessage("取图失败");
+            //    return null;
+            //}
+            //if (IsSave)
+            //{
+            //    op.Content1.WriteImage("png", 0, $"Extri_{camId}");
+            //}
+            //var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(op.Content1, HWindow);
+            HImage hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+            HWindow.AttachBackgroundToWindow(hImage);
+            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(hImage, HWindow);
             if (!res.IsSuccess)
             {
                 IPlatformService.Default.ShowToastMessage("获取Mark点失败");
                 return null;
             }
-            HalconHelper.SaveImageAsync(HWindow, $"D:TEST_IMAGES//{camId}//Extri_{DateTime.Now}");
+            HalconHelper.SaveImageAsync(HWindow, $"D:/TEST_IMAGES/{camId}/Extri_{DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")}");
             return res.Content;
         }
         #endregion

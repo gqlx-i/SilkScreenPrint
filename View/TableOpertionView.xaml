@@ -10,7 +10,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
-        <convert:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
+        <convert:Bool2TextExtensionConverter x:Key="Bool2TextExtensionConverter" TrueValue="关闭" FalseValue="打开"/>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:TableOpertionViewModel/>
@@ -26,7 +26,7 @@
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
         <GroupBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Header="参数设置" Style="{StaticResource GroupBoxTab}" Background="White">
-            <UniformGrid Columns="4">
+            <UniformGrid Columns="4" DataContext="{Binding TableParameter}">
                 <TextBlock Text="大径(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding LRadius}" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="小径(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
@@ -58,11 +58,26 @@
         </GroupBox>
         <GroupBox Grid.Row="1" Grid.Column="1" Header="台面操作" Style="{StaticResource GroupBoxTab}" Background="White">
             <UniformGrid Columns="2">
-                <Button Command="{Binding SwitchLeftVacuumCommand}" Content="A侧真空" Width="100" Background="{Binding LeftVacuumStatus,Converter={StaticResource Bool2ColorConverter}}"/>
-                <Button Command="{Binding SwitchRightVacuumCommand}" Content="B侧真空" Width="100" Background="{Binding RightVacuumStatus,Converter={StaticResource Bool2ColorConverter}}"/>
-                <Button Command="{Binding xx}" Content="进片阀" Width="100" Background="{Binding InProductValveStatus,Converter={StaticResource Bool2ColorConverter}}"/>
-                <Button Command="{Binding SwitchLightCommand}" Content="开灯" Width="100" Background="{Binding LightStatus,Converter={StaticResource Bool2ColorConverter}}"/>
-                <Button Command="{Binding SwitchTableCommand}" Content="台面禁用" Width="100" Background="{Binding TableStatus,Converter={StaticResource Bool2ColorConverter}}"/>
+                <Button Command="{Binding SwitchLeftVacuumCommand}" Width="100" Background="{Binding TableParameter.LeftVacuumStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
+                    <Button.Content>
+                        <Run Text="{Binding TableParameter.LeftVacuumStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}A侧真空{0}}"/>
+                    </Button.Content>
+                </Button>
+                <Button Command="{Binding SwitchRightVacuumCommand}" Width="100" Background="{Binding TableParameter.RightVacuumStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
+                    <Button.Content>
+                        <Run Text="{Binding TableParameter.RightVacuumStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}B侧真空{0}}"/>
+                    </Button.Content>
+                </Button>
+                <Button Command="{Binding SwitchLightCommand}" Width="100" Background="{Binding TableParameter.LightStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
+                    <Button.Content>
+                        <Run Text="{Binding TableParameter.LightStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}灯{0}}"/>
+                    </Button.Content>
+                </Button>
+                <Button Command="{Binding SwitchTableCommand}" Width="100" Background="{Binding TableParameter.TableStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
+                    <Button.Content>
+                        <Run Text="{Binding TableParameter.TableStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}台面禁用{0}}"/>
+                    </Button.Content>
+                </Button>
             </UniformGrid>
         </GroupBox>
         <UniformGrid Grid.Row="2" Grid.Column="1" Columns="3">

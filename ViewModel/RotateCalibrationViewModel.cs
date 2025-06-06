@@ -26,7 +26,8 @@ namespace IModule.FDLPT.ViewModel
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         #region ObservableProperty
         [ObservableProperty]
-        private RotateCalibrationData _currentRotateCalibrationData; [ObservableProperty]
+        private RotateCalibrationData _currentRotateCalibrationData;
+        [ObservableProperty]
         private bool _isSave = false; // 是否保存图像
         [ObservableProperty]
         private double _radius;
@@ -247,8 +248,8 @@ namespace IModule.FDLPT.ViewModel
                 }
 
                 // 准备标定数据
-                var rows = CurrentRotateCalibrationData.CalibrationPoints.Select(p => p.PointRC.Row).ToList();
-                var columns = CurrentRotateCalibrationData.CalibrationPoints.Select(p => p.PointRC.Column).ToList();
+                var rows = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointRC.Row).ToArray();
+                var columns = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointRC.Column).ToArray();
 
                 var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalRotateCenter(rows, columns, out HTuple radius, out HTuple distances, out HTuple angles);
                 if (!op.IsSuccess)
@@ -259,8 +260,8 @@ namespace IModule.FDLPT.ViewModel
                 CurrentRotateCalibrationData.CenterPoint = op.Content;
                 foreach (var item in Enum.GetValues<TableId>())
                 {
-                    var param = _service.CameraCalibrationData.CamToTableCalibration[item];
-                    HOperatorSet.ImagePointsToWorldPlane(_service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].CamParam, param.HPose, op.Content.Row, op.Content.Column, "m", out HTuple x, out HTuple y);
+                    var param = _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == CameraId.Camera4);
+                    HOperatorSet.ImagePointsToWorldPlane(_service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].HCamParam, param.HPose, op.Content.Row, op.Content.Column, "m", out HTuple x, out HTuple y);
                     CentersInBorder.Add(new Point(x, y));
                 }
                 //标定板坐标转轴坐标
@@ -458,37 +459,42 @@ namespace IModule.FDLPT.ViewModel
         private HPointRC CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-            var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam?.Name)?.ExposureList[2];//外参标定曝光值
-            var op = cam.GetOneFrameWithExposure((float)exposure);
-            if (!op.IsSuccess)
-            {
-                IPlatformService.Default.ShowToastMessage("取图失败");
-                return null;
-            }
-            if (IsSave)
-            {
-                op.Content1.WriteImage("png", 0, $"Rotate_{camId}_{index}");
-            }
-            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
-            op.Content1.Dispose();
+            //var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+            //var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam?.Name)?.ExposureList[2];//外参标定曝光值
+            //var op = cam.GetOneFrameWithExposure((float)exposure);
+            //if (!op.IsSuccess)
+            //{
+            //    IPlatformService.Default.ShowToastMessage("取图失败");
+            //    return null;
+            //}
+            //if (IsSave)
+            //{
+            //    op.Content1.WriteImage("png", 0, $"Rotate_{camId}_{index}");
+            //}
+            //var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
+            HImage hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(hImage, HWindow);
             if (!res.IsSuccess)
             {
                 IPlatformService.Default.ShowToastMessage("获取Mark点失败");
                 return null;
             }
-            HalconHelper.SaveImageAsync(HWindow, $"D:TEST_IMAGES//{camId}//Rotate{DateTime.Now}");
+            HalconHelper.SaveImageAsync(HWindow, $"D:/TEST_IMAGES/{camId}/Rotate{DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")}");
             return res.Content;
         }
 
         // 辅助方法：获取当前位置
         private async Task<HPointXY> GetCurrentPosition()
         {
-            var angle = await plc.ReadAsync<double>("tagangle");
+            //var angle = await plc.ReadAsync<double>("tagangle");
 
+            //return new HPointXY
+            //{
+            //    R = angle.Content  // 替换为实际的位置数据
+            //};
             return new HPointXY
             {
-                R = angle.Content  // 替换为实际的位置数据
+                R = index * 3  // 替换为实际的位置数据
             };
         }
         #endregion

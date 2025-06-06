@@ -1,11 +1,11 @@
 ﻿using IModule.FDLPT.Alarm;
-using IModule.FDLPT.Camera;
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
+using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Camera;
 using Master.Core.Module;
@@ -51,7 +51,7 @@ namespace IModule.FDLPT.ViewModel.Page
             if (isSwitch)
             {
                 var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-                IsDebugMode = _plc.Read<bool>(tag.Members[12].TT).GetValue();
+                IsDebugMode = _plc.Read<bool>(tag.Members[12].TT).GetValue() != true;
             }
         }
 
@@ -59,16 +59,17 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             //注册窗口单例
             SingletonRegistry.RegisterSingletons();
+            //初始化算法
+            IPlatformService.Default.GetSingleton<VisionHelper>().Init();
             //初始化
             LogManager.GetInstance().Log(ELogType.Operation, "模块初始化");
             //初始化相机
-            progress.Report(ISplashInfo.CreateInstance(0, "相机加载"));
+            progress.Report(ISplashInfo.CreateInstance(50, "相机加载"));
             InitialCameras();
-
             //PLC连接
             _plc.ConnectStatusChanged += MachineStatuChanged;
-            progress.Report(ISplashInfo.CreateInstance(50, "PLC加载"));
-            var op = await _plc.ConnectServer();
+            progress.Report(ISplashInfo.CreateInstance(0, "PLC加载"));
+            var op = _plc.ConnectServer();
 
             LogManager.GetInstance();
         }
@@ -130,7 +131,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     {
                         HImage image = new HImage();
                         image.GenImage1Extern("byte", (int)w, (int)h, ptr, IntPtr.Zero);
-                        return image;
+                        return image.RotateImage(0.0, "constant"); //添加旋转角度参数
                     }).Open($"{_service.CameraParamList[o].Name}")
                     .Then(() => _service.Cameras[o].SetTriggerMode())
                      .Then(() => _service.Cameras[o].SetTriggerSource())
@@ -240,13 +241,21 @@ namespace IModule.FDLPT.ViewModel.Page
             HelperWindowModel.GetInstance().Show<AlarmView>();
         }
         /// <summary>
+        /// 称重页面
+        /// </summary>
+        [RelayCommand]
+        public void OpenWeightingWindow()
+        {
+            HelperWindowModel.GetInstance().Show<WeightingView>();
+        }
+        /// <summary>
         /// 复位机台
         /// </summary>
         [RelayCommand]
         public void ResetMachine()
         {
             var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[1].TT, true).Check();
+            _plc.Write<bool>(tag.Members[1].TT, true).Check("复位");
         }
         /// <summary>
         /// 切换调试模式
@@ -255,7 +264,7 @@ namespace IModule.FDLPT.ViewModel.Page
         public void SwitchDebugMode()
         {
             var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[12].TT, IsDebugMode).Check();
+            _plc.Write<bool>(tag.Members[12].TT, IsDebugMode).Check("切换调试模式");
             IsDebugMode = !IsDebugMode;
         }
         /// <summary>
