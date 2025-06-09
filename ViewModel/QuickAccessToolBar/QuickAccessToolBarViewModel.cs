@@ -88,6 +88,8 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 //MessageBox.Show(res.Message);
 
                 //HelperWindowModel.GetInstance().Show<TestView>("12", ECustomWindowSize.L);
+                //HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
+                new ProcessController().MarkCameraTask();
 
                 //Stopwatch sw = new Stopwatch();
                 //HImage image = new HImage(@"C:\Users\Lenovo\Desktop\69eaa03f5aca8b02468c40debb43c02.jpg");

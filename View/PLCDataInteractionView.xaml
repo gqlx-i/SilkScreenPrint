@@ -33,7 +33,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <!--<Button Content="上传" HorizontalAlignment="Left" Command="{Binding DataContext.ReadSingleFromPLCCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=UserControl}}" CommandParameter="{Binding Label}"/>-->
-                                        <Button Content="上传" Visibility="{Binding IsReadOnly,Converter={StaticResource Boolean2VisibilityReConverter}}" HorizontalAlignment="Left" Command="{Binding ReadCommand}"/>
+                                        <Button Content="上传" Visibility="{Binding IsReadOnly,Converter={StaticResource Boolean2VisibilityReConverter}}" HorizontalAlignment="Left" Command="{Binding ReadCommand}" CommandParameter="true"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

@@ -56,15 +56,17 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var op = await motion.SetTableVacuumAsync(SelectedTableId, true);
+                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, true);
                 if (!op.IsSuccess)
                 {
-                    MessageBox.Show($"吸真空失败: {op.Message}");
+                    MessageBox.Show($"吸真空失败\n: {op.Message}");
+                    return;
                 }
+                MessageBox.Show($"吸真空成功");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"吸真空失败: {ex.Message}");
+                MessageBox.Show($"吸真空失败\n: {ex.Message}");
             }
         }
         /// <summary>
@@ -75,7 +77,12 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                await motion.SetTableVacuumAsync(SelectedTableId, false);
+                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, false);
+                if (!op.IsSuccess)
+                {
+                    MessageBox.Show($"破真空失败\n: {op.Message}");
+                }
+                MessageBox.Show($"破真空成功");
             }
             catch (Exception ex)
             {

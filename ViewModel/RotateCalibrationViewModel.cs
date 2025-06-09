@@ -3,8 +3,10 @@ using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.Vision;
+using Master.Core;
 using Master.Core.Camera;
 using Master.Core.Extensions;
 using Master.Core.Module;
@@ -46,6 +48,7 @@ namespace IModule.FDLPT.ViewModel
         public HWindow HWindow { get; set; }
         IPLC plc;
         int index;
+        MotionController motion;
 
         // 创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -54,58 +57,63 @@ namespace IModule.FDLPT.ViewModel
             // 初始化当前标定数据
             CurrentRotateCalibrationData = _service.CameraCalibrationData.CamToRotateCalibration;
             plc = IPlatformService.Default.GetSingleton<IPLC>();
+            motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
         }
         #region Method
         /// <summary>
         /// 吸真空
         /// </summary>
         [RelayCommand]
-        public void OpenVacuum()
+        public async Task OpenVacuum()
         {
             try
             {
-                // TODO: 实现吸真空控制
-                LogManager.GetInstance().Log(ELogType.Info, "打开真空");
+                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, true);
+                if (!op.IsSuccess)
+                {
+                    MessageBox.Show($"吸真空失败\n: {op.Message}");
+                    return;
+                }
+                MessageBox.Show($"吸真空成功");
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"吸真空失败: {ex.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"吸真空失败: {ex.Message}");
             }
         }
         /// <summary>
         /// 破真空
         /// </summary>
         [RelayCommand]
-        public void CloseVacuum()
+        public async Task CloseVacuum()
         {
             try
             {
-                // TODO: 实现破真空控制
-                LogManager.GetInstance().Log(ELogType.Debug, "关闭真空");
+                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, false);
+                if (!op.IsSuccess)
+                {
+                    MessageBox.Show($"破真空失败\n: {op.Message}");
+                }
+                MessageBox.Show($"破真空成功");
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"破真空失败: {ex.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"破真空失败: {ex.Message}");
             }
         }
         /// <summary>
         /// 转动转台
         /// </summary>
         [RelayCommand]
-        public void RotateTurntable()
+        public async Task RotateTurntable()
         {
             try
             {
-                // TODO: 实现转台控制
-                // 示例：模拟转台旋转
-                LogManager.GetInstance().Log(ELogType.Debug, $"转台旋转完成");
+                await motion.RotateTableAsync();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"转台旋转失败: {ex.Message}");
-                LogManager.GetInstance().Log(ELogType.Error, $"转台旋转失败: {ex.Message}");
             }
         }
 

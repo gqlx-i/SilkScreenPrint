@@ -26,8 +26,8 @@ namespace IModule.FDLPT.MotionControl
         OperateResult SetJogSpeed(int axisId, double speed);
         Task<OperateResult> JogPositiveAsync(int axisId, bool status);
         Task<OperateResult> JogNegativeAsync(int axisId, bool status);
-        Task<OperateResult> AbsoluteMove(int axisId, double position, double speed, short posId = -1, bool wait = true, int timeOut = 1000 * 10);
-        Task<OperateResult> RelativeMove(int axisId, double distance, double speed, bool wait = true, int timeOut = 1000 * 10);
+        Task<OperateResult> AbsoluteMoveAsync(int axisId, double position, double speed, short posId = -1, bool wait = true, int timeOut = 1000 * 10);
+        Task<OperateResult> RelativeMoveAsync(int axisId, double distance, double speed, bool wait = true, int timeOut = 1000 * 10);
         OperateResult<double> GetActualPositionAsync(int axisId);
         OperateResult<bool> IsInPosition(int axisId, double targetPos, double tolerance = 0.01);
         OperateResult WaitForMoveAsync(int axisId, int timeout = 10000);

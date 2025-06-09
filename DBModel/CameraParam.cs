@@ -245,83 +245,14 @@ public sealed class CameraParam : ObservableObject
     //CompensationValue? compensationValues = new();
 
     /// <summary>
-    /// 最大曝光时间
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public double MaxExposureTime
+    /// 旋转角度
+    /// </summary>
+    private double _rotateAngle;
+    public double RotateAngle
     {
-        get { return maxExposureTime; }
-        set { SetProperty(ref maxExposureTime, value); }
-
+        get => _rotateAngle;
+        set => SetProperty(ref _rotateAngle, value);
     }
-    double maxExposureTime = 0;
-    /// <summary>
-    /// 最小曝光时间
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public double MinExposureTime
-    {
-        get { return minExposureTime; }
-        set { SetProperty(ref minExposureTime, value); }
-
-    }
-    double minExposureTime = 0;
-    /// <summary>
-    /// 最大增益
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public double MaxGain
-    {
-        get { return maxGain; }
-        set { SetProperty(ref maxGain, value); }
-
-    }
-    double maxGain = 0;
-    /// <summary>
-    /// 最小曝增益
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public double MinGain
-    {
-        get { return minGain; }
-        set { SetProperty(ref minGain, value); }
-
-    }
-    double minGain = 0;
-    /// <summary>
-    /// 最大帧率
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public double MaxAcquisitionFrameRate
-    {
-        get { return maxAcquisitionFrameRate; }
-        set { SetProperty(ref maxAcquisitionFrameRate, value); }
-
-    }
-    double maxAcquisitionFrameRate = 0;
-    /// <summary>
-    /// 最小帧率
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public double MinAcquisitionFrameRate
-    {
-        get { return minAcquisitionFrameRate; }
-        set { SetProperty(ref minAcquisitionFrameRate, value); }
-
-    }
-    double minAcquisitionFrameRate = 0;
-    /// <summary>
-    /// 图像类型
-    ///</summary>
-    [SugarColumn(IsIgnore = true)]
-    public string PixType
-    {
-        get { return pixType; }
-        set { SetProperty(ref pixType, value); }
-
-    }
-    string pixType = "Mono8";
-
 
     /// <summary>
     /// 窗口句柄

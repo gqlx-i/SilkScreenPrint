@@ -6,6 +6,7 @@ using Master.Core;
 using Master.Core.Extensions;
 using Master.Core.Module;
 using System.Collections;
+using System.Diagnostics;
 using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
@@ -88,7 +89,7 @@ namespace IModule.FDLPT.ViewModel
                     {
                         memberIndex = 0; // 零点信号
                         string desc;
-                        if (j > 7 && j < 16 || j == 25)
+                        if (j > 6 && j < 15 || j == 24)
                         {
                             desc = "CV共有";
                         }
@@ -300,7 +301,7 @@ namespace IModule.FDLPT.ViewModel
                 {
                     foreach (var item in PLCDatas[i].Data)
                     {
-                        item.Read();
+                        item.Read(true);
                     }
                 }
             }
@@ -331,13 +332,9 @@ namespace IModule.FDLPT.ViewModel
         {
             for (int i = 0; i < PLCDatas.Count; i++)
             {
-                if (i == 1)
-                {
-                    continue;
-                }
                 foreach (var item in PLCDatas[i].Data)
                 {
-                    item.Read();
+                    item.Read(false);
                 }
             }
         }

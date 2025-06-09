@@ -16,12 +16,6 @@ namespace IModule.FDLPT.Vision
 {
     public class VisionHelper
     {
-
-        public VisionHelper()
-        {
-            //初始化视觉引擎
-        }
-
         public async Task<OperateResult<HPointXY>> DetectMarkAsync(HImage start_image, HImage end_image, TableSide side)
         {
             var op = new OperateResult<HPointXY>();
@@ -34,9 +28,9 @@ namespace IModule.FDLPT.Vision
             };
             return op;
         }
-        public async Task<OperateResult<bool,bool>> DetectProductAsync(HImage image)
+        public async Task<OperateResult<bool>> DetectProductLayoutAsync(HImage image, HWindow window)
         {
-            var op = new OperateResult<bool, bool>();
+            var op = new OperateResult<bool>();
             op.IsSuccess = true;
             return op;
         }
@@ -163,13 +157,27 @@ namespace IModule.FDLPT.Vision
             return op;
         }
 
-        public OperateResult<HPointXY> CalOffsetAngle(double[] baseRows, double[] baseColumns, double[] curRows, double[] curColumns,
+        /// <summary>
+        /// 计算偏移与角度
+        /// </summary>
+        /// <param name="baseRCs">基准像素点(Mark相机*4)</param>
+        /// <param name="curRCs">当前像素点(Mark相机*4)</param>
+        /// <param name="camParams">相机内参(Mark相机*4、下相机)</param>
+        /// <param name="poses">位姿(Mark相机*4、下相机)</param>
+        /// <param name="rotateCenter">旋转中心</param>
+        /// <param name="homMat2D">转换矩阵</param>
+        /// <returns></returns>
+        public OperateResult<HPointXY> CalOffsetAngle(HPointRC[] baseRCs, HPointRC[] curRCs,
             HTupleVector camParams, HTupleVector poses, HPointRC rotateCenter, HTuple homMat2D)
         {
             OperateResult<HPointXY> op = new OperateResult<HPointXY>();
             op.IsSuccess = true;
             try
             {
+                var baseRows = baseRCs.Select(o => (double)(o.Row)).ToArray();
+                var baseColumns = baseRCs.Select(o => (double)(o.Column)).ToArray();
+                var curRows = curRCs.Select(o => (double)(o.Row)).ToArray();
+                var curColumns = curRCs.Select(o => (double)(o.Column)).ToArray();
                 HalconSourceCode.cal_offset_angle(new HTuple(baseRows), new HTuple(baseColumns), new HTuple(curRows), new HTuple(curColumns), camParams, poses,
                 rotateCenter.HRow, rotateCenter.HColumn, homMat2D, out HTuple x, out HTuple y, out HTuple angle, out HTuple info);
 

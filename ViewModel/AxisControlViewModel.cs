@@ -107,18 +107,18 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task AbsoluteMove()
         {
-            await _motionController.AbsoluteMove(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed);
+            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
         public async Task RelativeMove()
         {
-            await _motionController.RelativeMove(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
+            await _motionController.RelativeMoveAsync(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
         public async Task MoveToPosition()
         {
             var id = SelectedAxis.SelectedAxisPosition.Id % (SelectedAxis.AxisId * 10000);
-            await _motionController.AbsoluteMove(SelectedAxis.AxisId, SelectedAxis.SelectedAxisPosition.Position, SelectedAxis.SelectedAxisPosition.Velocity, (short)id);
+            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.SelectedAxisPosition.Position, SelectedAxis.SelectedAxisPosition.Velocity, (short)id);
         }
 
         [RelayCommand]

@@ -7,6 +7,7 @@ using Master.Core;
 using Master.Core.Extensions;
 using Master.Core.Module;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace IModule.FDLPT.Common
 {
@@ -15,9 +16,10 @@ namespace IModule.FDLPT.Common
         private readonly ConcurrentQueue<ProductInfo> _stationLeftProducts = new ConcurrentQueue<ProductInfo>();
         private readonly ConcurrentQueue<ProductInfo> _stationRightProducts = new ConcurrentQueue<ProductInfo>();
         private readonly GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
-        private readonly MotionController motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
+        private readonly MotionController _motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
+        private readonly VisionHelper _vision = IPlatformService.Default.GetSingleton<VisionHelper>();
         private readonly ManualResetEvent manual = new ManualResetEvent(true);
-        
+
         //当前左边产品
         private ProductInfo _current_left;
         //当前右边产品
@@ -47,8 +49,6 @@ namespace IModule.FDLPT.Common
 
                     await Task.WhenAll(station1Task, station2Task, station3Task);
 
-                    // 3. 检查是否需要转台
-                    await CheckRotateTableAsync();
                 }
             }
             catch (Exception ex)
@@ -92,7 +92,7 @@ namespace IModule.FDLPT.Common
                 };
 
                 // 1.中间相机识别轮廓检测裂片
-                var mid_res = await IPlatformService.Default.GetSingleton<VisionHelper>().DetectProductAsync(list[2].Result.Content);
+                var mid_res = await IPlatformService.Default.GetSingleton<VisionHelper>().DetectProductLayoutAsync(list[2].Result.Content, null);
                 if (mid_res.IsSuccess)
                 {
                     product_left.IsProductOK = true;
@@ -185,10 +185,10 @@ namespace IModule.FDLPT.Common
                 {
                     LogManager.GetInstance().Log(ELogType.Process, "左侧开始印刷{0}", product.Id);
                     // 1. 移动到基准位置加偏移
-                    await motion.MoveToPositionWithOffset(TableSide.Left, product.Offset);
+                    await _motion.MoveToPositionWithOffset(TableSide.Left, product.Offset);
 
                     // 2. 执行印刷
-                    await motion.PrintAsync(TableSide.Left);
+                    await _motion.PrintAsync(TableSide.Left);
 
                     product.IsPrinted = true;
                     product.PrintTime = DateTime.Now;
@@ -238,10 +238,10 @@ namespace IModule.FDLPT.Common
                 {
                     LogManager.GetInstance().Log(ELogType.Process, "右侧开始印刷{0}", product.Id);
                     // 1. 移动到基准位置加偏移
-                    await motion.MoveToPositionWithOffset(TableSide.Right, product.Offset);
+                    await _motion.MoveToPositionWithOffset(TableSide.Right, product.Offset);
 
                     // 2. 执行印刷
-                    await motion.PrintAsync(TableSide.Right);
+                    await _motion.PrintAsync(TableSide.Right);
 
                     _current_right.IsPrinted = true;
                     _current_right.PrintTime = DateTime.Now;
@@ -271,39 +271,6 @@ namespace IModule.FDLPT.Common
 
         }
 
-        private async Task CheckRotateTableAsync()
-        {
-            // 检查是否满足转台条件
-            if (CanRotateTable())
-            {
-
-                // 2. 执行转台
-                await motion.RotateTableAsync();
-                WeakReferenceMessenger.Default.Send("60", "ValueChanged");
-
-                LogManager.GetInstance().Log(ELogType.Info, "转台完成");
-            }
-        }
-
-        private bool CanRotateTable()
-        {
-            // 检查各工位状态，确定是否可以转台
-            if (_isStation1Busy || _isStation2Busy || _isStation3Busy)
-                return false;
-
-            // 检查工位2和工位3的产品是否处理完成
-            //var res_l = _stationLeftProducts.TryDequeue(out ProductInfo product_l);
-            //var res_r = _stationRightProducts.TryDequeue(out ProductInfo product_r);
-
-            //bool station2Ready = !res_l || product_l == null ||
-            //                   (!product_l.IsLeftMarkOK || product_l.IsLeftPrinted);
-
-            //bool station3Ready = !res_r || product_r == null ||
-            //                   (!product_r.IsRightMarkOK || product_r.IsRightPrinted);
-
-            //return station2Ready && station3Ready;
-            return true;
-        }
 
 
         // 其他辅助方法...
@@ -319,6 +286,107 @@ namespace IModule.FDLPT.Common
             }
             LogManager.GetInstance().Log(ELogType.Process, "{0}侧产品偏移写入， x:{1}, y{2}, t{3}", side, offset.X, offset.Y, offset.R);
         }
+
+        public async Task MarkCameraTask()
+        {
+            List<CameraId> cams = [CameraId.Camera1, CameraId.Camera3, CameraId.Camera7, CameraId.Camera9];
+            HPointRC[] curRCs = cams.Select(_ => new HPointRC()).ToArray();
+            var tasks = cams.Select(async (o) =>
+            {
+                await Task.Delay(3000);
+                Debug.WriteLine("!!!");
+                var cam = _service.Cameras.FirstOrDefault(i => i.Name == o.GetDescription());
+                var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name);
+                var exposure = camParam.ExposureList[0];
+                var image_op = cam.GetOneFrameWithExposure(((float)exposure));
+                if (!image_op.IsSuccess)
+                {
+                    LogManager.GetInstance().LogError($"{o.GetDescription()}相机取图失败\n{image_op.Message}");
+                    return;
+                }
+                var mark_op = _vision.GetProductMark(image_op.Content1, camParam.HWindowHanddle);
+                if (!mark_op.IsSuccess)
+                {
+                    LogManager.GetInstance().LogError($"{o.GetDescription()}相机获取Mark失败\n{mark_op.Message}");
+                    return;
+                }
+                curRCs[(int)o - 1] = mark_op.Content;
+            });
+            await Task.WhenAll(tasks);
+
+            var tableId_op = await _motion.GetTableIdByWorkPos();
+            if (!tableId_op.IsSuccess)
+            {
+                LogManager.GetInstance().LogError($"获取台盘号失败\n{tableId_op.Message}");
+                return;
+            }
+            
+            //获取参数
+            var tableCalibData = _service.CameraCalibrationData.CamToTableCalibration[tableId_op.Content];
+            var rotateCalibData = _service.CameraCalibrationData.CamToRotateCalibration;
+            var intrinsicData = _service.CameraCalibrationData.IntrinsicDatas;
+            var tableBenchmarkTeachingData = _service.CameraCalibrationData.TableBenchmarkTeachingData[tableId_op.Content];
+            HTupleVector pv = new HTupleVector(1);
+            HTupleVector cv = new HTupleVector(1);
+            HPointRC[] baseRCs = tableBenchmarkTeachingData.BenchmarkTeachingDatas.Select(o => o.BasePosition).ToArray();
+            List<CameraId> camsExtend = [.. cams, CameraId.Camera4];
+            int i = 0;
+            foreach (var item in camsExtend)
+            {
+                var pose = tableCalibData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == item).HPose;
+                pv[i].T = pose;
+                var cam = intrinsicData[item].HCamParam;
+                cv[i].T = cam;
+                i++;
+            }
+            var center = rotateCalibData.CenterPoint;
+            var hommat2D = tableCalibData.HResult;
+            var offset_op = IPlatformService.Default.GetSingleton<VisionHelper>().CalOffsetAngle(baseRCs, curRCs, cv, pv, center, hommat2D);
+            if (!offset_op.IsSuccess)
+            {
+                LogManager.GetInstance().LogError($"计算偏移失败\n{offset_op.Message}");
+                return;
+            }
+
+            //偏移写入PLC
+            await _motion.MoveToPrintPosition(offset_op.Content);
+        }
+
+        public async Task LayoutCameraTask()
+        {
+            CameraId id = CameraId.Camera5;
+            var cam = _service.Cameras.FirstOrDefault(i => i.Name == id.GetDescription());
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name);
+            var exposure = camParam.ExposureList[0];
+            var image_op = cam.GetOneFrameWithExposure(((float)exposure));
+            if (!image_op.IsSuccess)
+            {
+                LogManager.GetInstance().LogError($"{id.GetDescription()}相机取图失败\n{image_op.Message}");
+                return;
+            }
+            var mark_op = await _vision.DetectProductLayoutAsync(image_op.Content1, camParam.HWindowHanddle);
+            if (!mark_op.IsSuccess)
+            {
+                LogManager.GetInstance().LogError($"{id.GetDescription()}相机获取Mark失败\n{mark_op.Message}");
+                return;
+            }
+
+            var tableId_op = await _motion.GetTableIdByWorkPos();
+            if (!tableId_op.IsSuccess)
+            {
+                LogManager.GetInstance().LogError($"获取台盘号失败\n{tableId_op.Message}");
+                return;
+            }
+
+            //获取参数
+            var tableCalibData = _service.CameraCalibrationData.CamToTableCalibration[tableId_op.Content];
+            var rotateCalibData = _service.CameraCalibrationData.CamToRotateCalibration;
+            var intrinsicData = _service.CameraCalibrationData.IntrinsicDatas;
+            var tableBenchmarkTeachingData = _service.CameraCalibrationData.TableBenchmarkTeachingData[tableId_op.Content];
+
+            //写入轮廓识别结果
+        }
+
         /// <summary>
         /// 生成uuid
         /// </summary>

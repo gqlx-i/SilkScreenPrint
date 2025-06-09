@@ -131,13 +131,13 @@ namespace IModule.FDLPT.ViewModel.Page
                     {
                         HImage image = new HImage();
                         image.GenImage1Extern("byte", (int)w, (int)h, ptr, IntPtr.Zero);
-                        return image.RotateImage(0.0, "constant"); //添加旋转角度参数
+                        return image.RotateImage(_service.CameraParamList[o].RotateAngle, "constant"); //添加旋转角度参数
                     }).Open($"{_service.CameraParamList[o].Name}")
                     .Then(() => _service.Cameras[o].SetTriggerMode())
                      .Then(() => _service.Cameras[o].SetTriggerSource())
                       .Then(() => _service.Cameras[o].SetExposure(1500))
-                      //.Then(() => _service.Cameras[o].SetParameter("ReverseX", _service.CameraParamList[o].ReverseX))
-                      //.Then(() => _service.Cameras[o].SetParameter("ReverseY", _service.CameraParamList[o].ReverseY))
+                      .Then(() => _service.Cameras[o].SetParameter("ReverseX", _service.CameraParamList[o].ReverseX))
+                      .Then(() => _service.Cameras[o].SetParameter("ReverseY", _service.CameraParamList[o].ReverseY))
                       .Then(() => _service.Cameras[o].StartGrabbing())
                     ;
                     if (res.IsSuccess)

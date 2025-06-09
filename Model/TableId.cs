@@ -16,4 +16,14 @@ namespace IModule.FDLPT.Model
         C,
         D,
     }
+    /// <summary>
+    /// 台面位置枚举
+    /// </summary>
+    public enum WorkPos
+    {
+        Pos1,
+        Pos2,
+        Pos3,
+        Pos4,
+    }
 }

@@ -3,6 +3,8 @@ using IModule.FDLPT.Interface;
 using IModule.FDLPT.PLC;
 using Master.Core;
 using Master.Core.Module;
+using NPOI.SS.Formula.Functions;
+using SqlSugar.Extensions;
 using System.Text.Json.Serialization;
 
 namespace IModule.FDLPT.Model
@@ -26,7 +28,7 @@ namespace IModule.FDLPT.Model
         public string Address { get; set; }
 
         [RelayCommand]
-        public virtual void Read()
+        public virtual void Read(object param)
         {
             
         }
@@ -98,13 +100,16 @@ namespace IModule.FDLPT.Model
             RemoteData = dataRemote;
         }
 
-        public override void Read()
+        public override void Read(object param)
         {
             var op = IPlatformService.Default.GetSingleton<IPLC>().Read<T>(Address);
             if (op.IsSuccess)
             {
+                if (param.ObjToBool())
+                {
+                    Data = op.Content;
+                }
                 RemoteData = op.Content;
-                Data = op.Content;
                 OnPropertyChanged(nameof(IsEqual));
             }
             else
@@ -127,4 +132,18 @@ namespace IModule.FDLPT.Model
             }
         }
     }
+
+    //public class PLCDataInteractionModel<TLocal, TRemote> : PLCDataInteractionModel<TLocal>
+    //{
+    //    private TRemote _remoteData;
+    //    public TRemote RemoteData
+    //    {
+    //        get => _remoteData;
+    //        set => SetProperty(ref _remoteData, value);
+    //    }
+    //    public PLCDataInteractionModel(TLocal data, TRemote dataRemote) : base(data, dataRemote)
+    //    {
+
+    //    }
+    //}
 }

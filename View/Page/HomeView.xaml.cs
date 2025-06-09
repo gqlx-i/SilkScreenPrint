@@ -1,5 +1,9 @@
-﻿using IModule.FDLPT.Model;
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using IModule.FDLPT.ViewModel.Page;
+using Master.Core.Extensions;
+using Master.Core.Module;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -11,7 +15,8 @@ namespace IModule.FDLPT.View.Page
     /// </summary>
     public partial class HomeView : UserControl
     {
-        public HomeView(HomeViewModel viewModel)
+        GlobalService _service;
+        public HomeView(HomeViewModel viewModel, GlobalService service)
         {
             InitializeComponent();
 
@@ -20,6 +25,8 @@ namespace IModule.FDLPT.View.Page
             HSystem.SetSystem("height", 2048);
 
             DataContext = viewModel;
+
+            _service = service;
             HControl1.HInitWindow += HControl1_HInitWindow;
             HControl3.HInitWindow += HControl3_HInitWindow;
             HControl5.HInitWindow += HControl5_HInitWindow;
@@ -29,23 +36,78 @@ namespace IModule.FDLPT.View.Page
 
         private void HControl1_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindows[CameraId.Camera1] = (sender as HSmartWindowControlWPF).HalconWindow;
+            CameraId id = CameraId.Camera1;
+            var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            if (camParam != null)
+            {
+                camParam.HWindowHanddle = hWin;
+            }
+            else
+            {
+                MessageBox.Show("窗口句柄初始化失败");
+            }
+            ((HomeViewModel)DataContext).HWindows[id] = hWin;
         }
         private void HControl3_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindows[CameraId.Camera3] = (sender as HSmartWindowControlWPF).HalconWindow;
+            CameraId id = CameraId.Camera3;
+            var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            if (camParam != null)
+            {
+                camParam.HWindowHanddle = hWin;
+            }
+            else
+            {
+                MessageBox.Show("窗口句柄初始化失败");
+            }
+            ((HomeViewModel)DataContext).HWindows[id] = hWin;
         }
         private void HControl5_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindows[CameraId.Camera5] = (sender as HSmartWindowControlWPF).HalconWindow;
+            CameraId id = CameraId.Camera5;
+            var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            if (camParam != null)
+            {
+                camParam.HWindowHanddle = hWin;
+            }
+            else
+            {
+                MessageBox.Show("窗口句柄初始化失败");
+            }
+            ((HomeViewModel)DataContext).HWindows[id] = hWin;
         }
         private void HControl7_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindows[CameraId.Camera7] = (sender as HSmartWindowControlWPF).HalconWindow;
+            CameraId id = CameraId.Camera7;
+            var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            if (camParam != null)
+            {
+                camParam.HWindowHanddle = hWin;
+            }
+            else
+            {
+                MessageBox.Show("窗口句柄初始化失败");
+            }
+            ((HomeViewModel)DataContext).HWindows[id] = hWin;
         }
         private void HControl9_HInitWindow(object sender, EventArgs e)
         {
-            ((HomeViewModel)DataContext).HWindows[CameraId.Camera9] = (sender as HSmartWindowControlWPF).HalconWindow;
+            CameraId id = CameraId.Camera9;
+            var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            if (camParam != null)
+            {
+                camParam.HWindowHanddle = hWin;
+            }
+            else
+            {
+                MessageBox.Show("窗口句柄初始化失败");
+            }
+            ((HomeViewModel)DataContext).HWindows[id] = hWin;
         }
         int rowindex = 0;
         int colunmindex = 0;
