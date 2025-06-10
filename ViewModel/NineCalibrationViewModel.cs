@@ -35,7 +35,7 @@ namespace IModule.FDLPT.ViewModel
 
         public HWindow HWindow { get; set; }
         int index;
-        IPLC plc;
+        OPC plc;
         MotionController motion;
 
         // 创建取消令牌
@@ -44,7 +44,7 @@ namespace IModule.FDLPT.ViewModel
         {
             // 初始化当前标定数据
             CurrentNineCalibrationData = _service.CameraCalibrationData.CamToNineCalibration;
-            plc = IPlatformService.Default.GetSingleton<IPLC>();
+            plc = IPlatformService.Default.GetSingleton<OPC>();
             motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
         }
         #region Method

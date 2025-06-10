@@ -46,7 +46,7 @@ namespace IModule.FDLPT.ViewModel
         #endregion
 
         public HWindow HWindow { get; set; }
-        IPLC plc;
+        OPC plc;
         int index;
         MotionController motion;
 
@@ -56,7 +56,7 @@ namespace IModule.FDLPT.ViewModel
         {
             // 初始化当前标定数据
             CurrentRotateCalibrationData = _service.CameraCalibrationData.CamToRotateCalibration;
-            plc = IPlatformService.Default.GetSingleton<IPLC>();
+            plc = IPlatformService.Default.GetSingleton<OPC>();
             motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
         }
         #region Method

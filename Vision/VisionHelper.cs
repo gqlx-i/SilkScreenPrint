@@ -16,19 +16,7 @@ namespace IModule.FDLPT.Vision
 {
     public class VisionHelper
     {
-        public async Task<OperateResult<HPointXY>> DetectMarkAsync(HImage start_image, HImage end_image, TableSide side)
-        {
-            var op = new OperateResult<HPointXY>();
-            op.IsSuccess = true;
-            op.Content = new HPointXY()
-            {
-                X = 0,
-                Y = 0,
-                R = 0
-            };
-            return op;
-        }
-        public async Task<OperateResult<bool>> DetectProductLayoutAsync(HImage image, HWindow window)
+        public async Task<OperateResult<bool>> CheckProductIsSplitAsync(HImage image, HWindow window)
         {
             var op = new OperateResult<bool>();
             op.IsSuccess = true;

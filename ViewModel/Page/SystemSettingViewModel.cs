@@ -47,7 +47,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [ObservableProperty]
         private bool _isArray;
 
-        private OPC _plc = ((OPC)IPlatformService.Default.GetSingleton<IPLC>());
+        private OPC _plc = ((OPC)IPlatformService.Default.GetSingleton<OPC>());
         public SystemSettingViewModel()
         {
             IPlatformService.Default.ModuleActionsRegister(3, OnModuleSwitched, OnInit, OnRelease);
@@ -346,7 +346,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         async Task PLCReadSymbolVal(string item)
         {
-            OPC plc = (OPC)IPlatformService.Default.GetSingleton<IPLC>();
+            OPC plc = (OPC)IPlatformService.Default.GetSingleton<OPC>();
             try
             {
                 if (IsArray)
@@ -479,7 +479,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         async Task PLCWriteSymbolVal(string item)
         {
-            OPC plc = (OPC)IPlatformService.Default.GetSingleton<IPLC>();
+            OPC plc = (OPC)IPlatformService.Default.GetSingleton<OPC>();
             try
             {
                 if (IsArray)

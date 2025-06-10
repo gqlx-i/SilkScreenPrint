@@ -64,7 +64,7 @@ namespace IModule.FDLPT.ViewModel
             List<PlcTag> plcTags = new List<PlcTag>();
             foreach (var group in groups)
             {
-                foreach (var tag in IPlatformService.Default.GetSingleton<IPLC>().GetTagInfoByGroup(group))
+                foreach (var tag in IPlatformService.Default.GetSingleton<OPC>().GetTagInfoByGroup(group))
                 {
                     plcTags.Add(tag);
                 }

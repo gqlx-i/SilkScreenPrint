@@ -164,8 +164,8 @@
                     <UniformGrid Rows="2" Grid.Row="2">
                         <Button Content="Jog+" IsMouseCapturedChanged="PJog_IsMouseCapturedChanged" Width="100" Height="30" Margin="5"/>
                         <Button Content="Jog-" IsMouseCapturedChanged="NJog_IsMouseCapturedChanged" Width="100" Height="30" Margin="5"/>
-                        <Button Content="绝对运动" Command="{Binding AbsoluteMoveCommand}" Width="100" Height="30" Margin="5"/>
-                        <Button Content="相对运动" Command="{Binding RelativeMoveCommand}" Width="100" Height="30" Margin="5"/>
+                        <Button Content="绝对运动" Command="{Binding AbsoluteMoveAsyncCommand}" Width="100" Height="30" Margin="5"/>
+                        <Button Content="相对运动" Command="{Binding RelativeMoveAsyncCommand}" Width="100" Height="30" Margin="5"/>
                     </UniformGrid>
                 </Grid>
             </GroupBox>
@@ -199,7 +199,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Content="移动" 
-                                            Command="{Binding DataContext.MoveToPositionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Command="{Binding DataContext.MoveToPositionAsyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}"
                                             Width="60"/>
                                     </DataTemplate>

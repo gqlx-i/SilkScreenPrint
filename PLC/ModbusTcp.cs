@@ -21,11 +21,6 @@ namespace IModule.FDLPT.PLC
         private IDisposable? HeartbeatSubscribe;
 
         /// <summary>
-        /// 设备状态
-        /// </summary>
-        public string Status { get; set; }
-
-        /// <summary>
         /// 心跳地址
         /// </summary>
         public string HeartBeat { get; set; } = "101";
@@ -35,9 +30,10 @@ namespace IModule.FDLPT.PLC
         /// </summary>
         public ModbusTcp()
         {
+            PLCName = "视觉通讯";
             // 配置Modbus通信参数
-            modbusTcpNet.IpAddress = RemoteIPAddr.Value;
-            modbusTcpNet.Port = Port.Value;
+            modbusTcpNet.IpAddress = "127.0.0.1";//RemoteIPAddr.Value;
+            modbusTcpNet.Port = 502;//Port.Value;
             modbusTcpNet.Station = 1;
             modbusTcpNet.AddressStartWithZero = true;
             modbusTcpNet.IsCheckMessageId = true;
@@ -49,7 +45,7 @@ namespace IModule.FDLPT.PLC
         /// 连接到Modbus TCP服务器
         /// </summary>
         /// <returns>连接结果</returns>
-        public async override Task<OperateResult> ConnectServer()
+        public override OperateResult ConnectServer()
         {
             OperateResult op = modbusTcpNet.ConnectServer();
             if (op.IsSuccess)
@@ -126,7 +122,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型，支持bool、short、ushort、int、uint、long、ulong、float、double</typeparam>
         /// <param name="address">Modbus地址</param>
         /// <returns>读取结果，包含实际值和操作状态</returns>
-        public override OperateResult<T> Read<T>(string address)
+        public override OperateResult<T> Read<T>(string address, int priority = 1)
         {
             OperateResult<T> value = null;
             if (typeof(T) == typeof(bool))
@@ -174,7 +170,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">起始地址</param>
         /// <param name="length">读取长度</param>
         /// <returns>读取结果，包含数组数据和操作状态</returns>
-        public OperateResult<T[]> Read<T>(string address, ushort length)
+        public OperateResult<T[]> Read<T>(string address, ushort length, int priority = 1)
         {
             OperateResult<T[]> value = null;
             if (typeof(T) == typeof(bool))
@@ -225,7 +221,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">起始地址</param>
         /// <param name="length">读取长度</param>
         /// <returns></returns>
-        public OperateResult<string> ReadString(string address, ushort length)
+        public OperateResult<string> ReadString(string address, ushort length, int priority = 1)
         {
             OperateResult<string> value = modbusTcpNet.ReadString(address, length);
             return value;
@@ -236,7 +232,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型，支持bool、short、ushort、int、uint、long、ulong、float、double</typeparam>
         /// <param name="address">Modbus地址</param>
         /// <returns>读取结果，包含实际值和操作状态</returns>
-        public override async Task<OperateResult<T>> ReadAsync<T>(string address)
+        public override async Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1)
         {
             OperateResult<T> value = default;
             if (typeof(T) == typeof(bool))
@@ -344,7 +340,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">写入地址</param>
         /// <param name="value">写入数据</param>
         /// <returns></returns>
-        public override OperateResult Write<T>(string address, T value)
+        public override OperateResult Write<T>(string address, T value, int priority = 1)
         {
             OperateResult result = new OperateResult();
             if (typeof(T) == typeof(bool))
@@ -411,7 +407,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">写入地址</param>
         /// <param name="value">写入数据</param>
         /// <returns></returns>
-        public override async Task<OperateResult> WriteAsync<T>(string address, T value)
+        public override async Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1)
         {
             OperateResult result = null;
             if (typeof(T) == typeof(bool))

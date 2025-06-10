@@ -83,7 +83,7 @@ namespace IModule.FDLPT.ViewModel
         {
             _motionController.Stop(SelectedAxis.AxisId);
         }
-        public async Task JogPositive(bool status)
+        public async Task JogPositiveAsync(bool status)
         {
             if (SelectedAxis == null)
             {
@@ -96,7 +96,7 @@ namespace IModule.FDLPT.ViewModel
             }
             await _motionController.JogPositiveAsync(SelectedAxis.AxisId, status);
         }
-        public async Task JogNegative(bool status)
+        public async Task JogNegativeAsync(bool status)
         {
             if (status)
             {
@@ -105,24 +105,24 @@ namespace IModule.FDLPT.ViewModel
             await _motionController.JogNegativeAsync(SelectedAxis.AxisId, status);
         }
         [RelayCommand]
-        public async Task AbsoluteMove()
+        public async void AbsoluteMoveAsync()
         {
             await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
-        public async Task RelativeMove()
+        public async void RelativeMoveAsync()
         {
             await _motionController.RelativeMoveAsync(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
-        public async Task MoveToPosition()
+        public async void MoveToPositionAsync()
         {
             var id = SelectedAxis.SelectedAxisPosition.Id % (SelectedAxis.AxisId * 10000);
             await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.SelectedAxisPosition.Position, SelectedAxis.SelectedAxisPosition.Velocity, (short)id);
         }
 
         [RelayCommand]
-        public async Task AddPositionAsync()
+        public async void AddPositionAsync()
         {
 
             var axisPosition = new AxisPosition()
@@ -141,7 +141,7 @@ namespace IModule.FDLPT.ViewModel
             }
         }
         [RelayCommand]
-        public async Task ModifyPositionAsync()
+        public async void ModifyPositionAsync()
         {
             if (SelectedAxis == null || SelectedAxis.SelectedAxisPosition == null)
             {

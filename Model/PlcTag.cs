@@ -34,7 +34,7 @@ namespace IModule.FDLPT.Model
         }
         public OperateResult<object> Get()
         {
-            OPC plc = ((OPC)IPlatformService.Default.GetSingleton<IPLC>());
+            OPC plc = ((OPC)IPlatformService.Default.GetSingleton<OPC>());
             OperateResult<object> op = new OperateResult<object>();
             op.IsSuccess = true;
             //try

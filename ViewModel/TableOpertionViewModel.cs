@@ -21,7 +21,7 @@ namespace IModule.FDLPT.ViewModel
         private TableId _pos;
         //是否需要复位卷纸
         private bool _isNeedReset;
-        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>();
+        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
 
         public TableOpertionViewModel()
         {
@@ -32,7 +32,7 @@ namespace IModule.FDLPT.ViewModel
             //dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(InProductValveStatus))));
             //dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(LightStatus))));
             //dataInfos.Add(new PLCDataInfo("", 0, 1, GetDisplayName(nameof(TableStatus))));
-            //PLCArrayMonitor<bool> monitor = new PLCArrayMonitor<bool>(dataInfos, ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).OperationId);
+            //PLCArrayMonitor<bool> monitor = new PLCArrayMonitor<bool>(dataInfos, ((EIP)IPlatformService.Default.GetSingleton<OPC>()).OperationId);
             //monitor.ValueChanged += Monitor_ValueChanged;
             //if (!CommonInfo.Demo)
             //{

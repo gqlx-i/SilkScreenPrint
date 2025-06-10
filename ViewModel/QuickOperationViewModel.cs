@@ -18,12 +18,12 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private bool _isNeedProduct = true;
 
-        private IPLC _plc;
+        private OPC _plc;
         Timer _timer;
 
         public QuickOperationViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<IPLC>();
+            _plc = IPlatformService.Default.GetSingleton<OPC>();
         }
 
         /// <summary>

@@ -34,11 +34,11 @@ namespace IModule.FDLPT.View
         }
         private async void PJog_IsMouseCapturedChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            await ((AxisControlViewModel)DataContext).JogPositive((bool)e.NewValue);
+            await ((AxisControlViewModel)DataContext).JogPositiveAsync((bool)e.NewValue);
         }
         private async void NJog_IsMouseCapturedChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            await ((AxisControlViewModel)DataContext).JogNegative((bool)e.NewValue);
+            await ((AxisControlViewModel)DataContext).JogNegativeAsync((bool)e.NewValue);
         }
     }
 }

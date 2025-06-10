@@ -26,12 +26,12 @@ namespace IModule.FDLPT.ViewModel
         private List<LabelDataBase> _rollPaperIO = new List<LabelDataBase>();
 
         System.Timers.Timer timer;
-        IPLC plc;
+        OPC plc;
         private static readonly object _locker = new object();
 
         public IOViewModel()
         {
-            plc = IPlatformService.Default.GetSingleton<IPLC>();
+            plc = IPlatformService.Default.GetSingleton<OPC>();
             plc.BitDescriptionHashTable.TryGetValue("Input", out List<string> InDescList);
             foreach (var desc in InDescList)
             {

@@ -102,7 +102,7 @@ namespace IModule.FDLPT.Model
 
         public override void Read(object param)
         {
-            var op = IPlatformService.Default.GetSingleton<IPLC>().Read<T>(Address);
+            var op = IPlatformService.Default.GetSingleton<OPC>().Read<T>(Address);
             if (op.IsSuccess)
             {
                 if (param.ObjToBool())
@@ -120,7 +120,7 @@ namespace IModule.FDLPT.Model
 
         public override void Write()
         {
-            var op = IPlatformService.Default.GetSingleton<IPLC>().Write<T>(Address, Data);
+            var op = IPlatformService.Default.GetSingleton<OPC>().Write<T>(Address, Data);
             if (op.IsSuccess)
             {
                 RemoteData = Data;

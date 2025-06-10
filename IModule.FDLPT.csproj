@@ -35,7 +35,6 @@
     <Compile Remove="Camera\DaHuaCamera.cs" />
     <Compile Remove="Class1.cs" />
     <Compile Remove="PLC\EIP.cs" />
-    <Compile Remove="PLC\ModbusTcp.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -24,7 +24,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void fun()
         {
-            Data = IPlatformService.Default.GetSingleton<IPLC>().PLCHashTable;
+            Data = IPlatformService.Default.GetSingleton<OPC>().PLCHashTable;
         }
         [RelayCommand]
         public void Exit()
@@ -35,8 +35,8 @@ namespace IModule.FDLPT.ViewModel
         public void Load()
         {
             SubscribeModel model = new SubscribeModel("test111", "ns=3;i=1008");
-            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Subscribe(model);
-            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ValueChanged += ValueChanged;
+            IPlatformService.Default.GetSingleton<OPC>().Subscribe(model);
+            IPlatformService.Default.GetSingleton<OPC>().ValueChanged += ValueChanged;
         }
 
         private void ValueChanged(string name, object value, DateTime timestamp, Opc.Ua.StatusCode status)
@@ -49,7 +49,7 @@ namespace IModule.FDLPT.ViewModel
 
         public void Unload()
         {
-            ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).Unsubscribe("test111");
+            IPlatformService.Default.GetSingleton<OPC>().Unsubscribe("test111");
         }
     }
 }

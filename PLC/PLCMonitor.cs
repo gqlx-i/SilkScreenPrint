@@ -48,7 +48,7 @@ namespace IModule.FDLPT.PLC
         {
             try
             {
-                var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(_addr, _id);
+                var op = await IPlatformService.Default.GetSingleton<OPC>().ReadAsync<T>(_addr, _id);
                 if (op != null && op.IsSuccess)
                 {
                     var newValue = op.Content;
@@ -108,7 +108,7 @@ namespace IModule.FDLPT.PLC
             {
                 foreach (var item in _dataInfos)
                 {
-                    var op = await IPlatformService.Default.GetSingleton<IPLC>().ReadAsync<T>(item.ByteAddr, _id);
+                    var op = await IPlatformService.Default.GetSingleton<OPC>().ReadAsync<T>(item.ByteAddr, _id);
                     if (op != null && op.IsSuccess)
                     {
                         var newValue = op.Content;

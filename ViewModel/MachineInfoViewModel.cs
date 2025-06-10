@@ -13,12 +13,12 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class MachineInfoViewModel : ObservableRecipient
     {
-        private IPLC _plc;
+        private OPC _plc;
         Timer _timer;
 
         public MachineInfoViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<IPLC>();
+            _plc = IPlatformService.Default.GetSingleton<OPC>();
         }
 
         [ObservableProperty]

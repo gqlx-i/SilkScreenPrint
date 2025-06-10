@@ -15,7 +15,7 @@ namespace IModule.FDLPT.Alarm
     {
         public AlarmManager()
         {
-            AlarmLabel = IPlatformService.Default.GetSingleton<IPLC>().GetTagInfoByGroup("Alarm").FirstOrDefault();
+            AlarmLabel = IPlatformService.Default.GetSingleton<OPC>().GetTagInfoByGroup("Alarm").FirstOrDefault();
 
             //初始化Alarms,大小=报警标签数量 * 报警数据长度（位）
             Alarms = new List<bool>();
@@ -118,7 +118,7 @@ namespace IModule.FDLPT.Alarm
                     try
                     {
                         //读取报警信息
-                        var op = ((OPC)IPlatformService.Default.GetSingleton<IPLC>()).ReadArray<bool>(AlarmLabel?.TT);
+                        var op = ((OPC)IPlatformService.Default.GetSingleton<OPC>()).ReadArray<bool>(AlarmLabel?.TT);
                         //ushort[]转化位每一位报警
                         if (op.IsSuccess)
                         {
@@ -138,7 +138,7 @@ namespace IModule.FDLPT.Alarm
 
         public void ClearAlarm()
         {
-            var _plc = IPlatformService.Default.GetSingleton<IPLC>();
+            var _plc = IPlatformService.Default.GetSingleton<OPC>();
             var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
             _plc.Write<double>(tag.Members[0].TT, 1);
         }

@@ -56,6 +56,13 @@
         <Button
             Width="60"
             Height="60"
+            Margin="0,0,10,0"
+            Command="{Binding PauseCommand}"
+            Content="暂停"
+            Style="{StaticResource ButtonWarning}" />
+        <Button
+            Width="60"
+            Height="60"
             Content="停止"
             Command="{Binding StopCommand}"
             Style="{StaticResource ButtonDanger}" />

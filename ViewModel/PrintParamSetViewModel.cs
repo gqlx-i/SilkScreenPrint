@@ -15,7 +15,7 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private PrintParamSet _printParamSet; 
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
-        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>();
+        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
         public PrintParamSetViewModel()
         {
             PrintParamSet = _service.PrintParamSet;

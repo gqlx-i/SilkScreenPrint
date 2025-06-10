@@ -19,7 +19,7 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class AnimationViewModel : ObservableRecipient
     {
-        private IPLC _plc;
+        private OPC _plc;
         private MoveParameter _moveParameter;
         Timer _timer;
         [ObservableProperty]
@@ -35,7 +35,7 @@ namespace IModule.FDLPT.ViewModel
         private double _value = 0;
         public AnimationViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<IPLC>();
+            _plc = IPlatformService.Default.GetSingleton<OPC>();
             for (int i = 0; i < posNum; i++)
             {
                 //test

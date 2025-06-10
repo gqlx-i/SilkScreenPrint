@@ -15,13 +15,13 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private MoveParameter _moveParameter;
-        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>();
+        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
         public void Load()
         {
             try
             {
                 var tag = _plc.GetTagInfoByGroup("Move").FirstOrDefault();
-                var data = ((OPC)_plc).ReadArray<float>(tag.TT).GetValue();
+                var data = _plc.ReadArray<float>(tag.TT).GetValue();
                 if (data != null)
                 {
                     MoveParameter.InProductDistance = data[0];

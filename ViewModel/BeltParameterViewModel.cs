@@ -15,7 +15,7 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private BeltParameter _beltParameter;
-        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>(); 
+        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>(); 
 
         public BeltParameterViewModel()
         {

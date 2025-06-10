@@ -25,9 +25,9 @@ namespace IModule.FDLPT.MotionControl
 {
     public class MotionController : IMotionController
     {
-        IPLC _plc;
+        OPC _plc;
         GlobalService _service;
-        public MotionController(IPLC plc, GlobalService service)
+        public MotionController(OPC plc, GlobalService service)
         {
             _plc = plc;
             _service = service;

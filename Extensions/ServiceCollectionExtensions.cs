@@ -46,11 +46,13 @@ public static class ServiceCollectionExtensions
         Debug.WriteLine(typeof(LiveChartsCore.SkiaSharpView.WPF.Chart).Name);
 
         services.AddSingleton<GlobalService>();
-        services.AddSingleton<IPLC, OPC>();
+        services.AddSingleton<OPC>();
+        services.AddSingleton<ModbusTcp>();
         services.AddSingleton<AlarmManager>();
         //services.AddSingleton<LogHelper>();
         services.AddSingleton<VisionHelper>();
         services.AddSingleton<IMotionController, MotionController>();
+        services.AddSingleton<ProcessController>();
 
         //注册页面
         services.AddSingleton<HomeView>();

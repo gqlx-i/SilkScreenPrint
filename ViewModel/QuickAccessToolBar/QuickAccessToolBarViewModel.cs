@@ -107,7 +107,7 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
             {
 
             }
-            //var x = ((EIP)IPlatformService.Default.GetSingleton<IPLC>()).ReadStruct("application__GVL10__STTest");
+            //var x = ((EIP)IPlatformService.Default.GetSingleton<OPC>()).ReadStruct("application__GVL10__STTest");
             //double[] y = ((LabelData<double[]>)x.Content[3]).Data;
             //HelperWindowModel.GetInstance().Show<BenchmarkTeachingView>("ass", ECustomWindowSize.L);
         }

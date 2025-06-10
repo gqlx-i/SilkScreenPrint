@@ -29,15 +29,11 @@ namespace IModule.FDLPT.ViewModel.Page
 
         GlobalService _service;
         AlarmManager _alarmManager;
-        IPLC _plc;
-        public HomeViewModel(GlobalService service, AlarmManager alarmManager, IPLC plc)
+        OPC _plc;
+        public HomeViewModel(GlobalService service, AlarmManager alarmManager, OPC plc)
         {
             IPlatformService.Default.ModuleActionsRegister(0, OnModuleSwitched, OnInit, OnRelease);
-            ProcessController _processController = new ProcessController();
-            if (!CommonInfo.Demo)
-            {
-                _processController.RunProcessAsync(cts.Token);
-            }
+            ProcessController _processController = IPlatformService.Default.GetSingleton<ProcessController>();
 
             _service = service;
             _plc = plc;
@@ -55,21 +51,25 @@ namespace IModule.FDLPT.ViewModel.Page
             }
         }
 
-        public async void OnInit(IProgress<ISplashInfo> progress)
+        public void OnInit(IProgress<ISplashInfo> progress)
         {
             //注册窗口单例
             SingletonRegistry.RegisterSingletons();
-            //初始化算法
+            progress.Report(ISplashInfo.CreateInstance(10, "初始化页面"));
+            //初始化算法(加载算法文件、关闭调试模式)
             IPlatformService.Default.GetSingleton<VisionHelper>().Init();
             //初始化
             LogManager.GetInstance().Log(ELogType.Operation, "模块初始化");
             //初始化相机
-            progress.Report(ISplashInfo.CreateInstance(50, "相机加载"));
+            progress.Report(ISplashInfo.CreateInstance(30, "相机加载"));
             InitialCameras();
             //PLC连接
+            progress.Report(ISplashInfo.CreateInstance(60, "PLC加载")); 
             _plc.ConnectStatusChanged += MachineStatuChanged;
-            progress.Report(ISplashInfo.CreateInstance(0, "PLC加载"));
-            var op = _plc.ConnectServer();
+            _plc.ConnectServer();
+            progress.Report(ISplashInfo.CreateInstance(90, "视觉通讯加载")); 
+            IPlatformService.Default.GetSingleton<ModbusTcp>().ConnectStatusChanged += MachineStatuChanged;
+            IPlatformService.Default.GetSingleton<ModbusTcp>().ConnectServer();
 
             LogManager.GetInstance();
         }

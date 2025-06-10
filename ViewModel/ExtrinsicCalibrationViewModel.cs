@@ -77,7 +77,7 @@ namespace IModule.FDLPT.ViewModel
 
         public HWindow HWindow { get; set; }
         MotionController motion;
-        IPLC plc;
+        OPC plc;
 
         //创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -85,7 +85,7 @@ namespace IModule.FDLPT.ViewModel
         {
             //更新当前台盘外参
             OnSelectedTableIdChanged(SelectedTableId);
-            plc = IPlatformService.Default.GetSingleton<IPLC>();
+            plc = IPlatformService.Default.GetSingleton<OPC>();
             motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
 
             InitWorldPoint();

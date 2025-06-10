@@ -157,7 +157,7 @@ namespace IModule.FDLPT.ViewModel
         private List<double> _speeds = [0.1, 1, 2, 5, 10];
         #endregion
 
-        private IPLC _plc = IPlatformService.Default.GetSingleton<IPLC>();
+        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
         private System.Timers.Timer _timer;
         private MotionController _motion = (IPlatformService.Default.GetSingleton<IMotionController>()) as MotionController;
 
