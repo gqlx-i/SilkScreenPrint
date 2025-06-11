@@ -13,6 +13,13 @@
         <vm:LatestSplintersViewModel/>
     </UserControl.DataContext>
     <Grid>
-            
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="80"/>
+        </Grid.RowDefinitions>
+        
+        <StackPanel Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Content="退出" Width="100" Style="{StaticResource ButtonWarning}" Margin="10" Command="{Binding ExitCommand}"/>
+        </StackPanel>
     </Grid>
 </UserControl>

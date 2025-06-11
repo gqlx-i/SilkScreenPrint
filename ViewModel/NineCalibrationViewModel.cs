@@ -389,7 +389,7 @@ namespace IModule.FDLPT.ViewModel
             {
                 var camId = CurrentNineCalibrationData.CameraId.GetDescription();
                 var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-                var exposure = _service.CameraParamList.FirstOrDefault(o=>o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+                var exposure = _service.CameraParamList.FirstOrDefault(o=>o.Name == cam.Name).ExposureList[(int)EExposureType.NineCalib];//九点标定曝光值
                 var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (op.IsSuccess)
                 {
@@ -415,20 +415,28 @@ namespace IModule.FDLPT.ViewModel
         private HPointRC CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            //var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-            //var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
-            //var op = cam.GetOneFrameWithExposure((float)exposure);
-            //if (!op.IsSuccess)
-            //{
-            //    IPlatformService.Default.ShowToastMessage("取图失败");
-            //    return null;
-            //}
-            //if (IsSave)
-            //{
-            //    op.Content1.WriteImage("png", 0, $"Nine_{camId}_{index}");
-            //}
-            //var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
-            HImage hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+
+            HImage hImage;
+            if (CommonInfo.Demo)
+            {
+                hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+            }
+            else
+            {
+                var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.NineCalib];//九点标定曝光值
+                var op = cam.GetOneFrameWithExposure((float)exposure);
+                if (!op.IsSuccess)
+                {
+                    IPlatformService.Default.ShowToastMessage("取图失败");
+                    return null;
+                }
+                if (IsSave)
+                {
+                    op.Content1.WriteImage("png", 0, $"Nine_{camId}_{index}");
+                }
+                hImage = op.Content1;
+            }
             var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(hImage, HWindow);
             if (!res.IsSuccess)
             {
@@ -442,23 +450,24 @@ namespace IModule.FDLPT.ViewModel
         // 辅助方法：获取当前位置
         private async Task<HPointXY> GetCurrentPosition()
         {
-            // 添加随机延迟模拟实际获取过程
-            //var x = plc.ReadAsync<double>("tagx");
-            //var y = plc.ReadAsync<double>("tagy");
+            if (CommonInfo.Demo)
+            {
+                return new HPointXY
+                {
+                    X = (index - 1) / 3 * 0.1,
+                    Y = (index - 1) % 3 * 0.1,
+                };
+            }
 
-            //Task.WaitAll(x, y);
-            //// TODO: 实现运动系统位置获取逻辑
-            //// 示例：返回模拟数据
-            //return new HPointXY
-            //{
-            //    X = x.Result.Content,  // 替换为实际的位置数据
-            //    Y = y.Result.Content,  // 替换为实际的位置数据
-            //};
-            
+            var x = motion.GetCurrentPositionAsync((int)EAxisName.PrintX);
+            var y = motion.GetCurrentPositionAsync((int)EAxisName.PrintY);
+
+            Task.WaitAll(x, y);
+
             return new HPointXY
             {
-                X = (index-1) / 3 * 0.1,  // 替换为实际的位置数据
-                Y = (index-1) % 3 * 0.1,  // 替换为实际的位置数据
+                X = x.Result.Content,
+                Y = y.Result.Content,
             };
         }
         #endregion

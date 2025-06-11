@@ -518,7 +518,7 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 var cam = _service.Cameras.FirstOrDefault(o => o.Name == SelectedCameraId.GetDescription());
-                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.BorderCalib];//外参标定曝光值
                 var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (op.IsSuccess)
                 {
@@ -544,21 +544,27 @@ namespace IModule.FDLPT.ViewModel
         private List<HPointRC> CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            //var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-            //var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
-            //var op = cam.GetOneFrameWithExposure((float)exposure);
-            //if (!op.IsSuccess)
-            //{
-            //    IPlatformService.Default.ShowToastMessage("取图失败");
-            //    return null;
-            //}
-            //if (IsSave)
-            //{
-            //    op.Content1.WriteImage("png", 0, $"Extri_{camId}");
-            //}
-            //var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(op.Content1, HWindow);
-            HImage hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
-            HWindow.AttachBackgroundToWindow(hImage);
+            HImage hImage;
+            if (CommonInfo.Demo)
+            {
+                hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+            }
+            else
+            {
+                var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.BorderCalib];//外参标定曝光值
+                var op = cam.GetOneFrameWithExposure((float)exposure);
+                if (!op.IsSuccess)
+                {
+                    IPlatformService.Default.ShowToastMessage("取图失败");
+                    return null;
+                }
+                if (IsSave)
+                {
+                    op.Content1.WriteImage("png", 0, $"Extri_{camId}");
+                }
+                hImage = op.Content1;
+            }
             var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(hImage, HWindow);
             if (!res.IsSuccess)
             {

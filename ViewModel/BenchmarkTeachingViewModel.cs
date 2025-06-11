@@ -140,7 +140,7 @@ namespace IModule.FDLPT.ViewModel
                 Parallel.ForEach(CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas, o =>
                 {
                     var cam = _service.Cameras.FirstOrDefault(c => c.Name == o.CameraId.GetDescription());
-                    var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[2];//外参标定曝光值
+                    var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.TeachingCalib];//示教标定曝光值
                     var op = cam.GetOneFrameWithExposure((float)exposure);
                     if (op.IsSuccess)
                     {

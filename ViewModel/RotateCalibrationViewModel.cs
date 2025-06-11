@@ -439,7 +439,7 @@ namespace IModule.FDLPT.ViewModel
             {
                 var camId = CurrentRotateCalibrationData.CameraId.GetDescription();
                 var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-                var exposure = _service.CameraParamList.FirstOrDefault(o=>o.Name == cam?.Name)?.ExposureList[2];//外参标定曝光值
+                var exposure = _service.CameraParamList.FirstOrDefault(o=>o.Name == cam?.Name)?.ExposureList[(int)EExposureType.RotateCalib];//旋转标定曝光值
                 var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (op.IsSuccess)
                 {
@@ -467,20 +467,29 @@ namespace IModule.FDLPT.ViewModel
         private HPointRC CaptureImagePoint(CameraId cameraId)
         {
             var camId = cameraId.GetDescription();
-            //var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-            //var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam?.Name)?.ExposureList[2];//外参标定曝光值
-            //var op = cam.GetOneFrameWithExposure((float)exposure);
-            //if (!op.IsSuccess)
-            //{
-            //    IPlatformService.Default.ShowToastMessage("取图失败");
-            //    return null;
-            //}
-            //if (IsSave)
-            //{
-            //    op.Content1.WriteImage("png", 0, $"Rotate_{camId}_{index}");
-            //}
-            //var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(op.Content1, HWindow);
-            HImage hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+
+            HImage hImage;
+            if (CommonInfo.Demo)
+            {
+                hImage = new HImage($"C:\\Users\\Lenovo\\Desktop\\标定板图片\\{camId}.bmp");
+            }
+            else
+            {
+                var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam?.Name)?.ExposureList[(int)EExposureType.RotateCalib];//旋转标定曝光值
+                var op = cam.GetOneFrameWithExposure((float)exposure);
+                if (!op.IsSuccess)
+                {
+                    IPlatformService.Default.ShowToastMessage("取图失败");
+                    return null;
+                }
+                if (IsSave)
+                {
+                    op.Content1.WriteImage("png", 0, $"Rotate_{camId}_{index}");
+                }
+                hImage = op.Content1;
+            }
+
             var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(hImage, HWindow);
             if (!res.IsSuccess)
             {
@@ -494,15 +503,18 @@ namespace IModule.FDLPT.ViewModel
         // 辅助方法：获取当前位置
         private async Task<HPointXY> GetCurrentPosition()
         {
-            //var angle = await plc.ReadAsync<double>("tagangle");
+            if (CommonInfo.Demo)
+            {
+                return new HPointXY
+                {
+                    R = index * 3  // 替换为实际的位置数据
+                };
+            }
+            var angle = await motion.GetCurrentPositionAsync((int)EAxisName.PrintT);
 
-            //return new HPointXY
-            //{
-            //    R = angle.Content  // 替换为实际的位置数据
-            //};
             return new HPointXY
             {
-                R = index * 3  // 替换为实际的位置数据
+                R = angle.Content  // 替换为实际的位置数据
             };
         }
         #endregion

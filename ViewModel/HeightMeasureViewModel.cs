@@ -2,6 +2,7 @@
 using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Instrument;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
@@ -173,7 +174,7 @@ namespace IModule.FDLPT.ViewModel
                     return;
                 }
             }
-
+            LogManager.GetInstance().LogInfo("无本地测高数据，初始化测高数据");
             List<LabelDataBase> ldbs;
             foreach (var item in Enum.GetValues<TableId>())
             {
@@ -194,6 +195,7 @@ namespace IModule.FDLPT.ViewModel
                 new LabelData<bool>("Finish", false) { Description = "标定状态" }
             ];
             CalibrateResults.Add(ldbs);
+            CalibrateResults.Write(path);
             #endregion
 
             _timer = new System.Timers.Timer();

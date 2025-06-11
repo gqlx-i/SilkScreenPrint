@@ -137,7 +137,7 @@ namespace IModule.FDLPT.ViewModel.Page
 
         bool Caexcute => SaveCameraParmCaexcute && !IsVideMode;
 
-        bool SaveCameraParmCaexcute => IPlatformService.Default.CurrentLoginInfo.Role >= Role.Engineer;
+        bool SaveCameraParmCaexcute => IPlatformService.Default.CurrentLoginInfo.Role >= Role.Engineer || CommonInfo.Demo;
 
         [RelayCommand(CanExecute = nameof(SaveCameraParmCaexcute))]
         async Task SaveCameraParm()

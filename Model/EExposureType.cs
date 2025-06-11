@@ -6,13 +6,12 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.Model
 {
-    public enum EncodingName
+    public enum EExposureType
     {
-        ASCII,
-        UTF8,
-        UTF16,
-        UTF32,
-        GB2312,
-        GBK
+        BorderCalib,
+        NineCalib,
+        RotateCalib,
+        TeachingCalib,
+        Detect
     }
 }

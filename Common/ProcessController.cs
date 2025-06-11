@@ -8,8 +8,10 @@ using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Extensions;
 using Master.Core.Module;
+using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.IO;
 
 namespace IModule.FDLPT.Common
 {
@@ -100,9 +102,9 @@ namespace IModule.FDLPT.Common
                     {
                         while (!_cts.Token.IsCancellationRequested)
                         {
-                            _plc.Write("100", 1);
-                            _plc.Write("200", 1);
-                            await Task.Delay(2000, _cts.Token);
+                            _plc.Write<short>("300", 1);
+                            _plc.Write<short>("200", 1);
+                            await Task.Delay(500, _cts.Token);
                         }
                     }
                     catch (OperationCanceledException)
@@ -114,6 +116,9 @@ namespace IModule.FDLPT.Common
             }
         }
 
+        List<int> last = [0, 0];
+        int k1 = 0;
+        int k2 = 0;
         private async Task MonitorSignalLoop()
         {
             while (!_cts.Token.IsCancellationRequested)
@@ -123,49 +128,54 @@ namespace IModule.FDLPT.Common
                     _pauseEvent.Wait(_cts.Token);
                     _cts.Token.ThrowIfCancellationRequested();
 
-                    short signal1 = _plc.Read<short>("100").GetValue();
+                    short signal1 = _plc.Read<short>("300").GetValue();
                     short signal2 = _plc.Read<short>("200").GetValue();
 
-                    if (signal1 == 1)
+                    if (signal1 == 1 && last[0] != signal1)
                     {
-                        _ = Task.Run(async () =>
+                        // 使用信号量来确保同一时间只有一个任务在执行
+                        //if (await _markSemaphore.WaitAsync(0, _cts.Token))
                         {
-                            // 尝试获取信号量，如果已有任务在执行则跳过
-                            if (await _markSemaphore.WaitAsync(0, _cts.Token))
+                            _ = Task.Run(async () =>
                             {
                                 try
                                 {
                                     _cts.Token.ThrowIfCancellationRequested();
+                                    k1++;
                                     await MarkCameraTask();
                                 }
                                 finally
                                 {
-                                    _markSemaphore.Release();
+                                    //_markSemaphore.Release();
                                 }
-                            }
-                        }, _cts.Token);
+                            }, _cts.Token);
+                        }
                     }
 
-                    if (signal2 == 1)
+                    if (signal2 == 1 && last[1] != signal2)
                     {
-                        _ = Task.Run(async () =>
+                        //if (await _layoutSemaphore.WaitAsync(0, _cts.Token))
                         {
-                            if (await _layoutSemaphore.WaitAsync(0, _cts.Token))
+
+                            _ = Task.Run(async () =>
                             {
                                 try
                                 {
                                     _cts.Token.ThrowIfCancellationRequested();
+                                    k2++;
                                     await LayoutCameraTask();
                                 }
                                 finally
                                 {
-                                    _layoutSemaphore.Release();
+                                    //_layoutSemaphore.Release();
                                 }
-                            }
-                        }, _cts.Token);
+                            }, _cts.Token);
+                        }
                     }
 
-                    await Task.Delay(1000, _cts.Token);
+                    last[0] = signal1;
+                    last[1] = signal2;
+                    await Task.Delay(100, _cts.Token);
                 }
                 catch (OperationCanceledException)
                 {
@@ -175,7 +185,7 @@ namespace IModule.FDLPT.Common
                 catch (Exception ex)
                 {
                     LogManager.GetInstance().LogError($"监控循环发生错误: {ex.Message}");
-                    await Task.Delay(1000, _cts.Token);
+                    await Task.Delay(100, _cts.Token);
                 }
             }
         }
@@ -192,9 +202,9 @@ namespace IModule.FDLPT.Common
                 #region 测试
                 if (CommonInfo.Demo)
                 {
-                    await Task.Delay(1000, _cts.Token);
-                    _plc.Write<short>("100", 0);
-                    Debug.WriteLine("Mark检测!!!");
+                    await Task.Delay(300, _cts.Token);
+                    _plc.Write<short>("300", 0);
+                    LogManager.GetInstance().LogInfo($"Mark检测!!!--{k1}--{DateTime.Now.ToString("yyyy:MM:dd:HH:mm:ss:fff")}");
                     return;
                 }
                 #endregion
@@ -215,7 +225,7 @@ namespace IModule.FDLPT.Common
                         var camParam = _service.CameraParamList.FirstOrDefault(p => p.Name == cam.Name)
                             ?? throw new InvalidOperationException($"未找到相机参数 {cam.Name}");
 
-                        var exposure = camParam.ExposureList[0];
+                        var exposure = camParam.ExposureList[(int)EExposureType.Detect];
                         var image_op = cam.GetOneFrameWithExposure((float)exposure);
                         if (!image_op.IsSuccess)
                         {
@@ -295,9 +305,9 @@ namespace IModule.FDLPT.Common
                 #region 测试
                 if (CommonInfo.Demo)
                 {
-                    await Task.Delay(1000, _cts.Token);
+                    await Task.Delay(200, _cts.Token);
                     _plc.Write<short>("200", 0);
-                    Debug.WriteLine("轮廓检测!!!");
+                    LogManager.GetInstance().LogInfo($"轮廓检测!!!--{k2}--{DateTime.Now.ToString("yyyy:MM:dd:HH:mm:ss:fff")}");
                     return;
                 }
                 #endregion
@@ -309,7 +319,7 @@ namespace IModule.FDLPT.Common
                 var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name)
                     ?? throw new InvalidOperationException($"未找到相机参数 {cam.Name}");
 
-                var exposure = camParam.ExposureList[0];
+                var exposure = camParam.ExposureList[(int)EExposureType.Detect];
                 var image_op = cam.GetOneFrameWithExposure(((float)exposure));
                 if (!image_op.IsSuccess)
                 {

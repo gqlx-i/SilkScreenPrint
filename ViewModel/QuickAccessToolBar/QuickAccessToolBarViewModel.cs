@@ -23,6 +23,10 @@ using WindowsFormsApp3;
 using IModule.FDLPT.Tool;
 using System.Windows.Controls;
 using IModule.FDLPT.MotionControl;
+using Master.Core.Log;
+using IModule.FDLPT.Log;
+using LogManager = IModule.FDLPT.Log.LogManager;
+using IModule.FDLPT.DBModel;
 
 namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
 {
@@ -89,7 +93,8 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
 
                 //HelperWindowModel.GetInstance().Show<TestView>("12", ECustomWindowSize.L);
                 //HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
-                new ProcessController().MarkCameraTask();
+
+                LogManager.GetInstance().Log(ELogType.Info, "123131");
 
                 //Stopwatch sw = new Stopwatch();
                 //HImage image = new HImage(@"C:\Users\Lenovo\Desktop\69eaa03f5aca8b02468c40debb43c02.jpg");

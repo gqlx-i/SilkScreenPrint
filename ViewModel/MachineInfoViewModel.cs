@@ -19,6 +19,9 @@ namespace IModule.FDLPT.ViewModel
         public MachineInfoViewModel()
         {
             _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _timer = new Timer();
+            _timer.Elapsed += _timer_Elapsed;
+            _timer.Interval = 1000 * 1;
         }
 
         [ObservableProperty]
@@ -48,9 +51,6 @@ namespace IModule.FDLPT.ViewModel
 
         public void Load()
         {
-            _timer = new Timer();
-            _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 1000 * 2;
             _timer.Start();
         }
 
@@ -89,8 +89,6 @@ namespace IModule.FDLPT.ViewModel
         public void Unload()
         {
             _timer.Stop();
-            _timer.Elapsed -= _timer_Elapsed;
-            _timer.Dispose();
         }
     }
 }
