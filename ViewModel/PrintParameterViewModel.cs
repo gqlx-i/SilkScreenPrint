@@ -13,7 +13,7 @@ using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class PrintParameterViewModel : ObservableRecipient, IHandle
+    public partial class PrintParameterViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private PrintParamSet _printParamSet;
@@ -126,6 +126,7 @@ namespace IModule.FDLPT.ViewModel
                 PrintParamSet.PrintOffsetList[4].Y = datas[38];
                 PrintParamSet.PrintOffsetList[4].T = datas[39];
                 PrintParamSet.ScraperCylinderCompression = datas[40];
+                PrintParamSet.ReplaceInkBladeScraperPos = datas[41];
             }
         }
         /// <summary>
@@ -181,6 +182,7 @@ namespace IModule.FDLPT.ViewModel
             datas[38] = (float)PrintParamSet.PrintOffsetList[4].Y;
             datas[39] = (float)PrintParamSet.PrintOffsetList[4].T;
             datas[40] = (float)PrintParamSet.ScraperCylinderCompression;
+            datas[41] = (float)PrintParamSet.ReplaceInkBladeScraperPos;
             ((OPC)_plc).WriteArray<float>(tag.TT, datas).Check("印刷参数");
         }
         /// <summary>
@@ -192,15 +194,12 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             ReadParamFromPLC();
         }
 
-        public void Unload()
-        {
-            
-        }
+
         #endregion
     }
 }

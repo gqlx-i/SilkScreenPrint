@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.CustomAttribute;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,11 +25,16 @@ namespace IModule.FDLPT.View
     public partial class LatestSplintersView : UserControl, ICustomWindow
     {
         public string Title { get; set; } = "最新裂片";
-        public ECustomWindowSize Size { get; set; } = ECustomWindowSize.M;
+        public ECustomWindowSize Size { get; set; } = ECustomWindowSize.S;
 
         public LatestSplintersView()
         {
             InitializeComponent();
+        }
+
+        private void HSmartWindowControlWPF_HInitWindow(object sender, EventArgs e)
+        {
+            ((LatestSplintersViewModel)DataContext).Window = (sender as HSmartWindowControlWPF).HalconWindow;
         }
     }
 }

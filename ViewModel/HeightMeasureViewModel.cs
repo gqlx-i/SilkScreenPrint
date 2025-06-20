@@ -6,6 +6,7 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using System.Drawing;
 using System.IO;
@@ -17,6 +18,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class HeightMeasureViewModel : ObservableRecipient
     {
         private string path = Path.Combine(CommonInfo.ParameterFileDirectory, "Height.txt");
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
 
         [ObservableProperty]
         private int _selectedTabIndex;
@@ -30,7 +32,7 @@ namespace IModule.FDLPT.ViewModel
                 //machine.Open();
                 machine.ValueChaned += HeightValueChaned;
                 //测高高度
-                AxisZPos = IPlatformService.Default.GetSingleton<GlobalService>().PrintParamSet.SilkHeightDetectPos;
+                AxisZPos = _service.PrintParamSet.SilkHeightDetectPos;
                 UpdateParam();
             }
             else
@@ -40,13 +42,14 @@ namespace IModule.FDLPT.ViewModel
                 //machine.Close();
                 machine.ValueChaned -= HeightValueChaned;
             }
+
             if(value == 2) //轴标定
             {
                 _timer.Start();
             }
             else
             {
-                _timer.Stop();
+                _timer?.Stop();
             }
         }
 
@@ -55,7 +58,7 @@ namespace IModule.FDLPT.ViewModel
             var task1 = _motion.GetCurrentPositionAsync((int)EAxisName.PrintH);
             var task2 = _motion.GetCurrentPositionAsync((int)EAxisName.Scraper);
             var task3 = _motion.GetCurrentPositionAsync((int)EAxisName.Ink);
-            Task.WaitAll(task1, task2, task3);
+            await Task.WhenAll(task1, task2, task3);
 
             AxisPrintActPos = task1.Result.GetValue();
             AxisScraperActPos = task2.Result.GetValue();
@@ -164,6 +167,13 @@ namespace IModule.FDLPT.ViewModel
 
         public HeightMeasureViewModel()
         {
+            _timer = new System.Timers.Timer();
+            _timer.Elapsed += _timer_Elapsed;
+            _timer.Interval = 300;
+            SelectedInkSpeed = Speeds[0];
+            SelectedScraperSpeed = Speeds[0];
+            SelectedPrintSpeed = Speeds[0];
+
             #region 台面标定
             var op = CalibrateResults.Read(path);
             if (op.IsSuccess)
@@ -197,13 +207,6 @@ namespace IModule.FDLPT.ViewModel
             CalibrateResults.Add(ldbs);
             CalibrateResults.Write(path);
             #endregion
-
-            _timer = new System.Timers.Timer();
-            _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 300;
-            SelectedInkSpeed = Speeds[0];
-            SelectedScraperSpeed = Speeds[0];
-            SelectedPrintSpeed = Speeds[0];
         }
 
         #region 台面标定
@@ -234,7 +237,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task MoveToHighMeasurePos()
         {
-            await _motion.MoveToAxisPostion(EAxisName.PrintV, 5);
+            await _motion.MoveToAxisPostion(EAxisName.PrintV.GetDescription(), "测高位置");
         }
 
         /// <summary>
@@ -436,7 +439,10 @@ namespace IModule.FDLPT.ViewModel
         public void Exit()
         {
             //关闭计时器
+            _timer?.Stop();
+            Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
             //关闭串口
+            //machine.Close();
             HelperWindowModel.GetInstance().HideWindow();
         }
     }

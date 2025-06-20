@@ -16,6 +16,7 @@ namespace IModule.FDLPT.Model
         C,
         D,
     }
+
     /// <summary>
     /// 台面位置枚举
     /// </summary>

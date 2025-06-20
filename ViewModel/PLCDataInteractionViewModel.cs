@@ -11,7 +11,7 @@ using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class PLCDataInteractionViewModel : ObservableRecipient, IHandle
+    public partial class PLCDataInteractionViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private List<LabelData<List<LabelDataBase>>> _pLCDatas = new List<LabelData<List<LabelDataBase>>>();
@@ -21,6 +21,7 @@ namespace IModule.FDLPT.ViewModel
         private List<ObjectSelect<string>> _pLCDataItems;
 
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
         private System.Timers.Timer _timer;
 
         public PLCDataInteractionViewModel()
@@ -64,7 +65,7 @@ namespace IModule.FDLPT.ViewModel
             List<PlcTag> plcTags = new List<PlcTag>();
             foreach (var group in groups)
             {
-                foreach (var tag in IPlatformService.Default.GetSingleton<OPC>().GetTagInfoByGroup(group))
+                foreach (var tag in _plc.GetTagInfoByGroup(group))
                 {
                     plcTags.Add(tag);
                 }
@@ -241,6 +242,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void WriteAllToPLC()
         {
+            if (!_plc.IsConnected)
+            {
+                IPlatformService.Default.ShowAlertMessage("PLC未连接", AlertMessageType.Info);
+                return;
+            }
             bool res = PLCDataItems.Any(o => o.IsChecked);
             if (!res)
             {
@@ -277,6 +283,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ReadAllFromPLC()
         {
+            if (!_plc.IsConnected)
+            {
+                IPlatformService.Default.ShowAlertMessage("PLC未连接", AlertMessageType.Info);
+                return;
+            }
             bool res = PLCDataItems.Any(o => o.IsChecked);
             if (!res)
             {
@@ -315,21 +326,21 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
+            _timer.Stop();
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             _timer.Start();
         }
 
-        public void Unload()
-        {
-            _timer.Stop();
-        }
-
         private void _timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
         {
+            if (!_plc.IsConnected)
+            {
+                return;
+            }
             for (int i = 0; i < PLCDatas.Count; i++)
             {
                 foreach (var item in PLCDatas[i].Data)

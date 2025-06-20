@@ -12,7 +12,7 @@ using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class RunTimeViewModel : ObservableRecipient, IHandle
+    public partial class RunTimeViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private List<LabelDataBase> _runTimeList;
@@ -45,10 +45,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
+            _timer.Stop();
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             _timer.Start();
         }
@@ -79,11 +80,6 @@ namespace IModule.FDLPT.ViewModel
             {
                 IPlatformService.Default.ShowToastMessage(ex.Message);
             }
-        }
-
-        public void Unload()
-        {
-            _timer.Stop();
         }
     }
 }

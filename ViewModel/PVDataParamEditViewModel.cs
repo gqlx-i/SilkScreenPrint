@@ -23,6 +23,8 @@ namespace IModule.FDLPT.ViewModel
 
         private int _cameraId;
 
+        private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
+
         /// <summary>
         /// 是否全部相机
         /// </summary>
@@ -261,7 +263,7 @@ namespace IModule.FDLPT.ViewModel
                     }
                     //保存数据
                     var items = new List<VisionParam>();
-                    foreach(var cam in IPlatformService.Default.GetSingleton<GlobalService>().CameraParamList)
+                    foreach(var cam in _service.CameraParamList)
                     {
                         var item = new VisionParam()
                         {

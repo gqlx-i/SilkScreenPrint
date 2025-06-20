@@ -32,13 +32,13 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <ani:Belt Margin="2" Width="70" Pos="{Binding Pos}" InfoL="{Binding ProductLeft}" InfoR="{Binding ProductRight}"/>
+                        <ani:Belt Margin="2" Pos="{Binding Pos}" InfoL="{Binding ProductLeft}" InfoR="{Binding ProductRight}"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </StackPanel>
         <!--转台-->
-        <Ellipse Grid.Column="1" Width="420" Height="420" Fill="White"/>
+        <Ellipse Grid.Column="1" Width="365" Height="365" Fill="White"/>
         <!--台面-->
         <Grid Grid.Column="1" Height="300" Width="300" Margin="0,-100,0,0">
             <Grid.ColumnDefinitions>
@@ -53,20 +53,30 @@
             </Grid.RowDefinitions>
             <ani:Table Grid.Row="1" Grid.Column="2" Pos="{Binding TableProductInfo[0].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[0].Pos}" InfoL="{Binding TableProductInfo[0].ProductLeft}" InfoR="{Binding TableProductInfo[0].ProductRight}">
                 <ani:Table.RenderTransform>
-                    <RotateTransform Angle="90" CenterX="50" CenterY="98"/>
+                    <TransformGroup>
+                        <RotateTransform Angle="90" CenterX="50" CenterY="98"/>
+                        <TranslateTransform X="-18"/>
+                    </TransformGroup>
                 </ani:Table.RenderTransform>
             </ani:Table>
-            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[1].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[1].Pos}" InfoL="{Binding TableProductInfo[1].ProductLeft}" InfoR="{Binding TableProductInfo[1].ProductRight}"/>
+            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[1].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[1].Pos}" InfoL="{Binding TableProductInfo[1].ProductLeft}" InfoR="{Binding TableProductInfo[1].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <TranslateTransform Y="20"/>
+                </ani:Table.RenderTransform>
+            </ani:Table>
             <ani:Table Grid.Row="2" Grid.Column="0" Pos="{Binding TableProductInfo[2].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[2].Pos}" InfoL="{Binding TableProductInfo[2].ProductLeft}" InfoR="{Binding TableProductInfo[2].ProductRight}">
                 <ani:Table.RenderTransform>
-                    <RotateTransform Angle="-90" CenterX="0" CenterY="48"/>
+                    <TransformGroup>
+                        <RotateTransform Angle="-90" CenterX="0" CenterY="48"/>
+                        <TranslateTransform X="18"/>
+                    </TransformGroup>
                 </ani:Table.RenderTransform>
             </ani:Table>
             <ani:Table Grid.Row="2" Grid.Column="1" Pos="{Binding TableProductInfo[3].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[3].Pos}" InfoL="{Binding TableProductInfo[3].ProductLeft}" InfoR="{Binding TableProductInfo[3].ProductRight}">
                 <ani:Table.RenderTransform>
                     <TransformGroup>
                         <RotateTransform Angle="180" CenterX="50" CenterY="50"/>
-                        <TranslateTransform Y="100"/>
+                        <TranslateTransform Y="80"/>
                     </TransformGroup>
                 </ani:Table.RenderTransform>
             </ani:Table>
@@ -75,7 +85,7 @@
             </Grid.RenderTransform>
         </Grid>
         <!--中心-->
-        <Button Grid.Row="1" Grid.Column="1" Command="{Binding OpenPrintParameterWindowCommand}" Width="120" Height="100" Background="Transparent" BorderThickness="0">
+        <Button Grid.Row="1" Grid.Column="1" Background="Transparent" Command="{Binding OpenPrintParameterWindowCommand}" Width="88" Height="80" BorderThickness="0">
             <Button.Content>
                 <Viewbox>
                     <!--<Path 
@@ -103,7 +113,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <ani:Belt Margin="2" Width="70" Pos="{Binding Pos}" InfoL="{Binding ProductLeft}" InfoR="{Binding ProductRight}"/>
+                    <ani:Belt Margin="2" Pos="{Binding Pos}" InfoL="{Binding ProductLeft}" InfoR="{Binding ProductRight}"/>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

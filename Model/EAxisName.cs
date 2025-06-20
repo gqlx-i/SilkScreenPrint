@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.Model
 {
+    /// <summary>
+    /// 修改描述时应同步修改表格中的Axis与AxisParam
+    /// </summary>
     public enum EAxisName
     {
         [Description("矫正X轴")]
@@ -15,9 +18,9 @@ namespace IModule.FDLPT.Model
         PrintY,
         [Description("矫正T轴")]
         PrintT,
-        [Description("印刷刮刀")]
+        [Description("印刷刮刀轴")]
         Scraper,
-        [Description("印刷墨刀")]
+        [Description("印刷墨刀轴")]
         Ink,
         [Description("印刷平移轴")]
         PrintH,

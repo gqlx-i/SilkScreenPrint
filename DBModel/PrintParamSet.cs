@@ -304,6 +304,17 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _scraperCylinderCompression, value);
         }
 
+        private double _replaceInkBladeScraperPos;
+        /// <summary>
+        /// 平移轴更换刮刀墨刀位置
+        /// </summary>
+        [Display(Name = "平移轴更换刮刀墨刀位置")]
+        public double ReplaceInkBladeScraperPos
+        {
+            get => _replaceInkBladeScraperPos;
+            set => SetProperty(ref _replaceInkBladeScraperPos, value);
+        }
+
         private List<Offset> _printOffsetList;
         /// <summary>
         /// 印刷偏移

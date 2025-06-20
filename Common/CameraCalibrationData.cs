@@ -109,6 +109,13 @@ namespace IModule.FDLPT.Common
     public partial class RotateCalibrationData : CALDataBase
     {
         public CameraId CameraId { get; set; }
+
+        /// <summary>
+        /// 旋转方向
+        /// </summary>
+        [ObservableProperty]
+        private int _rotateDirection;
+
         /// <summary>
         /// 旋转角度补偿的比值
         /// </summary>

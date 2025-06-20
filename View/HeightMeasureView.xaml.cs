@@ -33,22 +33,6 @@ namespace IModule.FDLPT.View
             InitializeComponent();
         }
 
-        private void Button_PreviewMouseDown(object sender, MouseButtonEventArgs e)
-        {
-            Debug.WriteLine("Down");
-            MessageBox.Show("123");
-        }
-
-        private void Button_PreviewMouseUp(object sender, MouseButtonEventArgs e)
-        {
-            Debug.WriteLine("Up");
-        }
-
-        private void Button_MouseLeave(object sender, MouseEventArgs e)
-        {
-            Debug.WriteLine("Leave");
-        }
-
         private async void Forward_IsMouseCapturedChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             var name = (sender as Button).Name;

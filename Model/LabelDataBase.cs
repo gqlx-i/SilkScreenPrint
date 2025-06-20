@@ -78,6 +78,8 @@ namespace IModule.FDLPT.Model
 
     public class PLCDataInteractionModel<T> : LabelData<T>
     {
+        OPC _plc;
+
         private T _remoteData;
         public T RemoteData
         {
@@ -98,11 +100,12 @@ namespace IModule.FDLPT.Model
         {
             Data = data;
             RemoteData = dataRemote;
+            _plc = IPlatformService.Default.GetSingleton<OPC>();
         }
 
         public override void Read(object param)
         {
-            var op = IPlatformService.Default.GetSingleton<OPC>().Read<T>(Address);
+            var op = _plc.Read<T>(Address);
             if (op.IsSuccess)
             {
                 if (param.ObjToBool())
@@ -114,13 +117,13 @@ namespace IModule.FDLPT.Model
             }
             else
             {
-                IPlatformService.Default.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
+                //IPlatformService.Default.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
             }
         }
 
         public override void Write()
         {
-            var op = IPlatformService.Default.GetSingleton<OPC>().Write<T>(Address, Data);
+            var op = _plc.Write<T>(Address, Data);
             if (op.IsSuccess)
             {
                 RemoteData = Data;
@@ -128,7 +131,7 @@ namespace IModule.FDLPT.Model
             }
             else
             {
-                IPlatformService.Default.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
+                //IPlatformService.Default.ShowAlertMessage($"读取{Description}失败: {op.Message}", AlertMessageType.Warn);
             }
         }
     }

@@ -58,9 +58,9 @@ namespace IModule.FDLPT.ViewModel
 
         partial void OnSelectedCameraIdChanged(CameraId value)
         {
-            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == value);
+            CurrentExtrinsicData = CurrentTableData.CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == value)!;
             _service.CameraCalibrationData.IntrinsicDatas.TryGetValue(value, out var intrinsicData);
-            CurrentIntrinsicData = intrinsicData;
+            CurrentIntrinsicData = intrinsicData!;
         }
 
         [ObservableProperty]
@@ -202,6 +202,15 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 LogManager.GetInstance().Log(ELogType.Debug, $"开始采集");
+                var tag = plc.GetTagInfoByGroup("Calib").FirstOrDefault()!;
+                if (SelectedCameraId == CameraId.Camera4)
+                {
+                    await motion.SwitchLight(2);
+                }
+                else
+                {
+                    await motion.SwitchLight(1);
+                }
 
                 try
                 {
@@ -284,6 +293,10 @@ namespace IModule.FDLPT.ViewModel
             {
                 MessageBox.Show($"采集数据失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"采集数据失败: {ex.Message}\n{ex.StackTrace}");
+            }
+            finally
+            {
+                await motion.SwitchLight(0);
             }
         }
 

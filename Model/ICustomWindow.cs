@@ -13,9 +13,8 @@ namespace IModule.FDLPT.Model
         string Title { get; set; }
         ECustomWindowSize Size { get; set; }
     }
-    public interface IHandle
+    public interface ILoad
     {
-        public void Load();
-        public void Unload();
+        public void PreLoad();
     }
 }

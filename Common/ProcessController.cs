@@ -9,6 +9,7 @@ using Master.Core;
 using Master.Core.Extensions;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
@@ -25,10 +26,11 @@ namespace IModule.FDLPT.Common
         private readonly AutoResetEvent _autoEvent = new AutoResetEvent(true);
 
         private CancellationTokenSource _cts;
-
-        private readonly SemaphoreSlim _markSemaphore = new SemaphoreSlim(1);
-        private readonly SemaphoreSlim _layoutSemaphore = new SemaphoreSlim(1);
         private Task _monitorTask;
+        private short lastSignal = 0;
+        private float[] _result = new float[8];
+        private bool _isMarkOK;
+        private bool _isLayoutOK;
 
         public void Start()
         {
@@ -116,9 +118,6 @@ namespace IModule.FDLPT.Common
             }
         }
 
-        List<int> last = [0, 0];
-        int k1 = 0;
-        int k2 = 0;
         private async Task MonitorSignalLoop()
         {
             while (!_cts.Token.IsCancellationRequested)
@@ -128,53 +127,20 @@ namespace IModule.FDLPT.Common
                     _pauseEvent.Wait(_cts.Token);
                     _cts.Token.ThrowIfCancellationRequested();
 
-                    short signal1 = _plc.Read<short>("300").GetValue();
-                    short signal2 = _plc.Read<short>("200").GetValue();
+                    short signal = _plc.Read<short>("300").GetValue();
 
-                    if (signal1 == 1 && last[0] != signal1)
+                    if (signal == 1 && lastSignal != signal)
                     {
-                        // 使用信号量来确保同一时间只有一个任务在执行
-                        //if (await _markSemaphore.WaitAsync(0, _cts.Token))
+                        _cts.Token.ThrowIfCancellationRequested();
+                        var mark = MarkCameraTask();
+                        var layout = LayoutCameraTask();
+                        await Task.WhenAll(mark, layout);
+                        if (Random.Shared.Next() % 2 == 1)
                         {
-                            _ = Task.Run(async () =>
-                            {
-                                try
-                                {
-                                    _cts.Token.ThrowIfCancellationRequested();
-                                    k1++;
-                                    await MarkCameraTask();
-                                }
-                                finally
-                                {
-                                    //_markSemaphore.Release();
-                                }
-                            }, _cts.Token);
+                             await SendResult(_result);
                         }
                     }
-
-                    if (signal2 == 1 && last[1] != signal2)
-                    {
-                        //if (await _layoutSemaphore.WaitAsync(0, _cts.Token))
-                        {
-
-                            _ = Task.Run(async () =>
-                            {
-                                try
-                                {
-                                    _cts.Token.ThrowIfCancellationRequested();
-                                    k2++;
-                                    await LayoutCameraTask();
-                                }
-                                finally
-                                {
-                                    //_layoutSemaphore.Release();
-                                }
-                            }, _cts.Token);
-                        }
-                    }
-
-                    last[0] = signal1;
-                    last[1] = signal2;
+                    lastSignal = signal;
                     await Task.Delay(100, _cts.Token);
                 }
                 catch (OperationCanceledException)
@@ -204,7 +170,7 @@ namespace IModule.FDLPT.Common
                 {
                     await Task.Delay(300, _cts.Token);
                     _plc.Write<short>("300", 0);
-                    LogManager.GetInstance().LogInfo($"Mark检测!!!--{k1}--{DateTime.Now.ToString("yyyy:MM:dd:HH:mm:ss:fff")}");
+                    LogManager.GetInstance().LogInfo($"Mark检测!!!--{DateTime.Now.ToString("yyyy:MM:dd:HH:mm:ss:fff")}");
                     return;
                 }
                 #endregion
@@ -275,7 +241,7 @@ namespace IModule.FDLPT.Common
                 }
                 var center = rotateCalibData.CenterPoint;
                 var hommat2D = tableCalibData.HResult;
-                var offset_op = IPlatformService.Default.GetSingleton<VisionHelper>().CalOffsetAngle(baseRCs, curRCs, cv, pv, center, hommat2D);
+                var offset_op = _vision.CalOffsetAngle(baseRCs, curRCs, cv, pv, center, hommat2D);
                 if (!offset_op.IsSuccess)
                 {
                     LogManager.GetInstance().LogError($"计算偏移失败\n{offset_op.Message}");
@@ -307,7 +273,7 @@ namespace IModule.FDLPT.Common
                 {
                     await Task.Delay(200, _cts.Token);
                     _plc.Write<short>("200", 0);
-                    LogManager.GetInstance().LogInfo($"轮廓检测!!!--{k2}--{DateTime.Now.ToString("yyyy:MM:dd:HH:mm:ss:fff")}");
+                    LogManager.GetInstance().LogInfo($"轮廓检测!!!--{DateTime.Now.ToString("yyyy:MM:dd:HH:mm:ss:fff")}");
                     return;
                 }
                 #endregion
@@ -361,6 +327,27 @@ namespace IModule.FDLPT.Common
         public string GenerateProductId(string prefix = "p")
         {
             return $"{prefix}{Guid.NewGuid().ToString("N").Substring(0, 16)}";
+        }
+
+        public async Task<OperateResult> SendResult(float[] res)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var ret = await _plc.WriteAsync<float[]>("500", res);
+                if (!ret.IsSuccess)
+                {
+                    op.SetFailure($"发送结果失败{ret.Message}");
+                    return op;
+                }
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"发送结果失败{ex.Message}");
+                return op;
+            }
         }
         public void Dispose()
         {

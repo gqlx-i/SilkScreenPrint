@@ -21,10 +21,14 @@ namespace IModule.FDLPT.PLC
         public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
         public OperateResult ConnectServer();
         public OperateResult ConnectClose();
-        public OperateResult<T> Read<T>(string address, int priority = 1);
-        public Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1);
-        public OperateResult Write<T>(string address, T value, int priority = 1);
-        public Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
+        public OperateResult<T> Read<T>(string address);
+        public Task<OperateResult<T>> ReadAsync<T>(string address);
+        public OperateResult<T[]> ReadArray<T>(string address, ushort length);
+        public Task<OperateResult<T[]>> ReadArrayAsync<T>(string address, ushort length);
+        public OperateResult Write<T>(string address, T value);
+        public Task<OperateResult> WriteAsync<T>(string address, T value);
+        public OperateResult WriteArray<T>(string address, T[] value);
+        public Task<OperateResult> WriteArrayAsync<T>(string address, T[] value);
         public List<PlcTag> GetTagInfoByGroup(string group);
         public PlcTag GetTagInfoByTag(string tag);
     }

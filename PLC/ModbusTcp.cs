@@ -28,7 +28,7 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// 初始化ModbusTcp实例
         /// </summary>
-        public ModbusTcp()
+        public ModbusTcp() : base (false)
         {
             PLCName = "视觉通讯";
             // 配置Modbus通信参数
@@ -122,7 +122,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型，支持bool、short、ushort、int、uint、long、ulong、float、double</typeparam>
         /// <param name="address">Modbus地址</param>
         /// <returns>读取结果，包含实际值和操作状态</returns>
-        public override OperateResult<T> Read<T>(string address, int priority = 1)
+        public override OperateResult<T> Read<T>(string address)
         {
             OperateResult<T> value = null;
             if (typeof(T) == typeof(bool))
@@ -170,7 +170,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">起始地址</param>
         /// <param name="length">读取长度</param>
         /// <returns>读取结果，包含数组数据和操作状态</returns>
-        public OperateResult<T[]> Read<T>(string address, ushort length, int priority = 1)
+        public override OperateResult<T[]> ReadArray<T>(string address, ushort length)
         {
             OperateResult<T[]> value = null;
             if (typeof(T) == typeof(bool))
@@ -221,7 +221,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">起始地址</param>
         /// <param name="length">读取长度</param>
         /// <returns></returns>
-        public OperateResult<string> ReadString(string address, ushort length, int priority = 1)
+        public OperateResult<string> ReadString(string address, ushort length)
         {
             OperateResult<string> value = modbusTcpNet.ReadString(address, length);
             return value;
@@ -232,7 +232,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型，支持bool、short、ushort、int、uint、long、ulong、float、double</typeparam>
         /// <param name="address">Modbus地址</param>
         /// <returns>读取结果，包含实际值和操作状态</returns>
-        public override async Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1)
+        public override async Task<OperateResult<T>> ReadAsync<T>(string address)
         {
             OperateResult<T> value = default;
             if (typeof(T) == typeof(bool))
@@ -280,7 +280,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">起始地址</param>
         /// <param name="length">读取长度</param>
         /// <returns>读取结果，包含数组数据和操作状态</returns>
-        public async Task<OperateResult<T[]>> ReadAsync<T>(string address, ushort length)
+        public override async Task<OperateResult<T[]>> ReadArrayAsync<T>(string address, ushort length)
         {
             OperateResult<T[]> value = default;
             if (typeof(T) == typeof(bool))
@@ -340,7 +340,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">写入地址</param>
         /// <param name="value">写入数据</param>
         /// <returns></returns>
-        public override OperateResult Write<T>(string address, T value, int priority = 1)
+        public override OperateResult Write<T>(string address, T value)
         {
             OperateResult result = new OperateResult();
             if (typeof(T) == typeof(bool))
@@ -407,7 +407,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">写入地址</param>
         /// <param name="value">写入数据</param>
         /// <returns></returns>
-        public override async Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1)
+        public override async Task<OperateResult> WriteAsync<T>(string address, T value)
         {
             OperateResult result = null;
             if (typeof(T) == typeof(bool))
@@ -466,6 +466,16 @@ namespace IModule.FDLPT.PLC
                 result = await modbusTcpNet.WriteAsync(address, data);
             }
             return result;
+        }
+
+        public override OperateResult WriteArray<T>(string address, T[] value)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override Task<OperateResult> WriteArrayAsync<T>(string address, T[] value)
+        {
+            throw new NotImplementedException();
         }
     }
 }

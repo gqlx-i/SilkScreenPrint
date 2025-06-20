@@ -7,11 +7,7 @@
              xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <local:Product.Resources>
-        <convert:ValueOpertionConverter x:Key="ValueOpertionConverter"/>
-    </local:Product.Resources>
-
-    <Grid>
+    <Grid Height="90" Width="90">
         <Grid.RowDefinitions>
             <RowDefinition/>
             <RowDefinition/>
@@ -29,8 +25,8 @@
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
             <!--产品-->
-            <Rectangle x:Name="infoR_status" Grid.Column="0" Width="{Binding ActualWidth,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid},Converter={StaticResource ValueOpertionConverter},ConverterParameter=34}" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid},Converter={StaticResource ValueOpertionConverter},ConverterParameter=20}" Fill="Green"/>
-            <Rectangle x:Name="infoL_status" Grid.Column="1" Width="{Binding ActualWidth,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid},Converter={StaticResource ValueOpertionConverter},ConverterParameter=34}" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid},Converter={StaticResource ValueOpertionConverter},ConverterParameter=20}" Fill="Green"/>
+            <Rectangle x:Name="infoR_status" Grid.Column="0" Width="22" Height="62"/>
+            <Rectangle x:Name="infoL_status" Grid.Column="1" Width="22" Height="62"/>
 
             <TextBlock Grid.Column="0" x:Name="infoR_id" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock.LayoutTransform>
@@ -45,13 +41,13 @@
         </Grid>
         
         <!-- 左金属板 -->
-        <Rectangle Grid.Row="0" Grid.Column="0" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}" Fill="DarkGray"/>
-        <Rectangle Grid.Row="1" Grid.Column="0" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}" Fill="DarkGray"/>
-        <Rectangle Grid.Row="2" Grid.Column="0" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}" Fill="DarkGray"/>
+        <Rectangle Grid.Row="0" Grid.Column="0" Fill="DarkGray"/>
+        <Rectangle Grid.Row="1" Grid.Column="0" Fill="DarkGray"/>
+        <Rectangle Grid.Row="2" Grid.Column="0" Fill="DarkGray"/>
         <!-- 右金属板 -->
-        <Rectangle Grid.Row="0" Grid.Column="2" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}" Fill="DarkGray"/>
-        <Rectangle Grid.Row="1" Grid.Column="2" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}" Fill="DarkGray"/>
-        <Rectangle Grid.Row="2" Grid.Column="2" Height="{Binding ActualHeight,RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}" Fill="DarkGray"/>
+        <Rectangle Grid.Row="0" Grid.Column="2" Fill="DarkGray"/>
+        <Rectangle Grid.Row="1" Grid.Column="2" Fill="DarkGray"/>
+        <Rectangle Grid.Row="2" Grid.Column="2" Fill="DarkGray"/>
 
         <!-- 左侧螺丝钉 -->
         <Ellipse Grid.Row="0" Grid.Column="0" Width="8" Height="8" Fill="Black"/>

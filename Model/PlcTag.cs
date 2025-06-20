@@ -25,36 +25,6 @@ namespace IModule.FDLPT.Model
         public List<PlcTag> Members = new List<PlcTag>(); // 结构体成员
 
         public string TT => TagPrefix + Tag;
-
-        public OperateResult Set()
-        {
-            OperateResult op = new OperateResult();
-            op.IsSuccess = true;
-            return op;
-        }
-        public OperateResult<object> Get()
-        {
-            OPC plc = ((OPC)IPlatformService.Default.GetSingleton<OPC>());
-            OperateResult<object> op = new OperateResult<object>();
-            op.IsSuccess = true;
-            //try
-            //{
-            //    if (ElemenCount > 1)
-            //    {
-            //        op = plc.ReadArray<object>(TT);
-            //    }
-            //    else
-            //    {
-            //        op = plc.Read<object>(TT);
-            //    }
-            //    return op;
-            //}
-            //catch (Exception ex)
-            //{
-            //    o
-            //}
-            return op;
-        }
     }
     /// <summary>
     /// PLC支持的数据类型

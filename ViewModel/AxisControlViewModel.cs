@@ -28,13 +28,19 @@ using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class AxisControlViewModel : ObservableRecipient, IHandle
+    public partial class AxisControlViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private List<Axis> _axes;
 
         [ObservableProperty]
         private Axis _selectedAxis;
+        partial void OnSelectedAxisChanged(Axis value)
+        {
+            IsCanHome = value.AxisId < (int)EAxisName.CV1_A || value.AxisId > (int)EAxisName.DReelOut;
+        }
+        [ObservableProperty]
+        private bool _isCanHome;
 
         Timer _timer;
         private MotionController _motionController = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
@@ -71,16 +77,31 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Home()
         {
-            _motionController.Home(SelectedAxis.AxisId);
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            _motionController.Home(SelectedAxis.AxisId); 
         }
         [RelayCommand]
         public void Reset()
         {
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
             _motionController.Reset(SelectedAxis.AxisId);
         }
         [RelayCommand]
         public void Stop()
         {
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
             _motionController.Stop(SelectedAxis.AxisId);
         }
         public async Task JogPositiveAsync(bool status)
@@ -105,26 +126,55 @@ namespace IModule.FDLPT.ViewModel
             await _motionController.JogNegativeAsync(SelectedAxis.AxisId, status);
         }
         [RelayCommand]
-        public async void AbsoluteMoveAsync()
+        public async Task AbsoluteMoveAsync()
         {
-            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed);
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed); 
+
         }
         [RelayCommand]
-        public async void RelativeMoveAsync()
+        public async Task RelativeMoveAsync()
         {
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
             await _motionController.RelativeMoveAsync(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
         }
         [RelayCommand]
-        public async void MoveToPositionAsync()
+        public async Task MoveToPositionAsync(object param)
         {
-            var id = SelectedAxis.SelectedAxisPosition.Id % (SelectedAxis.AxisId * 10000);
-            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.SelectedAxisPosition.Position, SelectedAxis.SelectedAxisPosition.Velocity, (short)id);
+            if (!(param is string posName))
+            {
+                MessageBox.Show("请确认参数");
+                return;
+            }
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            if (SelectedAxis.SelectedAxisPosition == null)
+            {
+                MessageBox.Show("请先选中轴点位");
+                return;
+            }
+            await _motionController.MoveToAxisPostion(SelectedAxis.AxisName, posName);
         }
 
         [RelayCommand]
-        public async void AddPositionAsync()
+        public async Task AddPositionAsync()
         {
-
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
             var axisPosition = new AxisPosition()
             {
                 Id = SelectedAxis.AxisPositions.Select(o => o.Id).Max() + 1,
@@ -141,11 +191,16 @@ namespace IModule.FDLPT.ViewModel
             }
         }
         [RelayCommand]
-        public async void ModifyPositionAsync()
+        public async Task ModifyPositionAsync()
         {
-            if (SelectedAxis == null || SelectedAxis.SelectedAxisPosition == null)
+            if (SelectedAxis == null)
             {
-                MessageBox.Show("请先选中轴或点位");
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            if (SelectedAxis.SelectedAxisPosition == null)
+            {
+                MessageBox.Show("请先选中轴点位");
                 return;
             }
             var axisPosition = new AxisPosition()
@@ -169,15 +224,18 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void DeletePosition()
         {
-            if (SelectedAxis.SelectedAxisPosition != null)
+            if (SelectedAxis == null)
             {
-                SqlSugarHelper.DB.Deleteable<AxisPosition>().Where(o => o.Id == SelectedAxis.SelectedAxisPosition.Id).ExecuteCommand();
-                SelectedAxis.AxisPositions.Remove(SelectedAxis.SelectedAxisPosition);
+                MessageBox.Show("请先选中轴");
+                return;
             }
-            else
+            if (SelectedAxis.SelectedAxisPosition == null)
             {
-                MessageBox.Show("请先选中需要删除的点位");
+                MessageBox.Show("请先选中轴点位");
+                return;
             }
+            SqlSugarHelper.DB.Deleteable<AxisPosition>().Where(o => o.Id == SelectedAxis.SelectedAxisPosition.Id).ExecuteCommand();
+            SelectedAxis.AxisPositions.Remove(SelectedAxis.SelectedAxisPosition);
         }
 
         /// <summary>
@@ -186,10 +244,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
+            _timer.Stop();
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             _timer.Start();
         }
@@ -234,11 +293,6 @@ namespace IModule.FDLPT.ViewModel
             {
                 LogManager.GetInstance().LogError(ex.Message);
             }
-        }
-
-        public void Unload()
-        {
-            _timer.Stop();
         }
         #endregion
     }

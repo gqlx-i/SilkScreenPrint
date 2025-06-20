@@ -52,7 +52,7 @@
                               hc:InfoElement.TitleWidth="150"
                               DisplayMemberPath="Name"
                               IsEnabled="{Binding CanSelectCamera, Mode=OneWay}"
-                              ItemsSource="{Binding CameraParmList, Mode=OneWay}"
+                              ItemsSource="{Binding CameraParamList, Mode=OneWay}"
                               SelectedIndex="{Binding SelectedCameraParmID}"
                               Style="{StaticResource ComboBoxExtend}" />
                     <Separator Grid.Row="1" />
@@ -110,28 +110,55 @@
                                 Style="{StaticResource TextBoxExtend}"
                                 Text="{Binding ElementName=comb_camera, Path=SelectedValue.LineRate}"
                                 Visibility="Collapsed" />
-                            <TextBox
-                                Margin="5"
-                                hc:InfoElement.Necessary="True"
-                                hc:InfoElement.Placeholder="请输入图像高度"
-                                hc:InfoElement.Title="图像高度"
-                                hc:InfoElement.TitlePlacement="Left"
-                                hc:InfoElement.TitleWidth="150"
-                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                                IsReadOnly="True"
-                                Style="{StaticResource TextBoxExtend}"
-                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.Height, Mode=OneWay}" />
-                            <TextBox
-                                Margin="5"
-                                hc:InfoElement.Necessary="True"
-                                hc:InfoElement.Placeholder="请输入图像宽度"
-                                hc:InfoElement.Title="图像宽度"
-                                hc:InfoElement.TitlePlacement="Left"
-                                hc:InfoElement.TitleWidth="150"
-                                IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
-                                IsReadOnly="True"
-                                Style="{StaticResource TextBoxExtend}"
-                                Text="{Binding ElementName=comb_camera, Path=SelectedValue.Width, Mode=OneWay}" />
+                            <TextBox Margin="5"
+                                     hc:InfoElement.Necessary="True"
+                                     hc:InfoElement.Placeholder="请输入图像高度"
+                                     hc:InfoElement.Title="图像高度"
+                                     hc:InfoElement.TitlePlacement="Left"
+                                     hc:InfoElement.TitleWidth="150"
+                                     IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxExtend}"
+                                     Text="{Binding ElementName=comb_camera, Path=SelectedValue.Height, Mode=OneWay}" />
+                            <TextBox Margin="5"
+                                     hc:InfoElement.Necessary="True"
+                                     hc:InfoElement.Placeholder="请输入图像宽度"
+                                     hc:InfoElement.Title="图像宽度"
+                                     hc:InfoElement.TitlePlacement="Left"
+                                     hc:InfoElement.TitleWidth="150"
+                                     IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxExtend}"
+                                     Text="{Binding ElementName=comb_camera, Path=SelectedValue.Width, Mode=OneWay}" />
+                            <TextBox Margin="5"
+                                     hc:InfoElement.Necessary="True"
+                                     hc:InfoElement.Placeholder="请输入图像水平方向翻转"
+                                     hc:InfoElement.Title="水平方向翻转"
+                                     hc:InfoElement.TitlePlacement="Left"
+                                     hc:InfoElement.TitleWidth="150"
+                                     IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxExtend}"
+                                     Text="{Binding ElementName=comb_camera, Path=SelectedValue.ReverseX}" />
+                            <TextBox Margin="5" hc:InfoElement.Necessary="True"
+                                     hc:InfoElement.Placeholder="请输入图像垂直方向翻转"
+                                     hc:InfoElement.Title="垂直方向翻转"
+                                     hc:InfoElement.TitlePlacement="Left"
+                                     hc:InfoElement.TitleWidth="150"
+                                     IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxExtend}"
+                                     Text="{Binding ElementName=comb_camera, Path=SelectedValue.ReverseY}"/>
+                            <TextBox Margin="5"
+                                     hc:InfoElement.Necessary="True"
+                                     hc:InfoElement.Placeholder="请输入图像旋转角度"
+                                     hc:InfoElement.Title="图像旋转角度"
+                                     hc:InfoElement.TitlePlacement="Left"
+                                     hc:InfoElement.TitleWidth="150"
+                                     IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxExtend}"
+                                     Text="{Binding ElementName=comb_camera, Path=SelectedValue.RotateAngle}" />
                             <Separator />
                             <ItemsControl AlternationCount="100" IsEnabled="{Binding ElementName=btn_save, Path=IsEnabled}" ItemsSource="{Binding ExposureValueList, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>

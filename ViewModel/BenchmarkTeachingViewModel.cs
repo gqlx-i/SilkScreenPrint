@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -124,19 +125,21 @@ namespace IModule.FDLPT.ViewModel
         /// 印刷
         /// </summary>
         [RelayCommand]
-        public void Print()
+        public async Task Print()
         {
-
+            await motion.PrintAsync();
         }
 
         /// <summary>
         /// 计算标定结果
         /// </summary>
         [RelayCommand]
-        public void Compute()
+        public async Task Compute()
         {
             try
             {
+               await motion.SwitchLight(1);
+
                 Parallel.ForEach(CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas, o =>
                 {
                     var cam = _service.Cameras.FirstOrDefault(c => c.Name == o.CameraId.GetDescription());
@@ -159,18 +162,22 @@ namespace IModule.FDLPT.ViewModel
                         win.SetPart(0.0, 0, width - 1, height - 1);
                         win.DetachBackgroundFromWindow();
                         win.AttachBackgroundToWindow(op.Content1);
-                        HalconHelper.SaveImageAsync(win, $"D:TEST_IMAGES//{o.CameraId}//Nine{DateTime.Now}");
+                        HalconHelper.SaveImageAsync(win, $"D:TEST_IMAGES//{o.CameraId}//Nine{DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")}");
 
                         o.BasePosition = res.Content;
                         op.Content1.Dispose();
                     }
                 });
-                LogManager.GetInstance().Log(ELogType.Debug, "完成旋转中心标定计算");
+                LogManager.GetInstance().Log(ELogType.Debug, "基准示教完成");
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"计算失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"计算失败: {ex.Message}");
+            }
+            finally
+            {
+                await motion.SwitchLight(0);
             }
         }
 

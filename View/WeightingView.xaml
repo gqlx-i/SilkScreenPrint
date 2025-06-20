@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:IModule.FDLPT.View"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
              xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
              xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
@@ -31,8 +32,8 @@
                         </Grid.RowDefinitions>
                         <GroupBox Grid.Row="0" Header="称重报警" Foreground="Red" Style="{StaticResource BaseStyle}" Margin="4, 0">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
-                                <TextBox IsReadOnly="True" Width="600" Height="80" Margin="5"/>
-                                <Button Content="排空" Command="{Binding }" Width="60" Height="60" Margin="5"/>
+                                <TextBox Text="{Binding Error}" TextWrapping="Wrap" IsReadOnly="True" Width="600" Height="80" Margin="5"/>
+                                <Button Content="排空" Command="{Binding ClearWeightAlarmCommand}" Width="60" Height="60" Margin="5"/>
                             </StackPanel>
                         </GroupBox>
                         <Grid Grid.Row="1">
@@ -43,41 +44,41 @@
                             <StackPanel Orientation="Vertical">
                                 <GroupBox Grid.Row="0" Header="湿重实时数据" Style="{StaticResource BaseStyle}" Margin="4">
                                     <UniformGrid Columns="2">
-                                        <TextBox Text="" hc:InfoElement.Title="称重1" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
-                                        <TextBox Text="" hc:InfoElement.Title="称重2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding CurWeight1}" hc:InfoElement.Title="称重1" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding CurWeight2}" hc:InfoElement.Title="称重2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
                                     </UniformGrid>
                                 </GroupBox>
                                 <GroupBox Grid.Row="0" Header="最新湿重数据" Style="{StaticResource BaseStyle}" Margin="4">
                                     <UniformGrid Columns="3">
-                                        <TextBox Text="" hc:InfoElement.Title="印刷前" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
-                                        <TextBox Text="" hc:InfoElement.Title="印刷后" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
-                                        <TextBox Text="" hc:InfoElement.Title="湿重" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding LatestWeightUnprint}" hc:InfoElement.Title="印刷前" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding LatestWeightPrinted}" hc:InfoElement.Title="印刷后" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding LatestWetWeightRate}" hc:InfoElement.Title="湿重" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
                                     </UniformGrid>
                                 </GroupBox>
                                 <GroupBox Grid.Row="0" Header="烘干实时数据" Style="{StaticResource BaseStyle}" Margin="4">
                                     <UniformGrid Columns="2">
-                                        <TextBox Text="" hc:InfoElement.Title="炉前重量" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
-                                        <TextBox Text="" hc:InfoElement.Title="炉后重量" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding CurWeightUnbake}" hc:InfoElement.Title="炉前重量" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding CurWeightBaked}" hc:InfoElement.Title="炉后重量" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="150"/>
                                     </UniformGrid>
                                 </GroupBox>
                                 <GroupBox Grid.Row="0" Header="最新烘干数据" Style="{StaticResource BaseStyle}" Margin="4">
                                     <UniformGrid Columns="3">
-                                        <TextBox Text="" hc:InfoElement.Title="炉前" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
-                                        <TextBox Text="" hc:InfoElement.Title="炉后" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
-                                        <TextBox Text="" hc:InfoElement.Title="烘干率" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding LatestWeightUnbake}" hc:InfoElement.Title="炉前" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding LatestWeightBaked}" hc:InfoElement.Title="炉后" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
+                                        <TextBox IsReadOnly="True" Text="{Binding LatestBakeRate}" hc:InfoElement.Title="烘干率" hc:InfoElement.TitlePlacement="Top" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="120"/>
                                     </UniformGrid>
                                 </GroupBox>
                                 <GroupBox Grid.Row="0" Header="烘干参数设置" Style="{StaticResource BaseStyle}" Margin="4">
                                     <UniformGrid Columns="3" VerticalAlignment="Center">
-                                        <CheckBox IsChecked="False" Content="烘干称重开启" Margin="5, 2" Width="120"/>
-                                        <CheckBox IsChecked="False" Content="称重连续烘干" Margin="5, 2" Width="120"/>
-                                        <CheckBox IsChecked="False" Content="实时内部标定启用" Margin="5, 2" Width="120"/>
-                                        <TextBox Text="" hc:InfoElement.Title="烘干片数设定" HorizontalAlignment="Right" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="140"/>
+                                        <CheckBox IsChecked="{Binding IsBakeWeightOpen}" Content="烘干称重开启" Margin="5, 2" Width="120"/>
+                                        <CheckBox IsChecked="{Binding IsWeightContinueBake}" Content="称重连续烘干" Margin="5, 2" Width="120"/>
+                                        <CheckBox IsChecked="{Binding IsRealTimeInnerCalibOpen}" Content="实时内部标定启用" Margin="5, 2" Width="120"/>
+                                        <TextBox Text="{Binding BakeCount}" hc:InfoElement.Title="烘干片数设定" HorizontalAlignment="Right" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="140"/>
                                         <TextBlock Text="间隔片数" Margin="5, 2" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                         <TextBlock Margin="5, 2"/>
-                                        <TextBox Text="" hc:InfoElement.Title="烘干率范围" HorizontalAlignment="Right" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="140"/>
-                                        <TextBox Text="" hc:InfoElement.Title="--" HorizontalAlignment="Left" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="110"/>
-                                        <Button Content="保存" Command="{Binding}" Width="80" Margin="5, 2"/>
+                                        <TextBox Text="{Binding BakeRateLowerLimit}" hc:InfoElement.Title="烘干率范围" HorizontalAlignment="Right" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="140"/>
+                                        <TextBox Text="{Binding BakeRateUpperLimit}" hc:InfoElement.Title="--" HorizontalAlignment="Left" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}" Margin="5, 2" Width="110"/>
+                                        <Button Content="保存" Command="{Binding xx}" Width="80" Margin="5, 2"/>
                                     </UniformGrid>
                                 </GroupBox>
                             </StackPanel>
@@ -85,43 +86,43 @@
                                 <UniformGrid Columns="1">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重1终止" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="停止" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="停止" Command="{Binding StopCommand}" CommandParameter="1" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重1机械手原点复位" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="复位" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="复位" Command="{Binding HomeResetCommand}" CommandParameter="1" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重1机械故障复位" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="复位" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="复位" Command="{Binding ErrorResetCommand}" CommandParameter="1" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重1出片" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="出片" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="出片" Command="{Binding OutCommand}" CommandParameter="1" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重2终止" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="停止" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="停止" Command="{Binding StopCommand}" CommandParameter="2" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重2机械手原点复位" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="复位" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="复位" Command="{Binding HomeResetCommand}" CommandParameter="2" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重2机械故障复位" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="复位" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="复位" Command="{Binding ErrorResetCommand}" CommandParameter="2" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="称重2出片" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="出片" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="出片" Command="{Binding OutCommand}" CommandParameter="2" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="手动称重" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="称重" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="称重" Command="{Binding ManualWeightCommand}" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5, 2">
                                         <TextBlock Text="手动烘干测试" Margin="5, 2" Width="150" VerticalAlignment="Center"/>
-                                        <Button Content="烘干" Command="{Binding }" Margin="5, 2" Width="80"/>
+                                        <Button Content="烘干" Command="{Binding ManualBakeCommand}" Margin="5, 2" Width="80"/>
                                     </StackPanel>
                                 </UniformGrid>
                             </GroupBox>
@@ -136,18 +137,18 @@
                             <StackPanel VerticalAlignment="Center">
                                 <UniformGrid Rows="1">
                                     <TextBlock Text="称重机1清零" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5"/>
-                                    <Button Content="清零" Command="{Binding }" HorizontalAlignment="Center" Margin="5" Width="80"/>
+                                    <Button Content="清零" Command="{Binding ClearCommand}" CommandParameter="1" HorizontalAlignment="Center" Margin="5" Width="80"/>
                                 </UniformGrid>
                                 <UniformGrid Rows="1">
                                     <TextBlock Text="称重机2清零" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5"/>
-                                    <Button Content="清零" Command="{Binding }" HorizontalAlignment="Center" Margin="5" Width="80"/>
+                                    <Button Content="清零" Command="{Binding ClearCommand}" CommandParameter="2" HorizontalAlignment="Center" Margin="5" Width="80"/>
                                 </UniformGrid>
                             </StackPanel>
                         </GroupBox>
-                        <DataGrid Grid.Row="1">
+                        <DataGrid RowHeight="35" Grid.Row="1" IsReadOnly="True" ItemsSource="{Binding WeightStatus}" ScrollViewer.CanContentScroll="False" VerticalScrollBarVisibility="Disabled" AutoGenerateColumns="False" CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="名称" Binding="{Binding Label}" Width="*"/>
-                                <DataGridTemplateColumn Header="状态" Width="2*">
+                                <DataGridTextColumn Header="名称" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTemplateColumn Header="状态" Width="*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static cvtr:Bool2ColorConverter.Instance}}"/>
@@ -174,16 +175,16 @@
                                 <ColumnDefinition/>
                                 <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
-                            <hc:NumericUpDown Grid.Row="0" Grid.Column="0" Width="200" hc:InfoElement.Title="称重片数设定" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="0" Grid.Column="1" Width="200" hc:InfoElement.Title="称重2取片速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="0" Grid.Column="2" Width="200" hc:InfoElement.Title="称重1原点补偿" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="1" Grid.Column="0" Width="200" hc:InfoElement.Title="称重1取片速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="1" Grid.Column="1" Width="200" hc:InfoElement.Title="称重2取片回位速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="1" Grid.Column="2" Width="200" hc:InfoElement.Title="称重1取片位置" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="2" Grid.Column="0" Width="200" hc:InfoElement.Title="称重1取片回位速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="2" Grid.Column="1" Width="200" hc:InfoElement.Title="称重2原点补偿" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <hc:NumericUpDown Grid.Row="2" Grid.Column="2" Width="200" hc:InfoElement.Title="称重2取片位置" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                            <ComboBox Grid.Row="3" Grid.Column="0" SelectedIndex="0" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="指定台面" hc:InfoElement.TitlePlacement="Left" Width="200">
+                            <hc:NumericUpDown Value="{Binding WeightCount}" Grid.Row="0" Grid.Column="0" Width="200" hc:InfoElement.Title="称重片数设定" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightSpeed2}" Grid.Row="0" Grid.Column="1" Width="200" hc:InfoElement.Title="称重2取片速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightOffset1}" Grid.Row="0" Grid.Column="2" Width="200" hc:InfoElement.Title="称重1原点补偿" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightSpeed1}" Grid.Row="1" Grid.Column="0" Width="200" hc:InfoElement.Title="称重1取片速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightReturnSpeed2}" Grid.Row="1" Grid.Column="1" Width="200" hc:InfoElement.Title="称重2取片回位速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightPosition1}" Grid.Row="1" Grid.Column="2" Width="200" hc:InfoElement.Title="称重1取片位置" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightReturnSpeed1}" Grid.Row="2" Grid.Column="0" Width="200" hc:InfoElement.Title="称重1取片回位速度" Maximum="500" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightOffset2}" Grid.Row="2" Grid.Column="1" Width="200" hc:InfoElement.Title="称重2原点补偿" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <hc:NumericUpDown Value="{Binding WeightPosition2}" Grid.Row="2" Grid.Column="2" Width="200" hc:InfoElement.Title="称重2取片位置" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                            <ComboBox Grid.Row="3" Grid.Column="0" SelectedIndex="{Binding SelectedTableIndex}" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="指定台面" hc:InfoElement.TitlePlacement="Left" Width="200">
                                 <ComboBoxItem Content="A"/>
                                 <ComboBoxItem Content="B"/>
                                 <ComboBoxItem Content="C"/>
@@ -191,21 +192,21 @@
                                 <ComboBoxItem Content="NO"/>
                             </ComboBox>
                             <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="1">
-                                <hc:NumericUpDown Width="150" hc:InfoElement.Title="湿重范围" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
-                                <hc:NumericUpDown Width="150" hc:InfoElement.Title="--" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                                <hc:NumericUpDown Width="150" Value="{Binding WetWeightLowerLimit}" hc:InfoElement.Title="湿重范围" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
+                                <hc:NumericUpDown Width="150" Value="{Binding WetWeightUpperLimit}" hc:InfoElement.Title="--" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Margin="5, 2"/>
                             </StackPanel>
-                            <Button Grid.Row="3" Grid.Column="2" Content="保存" Command="{Binding}" Width="80" Margin="5, 2"/>
+                            <Button Grid.Row="3" Grid.Column="2" Content="保存" Command="{Binding xx}" Width="80" Margin="5, 2"/>
                         </Grid>
                     </GroupBox>
                     <GroupBox Style="{StaticResource BaseStyle}" Height="80">
                         <GroupBox.Header>
-                            <CheckBox Content="称重命令查看"/>
+                            <CheckBox IsChecked="{Binding IsWeightOrderView}" Content="称重命令查看"/>
                         </GroupBox.Header>
                         <UniformGrid Rows="1">
-                            <TextBox Text="" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重1发送" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
-                            <TextBox Text="" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重1接收" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
-                            <TextBox Text="" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重2发送" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
-                            <TextBox Text="" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重2接收" IsReadOnly="True" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding WeightSend1}" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重1发送" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding WeightReceive1}" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重1接收" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding WeightSend2}" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重2发送" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding WeightReceive2}" Style="{StaticResource TextBoxExtend}" hc:InfoElement.Title="称重2接收" IsReadOnly="True" hc:InfoElement.TitlePlacement="Left" Margin="5, 2" Width="200" Height="30" VerticalAlignment="Center"/>
                         </UniformGrid>
                     </GroupBox>
                     <GroupBox Header="标定" Style="{StaticResource BaseStyle}" Height="200">
@@ -220,13 +221,13 @@
                                         <ColumnDefinition Width="210"/>
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="标定类型" hc:InfoElement.VerticalAlignment="Center"  VerticalAlignment="Center" Width="200" Margin="5, 2" Height="30" HorizontalAlignment="Left" hc:InfoElement.TitlePlacement="Left" SelectedIndex="0">
+                                    <ComboBox Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="标定类型" hc:InfoElement.VerticalAlignment="Center"  VerticalAlignment="Center" Width="200" Margin="5, 2" Height="30" HorizontalAlignment="Left" hc:InfoElement.TitlePlacement="Left" SelectedIndex="{Binding SelectedCalibIndex}">
                                         <ComboBoxItem Content="称重1-外部标定"/>
                                         <ComboBoxItem Content="称重1-内部标定"/>
                                         <ComboBoxItem Content="称重2-外部标定"/>
                                         <ComboBoxItem Content="称重2-内部标定"/>
                                     </ComboBox>
-                                    <RichTextBox Grid.Column="1" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <RichTextBox IsReadOnly="True" Grid.Column="1" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center">
                                         <FlowDocument>
                                             <Paragraph>
                                                 <Run Text="标定需要在管理员身份下操作" Foreground="Red"/>
@@ -249,10 +250,10 @@
                                 </GroupBox>
                                 <GroupBox Grid.Column="1" Header="标定步骤" Style="{StaticResource BaseStyle}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBox Text="开始标定" Background="{Binding }" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
-                                        <TextBox Text="放置20g砝码" Background="{Binding }" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
-                                        <TextBox Text="卸载砝码" Background="{Binding }" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
-                                        <TextBox Text="标定完成" Background="{Binding }" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                                        <TextBox Text="开始标定" Background="{Binding CalibStatus[0].Data,Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                                        <TextBox Text="放置20g砝码" Visibility="{Binding CalibStatus[1].IsReadOnly, Converter={StaticResource Boolean2VisibilityReConverter}}" Background="{Binding CalibStatus[1].Data,Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                                        <TextBox Text="卸载砝码" Visibility="{Binding CalibStatus[2].IsReadOnly, Converter={StaticResource Boolean2VisibilityReConverter}}" Background="{Binding CalibStatus[2].Data,Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                                        <TextBox Text="标定完成" Background="{Binding CalibStatus[3].Data,Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" TextWrapping="Wrap" Width="50" Height="50" Margin="55, 2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
                                     </StackPanel>
                                 </GroupBox>
                             </Grid>
@@ -330,6 +331,7 @@
                         </ComboBox>
                         <Button Width="100" Content="查询" Margin="5, 2" Command="{Binding QuaryAlarmByTimeSpanCommand}" VerticalAlignment="Center"/>
                     </StackPanel>
+                    <lvc:CartesianChart Grid.Row="1" Series="{Binding WetWeightSeries}" LegendPosition="Top" ZoomMode="X" YAxes="{Binding WetWeightYAxes}" XAxes="{Binding WetWeightXAxes}"/>
                 </Grid>
             </TabItem>
             <TabItem Header="烘干记录">
@@ -339,7 +341,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <hc:DatePicker SelectedDate="" hc:InfoElement.Title="日期:" Height="30" Width="150" Margin="5, 2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource DatePickerExtend}" hc:InfoElement.VerticalAlignment="Center"/>
+                        <hc:DatePicker SelectedDate="{Binding WetWeightQueryTime}" hc:InfoElement.Title="日期:" Height="30" Width="150" Margin="5, 2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource DatePickerExtend}" hc:InfoElement.VerticalAlignment="Center"/>
                         <Button Width="100" Content="查询" Margin="5, 2" Command="{Binding QuaryAlarmByTimeSpanCommand}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Grid Grid.Row="1" >
@@ -364,9 +366,10 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <hc:DatePicker SelectedDate="" hc:InfoElement.Title="日期:" Height="30" Width="150" Margin="5, 2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource DatePickerExtend}" hc:InfoElement.VerticalAlignment="Center"/>
+                        <hc:DatePicker SelectedDate="{Binding BakeQueryTime}" hc:InfoElement.Title="日期:" Height="30" Width="150" Margin="5, 2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource DatePickerExtend}" hc:InfoElement.VerticalAlignment="Center"/>
                         <Button Width="100" Content="查询" Margin="5, 2" Command="{Binding QuaryAlarmByTimeSpanCommand}" VerticalAlignment="Center"/>
                     </StackPanel>
+                    <lvc:CartesianChart Grid.Row="1" Series="{Binding BakeSeries}" LegendPosition="Top" ZoomMode="X" YAxes="{Binding BakeSYAxes}" XAxes="{Binding BakeSXAxes}"/>
                 </Grid>
             </TabItem>
         </TabControl>

@@ -13,7 +13,7 @@ using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class TableOpertionViewModel : ObservableRecipientWithLog, IHandle
+    public partial class TableOpertionViewModel : ObservableRecipientWithLog, ILoad
     {
         [ObservableProperty]
         TableParameter _tableParameter;
@@ -205,15 +205,12 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             ReadParamFromPLC();
         }
 
-        public void Unload()
-        {
-            
-        }
+
         #endregion
     }
 }

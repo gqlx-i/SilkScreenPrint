@@ -9,6 +9,7 @@ using Master.Core.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Logging;
 using NPOI.SS.Formula.Functions;
+using NPOI.XSSF.Streaming.Values;
 using OpenTK.Audio.OpenAL;
 using Org.BouncyCastle.Asn1.Pkcs;
 using System;
@@ -297,19 +298,31 @@ namespace IModule.FDLPT.MotionControl
         /// <summary>
         /// 开始打印
         /// </summary>
-        /// <param name="side">台面</param>
         /// <returns></returns>
-        public async Task PrintAsync(TableSide side)
+        public async Task<OperateResult> PrintAsync()
         {
-            switch (side)
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
             {
-                case TableSide.Left:
-                    break;
-                case TableSide.Right:
-                    break;
-                default:
-                    break;
+                var tag = _plc.GetTagInfoByGroup("Calib").FirstOrDefault()!;
+                return await _plc.WriteAsync(tag.Members[6].TT, 1);
             }
+            catch (Exception ex)
+            {
+                op.SetFailure($"开始印刷失败{ex.Message}");
+                return op;
+            }
+            //switch (side)
+            //{
+            //    case TableSide.Left:
+            //        break;
+            //    case TableSide.Right:
+
+            //        break;
+            //    default:
+            //        break;
+            //}
         }
 
         OperateResult IMotionController.EmergencyStopAsync(int axisId)
@@ -426,7 +439,7 @@ namespace IModule.FDLPT.MotionControl
                 var op_pos = _plc.WriteAsync(positionTag.TT, position);
                 var op_speed = _plc.WriteAsync(speedTag.TT, speed);
                 var op_posId = _plc.WriteAsync(posSelected.TT, (short)(posId + 2));  //因为第1位是绝对运动的选择，应该从2开始，所以加2
-                Task.WaitAll(op_pos, op_speed, op_posId);
+                await Task.WhenAll(op_pos, op_speed, op_posId);
 
                 //触发绝对运动
                 var absCmd = ctlTag.Members[4];
@@ -472,12 +485,28 @@ namespace IModule.FDLPT.MotionControl
             return await AbsoluteMoveAsync(axisId, pos, speed, wait: wait, timeOut: timeOut);
         }
 
-        public async Task<OperateResult> MoveToAxisPostion(EAxisName axis, int index)
+        public async Task<OperateResult> MoveToAxisPostion(string axisName, string posName)
         {
-            var targetAxis = _service.Axes.FirstOrDefault(o => o.AxisId == (int)axis);
-            var posId = index - 1;
-            var targetAxisPosition = targetAxis.AxisPositions[posId];
-            return await AbsoluteMoveAsync((int)axis, targetAxisPosition.Position, targetAxisPosition.Velocity, (short)posId);
+            OperateResult op = new OperateResult();
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("AxisPosition").FirstOrDefault();
+                foreach (var member in tag.Members)
+                {
+                    if (member.Description == $"{axisName}_{posName}")
+                    {
+                        return await _plc.WriteAsync(member.TT, true);
+                    }
+                }
+
+                op.SetFailure("未找到该点位，请确认参数或PLC文件");
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"点位运动失败{ex.Message}");
+                return op;
+            }
         }
 
         OperateResult<double> IMotionController.GetActualPositionAsync(int axisId)
@@ -680,6 +709,38 @@ namespace IModule.FDLPT.MotionControl
             }
         }
 
+
+        /// <summary>
+        /// 打开光源
+        /// </summary>
+        /// <param name="id">1:上相机光源  2:下相机光源  3:上下相机光源 0:关闭光源</param>
+        /// <returns></returns>
+        public async Task<OperateResult> SwitchLight(int id)
+        {
+            OperateResult<TableId> op = new OperateResult<TableId>();
+            op.IsSuccess = true;
+            if(id <0 || id > 3)
+            {
+                op.SetFailure("参数输入有误");
+                return op;
+            }
+            try
+            {
+                var tag = _plc.GetTagInfoByGroup("Calib").FirstOrDefault()!;
+                var ret = await _plc.WriteAsync(tag.Members[10].TT, id);
+                if (!ret.IsSuccess)
+                {
+                    op.SetFailure(ret.Message);
+                    return op;
+                }
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"开启光源失败\n{ex.Message}");
+                return op;
+            }
+        }
         
         /// <summary>
         /// 设置真空状态

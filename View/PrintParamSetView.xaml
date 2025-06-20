@@ -68,6 +68,8 @@
                 <ha:NumericUpDown Value="{Binding TableZeroHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="印刷升降高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding PrintLiftHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="平移轴更换刮墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ReplaceInkBladeScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
             </UniformGrid>
         </GroupBox>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">

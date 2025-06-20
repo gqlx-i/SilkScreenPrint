@@ -22,6 +22,7 @@ namespace IModule.FDLPT.PLC
         private T _plcValue;
         private string _addr;
         private int _id;
+        private OPC _plc;
 
         public event EventHandler<T> ValueChanged;
 
@@ -32,6 +33,7 @@ namespace IModule.FDLPT.PLC
             _pollTimer.Elapsed += PollPLCValue;
             _addr = addr;
             _id = id;
+            _plc = IPlatformService.Default.GetSingleton<OPC>();
         }
 
         public void Start()
@@ -48,7 +50,7 @@ namespace IModule.FDLPT.PLC
         {
             try
             {
-                var op = await IPlatformService.Default.GetSingleton<OPC>().ReadAsync<T>(_addr, _id);
+                var op = await _plc.ReadAsync<T>(_addr);
                 if (op != null && op.IsSuccess)
                 {
                     var newValue = op.Content;
@@ -81,6 +83,7 @@ namespace IModule.FDLPT.PLC
         private readonly Timer _pollTimer;
         private List<PLCDataInfo> _dataInfos;
         private int _id;
+        private OPC _plc;
 
         public event EventHandler<Tuple<string, T>> ValueChanged;
 
@@ -90,6 +93,7 @@ namespace IModule.FDLPT.PLC
             _pollTimer.Elapsed += PollPLCValue;
             _dataInfos = infos;
             _id = id;
+            _plc = IPlatformService.Default.GetSingleton<OPC>();
         }
 
         public void Start()
@@ -108,7 +112,7 @@ namespace IModule.FDLPT.PLC
             {
                 foreach (var item in _dataInfos)
                 {
-                    var op = await IPlatformService.Default.GetSingleton<OPC>().ReadAsync<T>(item.ByteAddr, _id);
+                    var op = await _plc.ReadAsync<T>(item.ByteAddr);
                     if (op != null && op.IsSuccess)
                     {
                         var newValue = op.Content;

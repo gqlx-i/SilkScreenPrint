@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class FindCameraViewModel : ObservableRecipient, IHandle
+    public partial class FindCameraViewModel : ObservableRecipient, ILoad
     {
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         [ObservableProperty]
@@ -30,14 +30,9 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             _cameras = _service.Cameras.Where(o => o.IsConnected).ToList();
-        }
-
-        public void Unload()
-        {
-            
         }
     }
 }

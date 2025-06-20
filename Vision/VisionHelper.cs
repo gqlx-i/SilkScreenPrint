@@ -5,6 +5,7 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Master.Core;
 using MathNet.Numerics;
+using MathNet.Numerics.Interpolation;
 using Microsoft.IdentityModel.Logging;
 using NPOI.SS.Formula.Functions;
 using System.Data.Common;
@@ -38,6 +39,8 @@ namespace IModule.FDLPT.Vision
             {
                 HDevEngineHelpers.Load(typeof(HalconSourceCode));
                 HDevEngineHelpers.SetDebugMode(false);
+
+                //插值初始化
             }
             catch (Exception ex)
             {
@@ -50,20 +53,33 @@ namespace IModule.FDLPT.Vision
         /// </summary>
         /// <param name="rows">像素行集合</param>
         /// <param name="columns">像素列集合</param>
+        /// <param name="angles">角度集合</param>
         /// <param name="radius">半径</param>
         /// <param name="distances">像素点到圆心距离</param>
-        /// <param name="angles">相邻两个像素点到圆心连线的夹角</param>
+        /// <param name="intervalAngles">相邻两个像素点到圆心连线的夹角</param>
         /// <returns>旋转中心</returns>
-        public OperateResult<HPointRC> CalRotateCenter(double[] rows, double[] columns, out HTuple radius, out HTuple distances, out HTuple angles)
+        public OperateResult<HPointRC> CalRotateCenter(double[] rows, double[] columns, double[] angles, out HTuple radius, out HTuple distances, out HTuple intervalAngles)
         {
             OperateResult<HPointRC> op = new OperateResult<HPointRC>();
             op.IsSuccess = true;
             radius = null;
             distances = null;
-            angles = null;
+            intervalAngles = null;
             try
             {
-                HalconSourceCode.cal_rotate_center(new HTuple(rows), new HTuple(columns), out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out angles);
+                // 构建插值器
+                IInterpolation rowInterp = Interpolate.CubicSpline(angles, rows);
+                IInterpolation columnInterp = Interpolate.CubicSpline(angles, columns);
+                WriteInterpolationToFile(rowInterp, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res_HalconSourceCode", "Row-Interpolation.hdict"));
+                WriteInterpolationToFile(columnInterp, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res_HalconSourceCode", "Column-Interpolation.hdict"));
+
+                var rowFit = angles.Select(angle => rowInterp.Interpolate(angle)).ToArray();
+                var columnFit = angles.Select(angle => columnInterp.Interpolate(angle)).ToArray();
+                var rowMax = Enumerable.Range(0, rowFit.Length).Select(i => Math.Abs(rowFit[i] - rows[i])).Max();
+                var columnMax = Enumerable.Range(0, columnFit.Length).Select(i => Math.Abs(columnFit[i] - columns[i])).Max();
+                LogManager.GetInstance().LogInfo("行列拟合误差最大值------rowMax:{0}\tcolumnMax{1}", rowMax, columnMax);
+
+                HalconSourceCode.cal_rotate_center(new HTuple(rows), new HTuple(columns), out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out intervalAngles);
                 if (centerRow.Length == 0)
                 {
                     op.SetFailure("计算旋转中心失败");
@@ -305,6 +321,23 @@ namespace IModule.FDLPT.Vision
                 return op;
             }
             return op;
+        }
+
+        private void WriteInterpolationToFile(IInterpolation xInterp, string filename)
+        {
+            var _x = (double[])xInterp.GetType().GetField("_x", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
+            var _c0 = (double[])xInterp.GetType().GetField("_c0", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
+            var _c1 = (double[])xInterp.GetType().GetField("_c1", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
+            var _c2 = (double[])xInterp.GetType().GetField("_c2", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
+            var _c3 = (double[])xInterp.GetType().GetField("_c3", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
+
+            HOperatorSet.CreateDict(out var dictHandle);
+            HOperatorSet.SetDictTuple(dictHandle, "x", new HTuple(_x));
+            HOperatorSet.SetDictTuple(dictHandle, "c0", new HTuple(_c0));
+            HOperatorSet.SetDictTuple(dictHandle, "c1", new HTuple(_c1));
+            HOperatorSet.SetDictTuple(dictHandle, "c2", new HTuple(_c2));
+            HOperatorSet.SetDictTuple(dictHandle, "c3", new HTuple(_c3));
+            HOperatorSet.WriteDict(dictHandle, filename, null, null);
         }
     }
 }

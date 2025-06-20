@@ -13,6 +13,7 @@ using Master.Core.Module;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -139,6 +140,15 @@ namespace IModule.FDLPT.ViewModel
                     return;
                 }
 
+                //下发参数，打开光源
+                var tag = plc.GetTagInfoByGroup("Calib").FirstOrDefault();
+                var task1 = plc.WriteAsync(tag.Members[4].TT, startAngle);
+                var task2 = plc.WriteAsync(tag.Members[5].TT, endAngle);
+                var task3 = motion.SwitchLight(2); //1:上相机光源  2:下相机光源  3:上下相机光源 0:光源
+                var task4 = plc.WriteAsync(tag.Members[7].TT, 2); //1:九点标定  2:旋转中心标定 0:清零由PLC完成 -1:九点标定异常
+
+                await Task.WhenAll(task1, task2, task3, task4);
+
                 LogManager.GetInstance().Log(ELogType.Debug, 
                     $"开始旋转中心标定数据采集，角度范围：{startAngle} -> {endAngle}，间隔：{intervalAngle}");
 
@@ -148,15 +158,25 @@ namespace IModule.FDLPT.ViewModel
                 // 计算采集点数量
                 int pointCount = (int)Math.Ceiling((endAngle - startAngle) / intervalAngle) + 1;
 
-                for (index = 0; index < pointCount && !cts.Token.IsCancellationRequested; index++)
+                for (index = 1; index <= pointCount && !cts.Token.IsCancellationRequested; index++)
                 {
                     try
                     {
-                        // 计算当前角度
-                        double currentAngle = startAngle + index * intervalAngle;
-
-                        // TODO: 控制转台旋转到指定角度
-                        await Task.Delay(500, cts.Token); // 等待转台到位
+                        plc.Write(tag.Members[8].TT, index);
+                        Task read = Task.Run(async () =>
+                        {
+                            while (plc.Read<float>(tag.Members[9].TT).GetValue() != (float)index)
+                            {
+                                await Task.Delay(300);
+                            }
+                        });
+                        Task time = Task.Delay(1000 * 10);
+                        var taskFinish = await Task.WhenAny(read, time);
+                        if (taskFinish == time)
+                        {
+                            LogManager.GetInstance().LogError($"轴{index}位置运动失败");
+                            return;
+                        }
 
                         // 采集图像点和位置数据
                         var pointRC = CaptureImagePoint(CurrentRotateCalibrationData.CameraId);
@@ -168,7 +188,7 @@ namespace IModule.FDLPT.ViewModel
                         // 创建新的标定点
                         var point = new CalibrationPoint
                         {
-                            Index = index + 1,
+                            Index = index,
                             CaptureTime = DateTime.Now,
                             PointRC = pointRC,
                             PointXY = pointXY
@@ -182,7 +202,7 @@ namespace IModule.FDLPT.ViewModel
                         }, System.Windows.Threading.DispatcherPriority.Normal, cts.Token);
 
                         LogManager.GetInstance().Log(ELogType.Debug,
-                            $"采集第 {index + 1}/{pointCount} 个点，角度：{currentAngle:F2}°");
+                            $"采集第 {index}/{pointCount} 个点，角度：{pointXY.R:F2}°");
                     }
                     catch (OperationCanceledException)
                     {
@@ -192,7 +212,7 @@ namespace IModule.FDLPT.ViewModel
                     catch (Exception ex)
                     {
                         LogManager.GetInstance().Log(ELogType.Error,
-                            $"采集第 {index + 1} 个点失败: {ex.Message}");
+                            $"采集第 {index} 个点失败: {ex.Message}");
                         if (!cts.Token.IsCancellationRequested)
                         {
                             throw;
@@ -213,6 +233,10 @@ namespace IModule.FDLPT.ViewModel
             {
                 MessageBox.Show($"采集数据失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"采集数据失败: {ex.Message}\n{ex.StackTrace}");
+            }
+            finally
+            {
+                await motion.SwitchLight(0);
             }
         }
 
@@ -258,14 +282,19 @@ namespace IModule.FDLPT.ViewModel
                 // 准备标定数据
                 var rows = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointRC.Row).ToArray();
                 var columns = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointRC.Column).ToArray();
+                var angles = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointXY.R).ToArray();
 
-                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalRotateCenter(rows, columns, out HTuple radius, out HTuple distances, out HTuple angles);
+                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalRotateCenter(rows, columns, angles, out HTuple radius, out HTuple distances, out HTuple intervalAngles);
                 if (!op.IsSuccess)
                 {
                     IPlatformService.Default.ShowToastMessage("中心点计算失败");
                     return;
                 }
+                //判断旋转方向
+                CurrentRotateCalibrationData.RotateDirection = intervalAngles.ToDArr()[0] > 0 ? 1 : -1;
+                //旋转中心
                 CurrentRotateCalibrationData.CenterPoint = op.Content;
+                //计算标定板上旋转中心
                 foreach (var item in Enum.GetValues<TableId>())
                 {
                     var param = _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == CameraId.Camera4);
@@ -277,13 +306,14 @@ namespace IModule.FDLPT.ViewModel
                 CurrentRotateCalibrationData.CenterPointInMotion = new HPointXY(qx, qy);
                 Radius = radius.D;
                 Distances = distances.DArr;
-                Angles = angles.DArr;
+                Angles = intervalAngles.DArr;
                 //计算比例
                 var rates = new List<double?>();
                 for (int i = 1; i < CurrentRotateCalibrationData.CalibrationPoints.Count; i++)
                 {
                     rates.Add((CurrentRotateCalibrationData.CalibrationPoints[i].PointXY.R - CurrentRotateCalibrationData.CalibrationPoints[i - 1].PointXY.R) / Angles[i-1]); 
                 }
+                //计算角度、角度比例平均值
                 CurrentRotateCalibrationData.Angle = Angles.Average();
                 CurrentRotateCalibrationData.AngleRate = rates.Average();
 

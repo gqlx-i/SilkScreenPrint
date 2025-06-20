@@ -62,9 +62,9 @@ namespace IModule.FDLPT.ViewModel
             _window.Title = title;
             ContentView = SingletonRegistry.GetView<T>();
             //窗口打开前执行
-            if (ContentView.DataContext is IHandle handle)
+            if (ContentView.DataContext is ILoad handle)
             {
-                handle.Load();
+                handle.PreLoad();
             }
             _window.Topmost = true;
             _window.Show();
@@ -141,14 +141,14 @@ namespace IModule.FDLPT.ViewModel
             ICustomWindow view = SingletonRegistry.GetView<T>();
             _window.Width = _width * (int)view.Size;
             _window.Height = _height * (int)view.Size;
+            _window.Title = view.Title;
             //窗口居中
             CenterToScreenFix();
-            _window.Title = view.Title;
             ContentView = (UserControl)view;
             //窗口打开前执行
-            if (ContentView.DataContext is IHandle handle)
+            if (ContentView.DataContext is ILoad handle)
             {
-                handle.Load();
+                handle.PreLoad();
             }
             _window.Topmost = true;
             _window.Show();
@@ -163,10 +163,6 @@ namespace IModule.FDLPT.ViewModel
         public void HideWindow()
         {
             _window.Hide();
-            if (ContentView.DataContext is IHandle handle)
-            {
-                handle.Unload();
-            }
         }
 
         /// <summary>

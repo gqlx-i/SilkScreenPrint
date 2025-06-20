@@ -16,7 +16,7 @@ using System.Timers;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class IOViewModel : ObservableRecipient, IHandle
+    public partial class IOViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private List<LabelDataBase> _output = new List<LabelDataBase>();
@@ -142,10 +142,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
+            timer.Stop();
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             timer = new System.Timers.Timer();
             timer.Elapsed += Timer_Elapsed;
@@ -209,11 +210,6 @@ namespace IModule.FDLPT.ViewModel
             {
 
             }
-        }
-
-        public void Unload()
-        {
-            timer.Stop();
         }
     }
 }

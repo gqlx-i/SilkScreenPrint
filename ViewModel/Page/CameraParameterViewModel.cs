@@ -27,7 +27,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [ObservableProperty]
         List<ValueBox<double>> exposureValueList = new();
         [ObservableProperty]
-        List<CameraParam> cameraParmList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
+        List<CameraParam> cameraParamList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
 
         [ObservableProperty]
         bool? isShowCorssLine = false;
@@ -149,22 +149,23 @@ namespace IModule.FDLPT.ViewModel.Page
                 return;
             }
 
-            _service.CameraParamList[SelectedCameraParmID].ExposureDefault = CameraParmList[SelectedCameraParmID].ExposureDefault;
-            _service.CameraParamList[SelectedCameraParmID].AcquisitionFrameRate = CameraParmList[SelectedCameraParmID].AcquisitionFrameRate;
-            _service.CameraParamList[SelectedCameraParmID].AnalogGain = CameraParmList[SelectedCameraParmID].AnalogGain;
-            _service.CameraParamList[SelectedCameraParmID].ReverseX = CameraParmList[SelectedCameraParmID].ReverseX;
-            _service.CameraParamList[SelectedCameraParmID].ReverseY = CameraParmList[SelectedCameraParmID].ReverseY;
-            _service.CameraParamList[SelectedCameraParmID].TriggerDelay = CameraParmList[SelectedCameraParmID].TriggerDelay;
-            _service.CameraParamList[SelectedCameraParmID].Height = CameraParmList[SelectedCameraParmID].Height;
-            _service.CameraParamList[SelectedCameraParmID].LineRate = CameraParmList[SelectedCameraParmID].LineRate;
+            _service.CameraParamList[SelectedCameraParmID].ExposureDefault = CameraParamList[SelectedCameraParmID].ExposureDefault;
+            _service.CameraParamList[SelectedCameraParmID].AcquisitionFrameRate = CameraParamList[SelectedCameraParmID].AcquisitionFrameRate;
+            _service.CameraParamList[SelectedCameraParmID].AnalogGain = CameraParamList[SelectedCameraParmID].AnalogGain;
+            _service.CameraParamList[SelectedCameraParmID].ReverseX = CameraParamList[SelectedCameraParmID].ReverseX;
+            _service.CameraParamList[SelectedCameraParmID].ReverseY = CameraParamList[SelectedCameraParmID].ReverseY;
+            _service.CameraParamList[SelectedCameraParmID].RotateAngle = CameraParamList[SelectedCameraParmID].RotateAngle;
+            _service.CameraParamList[SelectedCameraParmID].TriggerDelay = CameraParamList[SelectedCameraParmID].TriggerDelay;
+            _service.CameraParamList[SelectedCameraParmID].Height = CameraParamList[SelectedCameraParmID].Height;
+            _service.CameraParamList[SelectedCameraParmID].LineRate = CameraParamList[SelectedCameraParmID].LineRate;
             _service.CameraParamList[SelectedCameraParmID].ExposureList = ExposureValueList.Select(i => i.Value).ToList();
-            _service.CameraParamList[SelectedCameraParmID].PreDivider = CameraParmList[SelectedCameraParmID].PreDivider;
-            _service.CameraParamList[SelectedCameraParmID].Multiplier = CameraParmList[SelectedCameraParmID].Multiplier;
-            _service.CameraParamList[SelectedCameraParmID].PostDivider = CameraParmList[SelectedCameraParmID].PostDivider;
+            _service.CameraParamList[SelectedCameraParmID].PreDivider = CameraParamList[SelectedCameraParmID].PreDivider;
+            _service.CameraParamList[SelectedCameraParmID].Multiplier = CameraParamList[SelectedCameraParmID].Multiplier;
+            _service.CameraParamList[SelectedCameraParmID].PostDivider = CameraParamList[SelectedCameraParmID].PostDivider;
 
             //更新数据
             await SqlSugarHelper.DB.Storageable(_service.CameraParamList[SelectedCameraParmID]).ExecuteCommandAsync();//新版才支持
-                                                                                                                                  //将参数设置到相机中
+            //将参数设置到相机中
             if (_service.Cameras?[SelectedCameraParmID].IsConnected == true)
             {
                 var currentCameraParam = _service.CameraParamList[SelectedCameraParmID];
@@ -270,19 +271,20 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         void ReLoadCameraParam()
         {
-            for (int i = 0; i < CameraParmList.Count; i++)
+            for (int i = 0; i < CameraParamList.Count; i++)
             {
-                CameraParmList[i].ExposureDefault = _service.CameraParamList[i].ExposureDefault;
-                CameraParmList[i].AcquisitionFrameRate = _service.CameraParamList[i].AcquisitionFrameRate;
-                CameraParmList[i].AnalogGain = _service.CameraParamList[i].AnalogGain;
-                CameraParmList[i].ReverseX = _service.CameraParamList[i].ReverseX;
-                CameraParmList[i].ReverseY = _service.CameraParamList[i].ReverseY;
-                CameraParmList[i].TriggerDelay = _service.CameraParamList[i].TriggerDelay;
-                CameraParmList[i].ExposureList = _service.CameraParamList[i].ExposureList;
+                CameraParamList[i].ExposureDefault = _service.CameraParamList[i].ExposureDefault;
+                CameraParamList[i].AcquisitionFrameRate = _service.CameraParamList[i].AcquisitionFrameRate;
+                CameraParamList[i].AnalogGain = _service.CameraParamList[i].AnalogGain;
+                CameraParamList[i].ReverseX = _service.CameraParamList[i].ReverseX;
+                CameraParamList[i].ReverseY = _service.CameraParamList[i].ReverseY;
+                CameraParamList[i].RotateAngle = _service.CameraParamList[i].RotateAngle;
+                CameraParamList[i].TriggerDelay = _service.CameraParamList[i].TriggerDelay;
+                CameraParamList[i].ExposureList = _service.CameraParamList[i].ExposureList;
             }
             for (int i = 0; i < ExposureValueList.Count; i++)
             {
-                ExposureValueList[i].Value = CameraParmList[SelectedCameraParmID].ExposureList[i];
+                ExposureValueList[i].Value = CameraParamList[SelectedCameraParmID].ExposureList[i];
             }
 
 

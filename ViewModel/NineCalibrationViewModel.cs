@@ -13,6 +13,7 @@ using Master.ProtocolHub;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -116,6 +117,17 @@ namespace IModule.FDLPT.ViewModel
                     return;
                 }
 
+                //下发参数，打开光源
+                var tag = plc.GetTagInfoByGroup("Calib").FirstOrDefault();
+                var task1 = plc.WriteAsync(tag.Members[0].TT, CurrentNineCalibrationData.StartX);
+                var task2 = plc.WriteAsync(tag.Members[1].TT, CurrentNineCalibrationData.EndX);
+                var task3 = plc.WriteAsync(tag.Members[2].TT, CurrentNineCalibrationData.StartY);
+                var task4 = plc.WriteAsync(tag.Members[3].TT, CurrentNineCalibrationData.EndY);
+                var task5 = motion.SwitchLight(2); //1:上相机光源  2:下相机光源  3:上下相机光源 0:光源
+                var task6 = plc.WriteAsync(tag.Members[7].TT, 1); //1:九点标定  2:旋转中心标定 0:清零由PLC完成 -1:九点标定异常
+
+                await Task.WhenAll(task1, task2, task3, task4, task5, task6);
+
                 //清除已有点
                 CurrentNineCalibrationData.ClearCalData();
 
@@ -141,9 +153,21 @@ namespace IModule.FDLPT.ViewModel
 
                             //double x = CurrentNineCalibrationData.StartX + i * CurrentNineCalibrationData.IntervalX;
                             //double y = CurrentNineCalibrationData.StartY + j * CurrentNineCalibrationData.IntervalY;
-
-                            // TODO: 移动到指定位置
-                            await Task.Delay(500, cts.Token); // 等待移动完成，添加取消令牌
+                            plc.Write(tag.Members[8].TT, index);
+                            Task read = Task.Run(async () =>
+                            {
+                                while (plc.Read<float>(tag.Members[9].TT).GetValue() != (float)index)
+                                {
+                                    await Task.Delay(300);
+                                }
+                            });
+                            Task time = Task.Delay(1000 * 10);
+                            var taskFinish = await Task.WhenAny(read, time);
+                            if (taskFinish == time)
+                            {
+                                LogManager.GetInstance().LogError($"轴{index}位置运动失败");
+                                return;
+                            }
 
                             // 获取图像点和物理坐标
                             var pointRC = CaptureImagePoint(CurrentNineCalibrationData.CameraId);
@@ -208,6 +232,10 @@ namespace IModule.FDLPT.ViewModel
                 MessageBox.Show($"采集失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"采集失败: {ex.Message}");
             }
+            finally
+            {
+                await motion.SwitchLight(0);
+            }
         }
         [RelayCommand]
         public void StopCapture()
@@ -251,16 +279,16 @@ namespace IModule.FDLPT.ViewModel
                 // 准备标定数据
                 // 准备标定数据
                 var pixelRows = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => (double)p.PointRC.Row)
+                    .Select(p => (double)p.PointRC.Row!)
                     .ToArray();
                 var pixelColumns = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => (double)p.PointRC.Column)
+                    .Select(p => (double)p.PointRC.Column!)
                     .ToArray();
                 var xs = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => (double)p.PointXY.X)
+                    .Select(p => (double)p.PointXY.X!)
                     .ToArray();
                 var ys = CurrentNineCalibrationData.CalibrationPoints
-                    .Select(p => (double)p.PointXY.Y)
+                    .Select(p => (double)p.PointXY.Y!)
                     .ToArray();
 
                 foreach (var item in Enum.GetValues<TableId>())
@@ -268,7 +296,7 @@ namespace IModule.FDLPT.ViewModel
                     // 1. 计算单应性矩阵
                     var res = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateHomMat2D(xs, ys, pixelRows, pixelColumns,
                         _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].HCamParam,
-                        _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o=>o.CameraId == CameraId.Camera4).HPose);
+                        _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o=>o.CameraId == CameraId.Camera4)!.HPose!);
                     if (!res.IsSuccess)
                     {
                         MessageBox.Show($"计算HomMat2D矩阵失败: {res.Message}");
@@ -462,7 +490,7 @@ namespace IModule.FDLPT.ViewModel
             var x = motion.GetCurrentPositionAsync((int)EAxisName.PrintX);
             var y = motion.GetCurrentPositionAsync((int)EAxisName.PrintY);
 
-            Task.WaitAll(x, y);
+            await Task.WhenAll(x, y);
 
             return new HPointXY
             {

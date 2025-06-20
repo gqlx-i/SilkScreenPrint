@@ -60,8 +60,8 @@
                         <RowDefinition/>
                         <RowDefinition/>
                     </Grid.RowDefinitions>
-                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="下刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeDownPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="起刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeUpPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="起刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeDownPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="收刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeUpPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
                 </Grid>
             </GroupBox>
             <GroupBox Header="加减速控制参数" Background="White" Style="{StaticResource BaseStyle}" Width="800" Height="200">

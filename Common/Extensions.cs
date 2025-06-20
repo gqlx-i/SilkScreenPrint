@@ -1429,7 +1429,7 @@ namespace IModule.FDLPT.Common
             IPlatformService.Default.ShowToastMessage(message + "操作成功");
         }
 
-        public static OperateResult<T> Read<T>(this T obj, string file) where T : class, new()
+        public static OperateResult<T> Read<T>(this T obj, string file) where T : List<List<LabelDataBase>>
         {
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
@@ -1480,7 +1480,7 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// 保存数据
         /// </summary>
-        public static OperateResult Write<T>(this T obj, string file) where T : new()
+        public static OperateResult Write<T>(this T obj, string file) where T : List<List<LabelDataBase>>
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;

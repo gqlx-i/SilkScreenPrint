@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class BeltParameterViewModel : ObservableRecipient, IHandle
+    public partial class BeltParameterViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private BeltParameter _beltParameter;
@@ -95,14 +95,9 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             ReadParameterFromPLC();
-        }
-
-        public void Unload()
-        {
-            //throw new NotImplementedException();
         }
     }
 }

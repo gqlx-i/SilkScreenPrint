@@ -7,22 +7,19 @@
              xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
              mc:Ignorable="d" 
              d:DesignHeight="45" d:DesignWidth="80">
-    <local:Product.Resources>
-        <convert:ValueOpertionConverter x:Key="ValueOpertionConverter"/>
-    </local:Product.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition/>
             <RowDefinition/>
             <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
-        <Line Grid.Row="0" X1="0" Y1="0" X2="{Binding ActualWidth,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=Grid}}" Y2="0" VerticalAlignment="Center" HorizontalAlignment="Center" Stroke="Black" StrokeThickness="4"/>
-        <Line Grid.Row="1" X1="0" Y1="0" X2="{Binding ActualWidth,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=Grid}}" Y2="0" VerticalAlignment="Center" HorizontalAlignment="Center" Stroke="Black" StrokeThickness="4"/>
+        <Line Grid.Row="0" X1="0" Y1="0" X2="70" Y2="0" VerticalAlignment="Center" HorizontalAlignment="Center" Stroke="Black" StrokeThickness="4"/>
+        <Line Grid.Row="1" X1="0" Y1="0" X2="70" Y2="0" VerticalAlignment="Center" HorizontalAlignment="Center" Stroke="Black" StrokeThickness="4"/>
         <TextBlock x:Name="pos" Grid.Row="2" HorizontalAlignment="Center"/>
         
         <!--产品-->
-        <Rectangle x:Name="infoR_status" Grid.Row="0" Width="{Binding ActualWidth,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=Grid},Converter={StaticResource ValueOpertionConverter},ConverterParameter=10}" Height="30"/>
-        <Rectangle x:Name="infoL_status" Grid.Row="1" Width="{Binding ActualWidth,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=Grid},Converter={StaticResource ValueOpertionConverter},ConverterParameter=10}" Height="30"/>
+        <Rectangle x:Name="infoR_status" Grid.Row="0" Width="60" Height="27"/>
+        <Rectangle x:Name="infoL_status" Grid.Row="1" Width="60" Height="27"/>
         
         <!--Info-->
         <TextBlock x:Name="infoR_id" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Height="15" Background="Transparent"/>

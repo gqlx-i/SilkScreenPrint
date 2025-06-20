@@ -115,14 +115,16 @@
                         <TextBlock Grid.Column="0" Text="台盘选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource TableId}}" SelectedItem="{Binding SelectedTableId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
                     </Grid>-->
+                <StackPanel>
                     <UniformGrid Columns="2" DataContext="{Binding CurrentRotateCalibrationData}">
                         <TextBlock Text="StartAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
                         <TextBox Text="{Binding StartAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
                         <TextBlock Text="EndAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
                         <TextBox Text="{Binding EndAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="IntervalAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding IntervalAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                        <!--<TextBlock Text="IntervalAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                        <TextBox Text="{Binding IntervalAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>-->
                     </UniformGrid>
+                </StackPanel>
                 <!--</StackPanel>-->
             </GroupBox>
             <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">

@@ -3,6 +3,7 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
 using Master.Core;
 using Master.Core.Module;
+using Master.ProtocolHub.Core.Device;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WpfApp2;
 
 namespace IModule.FDLPT.PLC
 {
@@ -52,14 +54,17 @@ namespace IModule.FDLPT.PLC
         public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
         public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
 
-        public PLCBase()
+        public PLCBase(bool IsNeedParsea = true)
         {
-            PLCHashTable = new Dictionary<string, List<PlcTag>>();
-            BitDescriptionHashTable = new Dictionary<string, List<string>>();
-            //解析PLC文件
-            ParsePLCFile();
-            //解析位描述文件
-            ParseDescriptionFile();
+            if (IsNeedParsea)
+            {
+                PLCHashTable = new Dictionary<string, List<PlcTag>>();
+                BitDescriptionHashTable = new Dictionary<string, List<string>>();
+                //解析PLC文件
+                ParsePLCFile();
+                //解析位描述文件
+                ParseDescriptionFile();
+            }
         }
 
         /// <summary>
@@ -80,7 +85,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型</typeparam>
         /// <param name="address">地址</param>
         /// <returns>包含读取结果的泛型操作结果</returns>
-        public abstract OperateResult<T> Read<T>(string address, int priority = 1);
+        public abstract OperateResult<T> Read<T>(string address);
 
         /// <summary>
         /// 异步读取指定地址的数据
@@ -88,7 +93,25 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">要读取的数据类型</typeparam>
         /// <param name="address">地址</param>
         /// <returns>包含读取结果的泛型操作结果的异步任务</returns>
-        public abstract Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1);
+        public abstract Task<OperateResult<T>> ReadAsync<T>(string address);
+
+        /// <summary>
+        /// 读取指定地址的数据
+        /// </summary>
+        /// <typeparam name="T">要读取的数据类型</typeparam>
+        /// <param name="address">地址</param>
+        /// <param name="length">长度</param>
+        /// <returns>包含读取结果的泛型操作结果</returns>
+        public abstract OperateResult<T[]> ReadArray<T>(string address, ushort length);
+
+        /// <summary>
+        /// 异步读取指定地址的数据
+        /// </summary>
+        /// <typeparam name="T">要读取的数据类型</typeparam>
+        /// <param name="address">地址</param>
+        /// <param name="length">长度</param>
+        /// <returns>包含读取结果的泛型操作结果的异步任务</returns>
+        public abstract Task<OperateResult<T[]>> ReadArrayAsync<T>(string address, ushort length);
 
         /// <summary>
         /// 写入数据到指定地址
@@ -97,7 +120,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="value">要写入的值</param>
         /// <returns>操作结果</returns>
-        public abstract OperateResult Write<T>(string address, T value, int priority = 1);
+        public abstract OperateResult Write<T>(string address, T value);
 
         /// <summary>
         /// 异步写入数据到指定地址
@@ -106,7 +129,25 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="value">要写入的值</param>
         /// <returns>操作结果的异步任务</returns>
-        public abstract Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1);
+        public abstract Task<OperateResult> WriteAsync<T>(string address, T value);
+
+        /// <summary>
+        /// 写入数据到指定地址
+        /// </summary>
+        /// <typeparam name="T">要写入的数据类型</typeparam>
+        /// <param name="address">地址</param>
+        /// <param name="value">要写入的值集合</param>
+        /// <returns>操作结果</returns>
+        public abstract OperateResult WriteArray<T>(string address, T[] value);
+
+        /// <summary>
+        /// 异步写入数据到指定地址
+        /// </summary>
+        /// <typeparam name="T">要写入的数据类型</typeparam>
+        /// <param name="address">地址</param>
+        /// <param name="value">要写入的值集合</param>
+        /// <returns>操作结果的异步任务</returns>
+        public abstract Task<OperateResult> WriteArrayAsync<T>(string address, T[] value);
 
         public void ParseDescriptionFile()
         {

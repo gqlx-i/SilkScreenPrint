@@ -19,7 +19,7 @@ using Axis = LiveChartsCore.SkiaSharpView.Axis;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class ProductionStatisticsViewModel : ObservableRecipient, IHandle
+    public partial class ProductionStatisticsViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private ISeries[] _series;
@@ -30,7 +30,6 @@ namespace IModule.FDLPT.ViewModel
 
         [ObservableProperty]
         private StatisticsSetting _statisticsSetting;
-        private bool _isInsert = false;
 
         /// <summary>
         /// 筛选日期
@@ -125,12 +124,7 @@ namespace IModule.FDLPT.ViewModel
                     SeparatorsPaint = new SolidColorPaint(SKColors.LightSlateGray) { StrokeThickness = 2 }
                 }
             };
-            StatisticsSetting = SqlSugarHelper.DB.Queryable<StatisticsSetting>().Single();
-            if (StatisticsSetting == null)
-            {
-                StatisticsSetting = new StatisticsSetting();
-                _isInsert = true;
-            }
+            StatisticsSetting = SqlSugarHelper.DB.Queryable<StatisticsSetting>().Single() ?? new StatisticsSetting();
         }
 
         /// <summary>
@@ -236,15 +230,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void SaveParam()
         {
-            if (_isInsert)
-            {
-                SqlSugarHelper.DB.Insertable<StatisticsSetting>(StatisticsSetting).ExecuteCommand();
-                _isInsert = false;
-            }
-            else
-            {
-                SqlSugarHelper.DB.Updateable<StatisticsSetting>(StatisticsSetting).ExecuteCommand();
-            }
+            SqlSugarHelper.DB.Storageable<StatisticsSetting>(StatisticsSetting).ExecuteCommand();
         }
         /// <summary>
         /// 退出
@@ -255,15 +241,12 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             Date = DateTime.Now.Date;   
             FilterCurDateAll();
         }
 
-        public void Unload()
-        {
-            //throw new NotImplementedException();
-        }
+
     }
 }

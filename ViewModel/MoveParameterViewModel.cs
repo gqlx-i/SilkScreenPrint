@@ -11,12 +11,12 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class MoveParameterViewModel : ObservableRecipient, IHandle
+    public partial class MoveParameterViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private MoveParameter _moveParameter;
         private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
-        public void Load()
+        public void PreLoad()
         {
             try
             {
@@ -78,11 +78,6 @@ namespace IModule.FDLPT.ViewModel
             {
 
             }
-        }
-
-        public void Unload()
-        {
-            
         }
 
         public MoveParameterViewModel()

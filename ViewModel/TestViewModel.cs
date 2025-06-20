@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class TestViewModel : ObservableRecipient, IHandle
+    public partial class TestViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
         private Dictionary<string, List<PlcTag>> _data;
@@ -29,10 +29,11 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
+            IPlatformService.Default.GetSingleton<OPC>().Unsubscribe("test111");
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void Load()
+        public void PreLoad()
         {
             SubscribeModel model = new SubscribeModel("test111", "ns=3;i=1008");
             IPlatformService.Default.GetSingleton<OPC>().Subscribe(model);
@@ -47,9 +48,6 @@ namespace IModule.FDLPT.ViewModel
             }
         }
 
-        public void Unload()
-        {
-            IPlatformService.Default.GetSingleton<OPC>().Unsubscribe("test111");
-        }
+
     }
 }
