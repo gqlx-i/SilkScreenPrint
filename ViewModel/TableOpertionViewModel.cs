@@ -5,6 +5,7 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
@@ -47,7 +48,15 @@ namespace IModule.FDLPT.ViewModel
         /// <param name="pos"></param>
         public void OnTableInfoChanged(object sender, string pos)
         {
-            _pos = Enum.Parse<TableId>(pos);
+            if (int.TryParse(pos, out int _))
+            {
+                _pos = Enum.GetValues<TableId>().FirstOrDefault(o => o.GetDescription() == pos);
+            }
+            else
+            {
+                _pos = Enum.Parse<TableId>(pos);
+                pos = _pos.GetDescription();
+            }
             TableParameter = SqlSugarHelper.DB.Queryable<TableParameter>().Where(o => o.Id == _pos).Single() ?? new TableParameter();
             TableParameter.Id = _pos;
 

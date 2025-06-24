@@ -12,6 +12,8 @@ using Master.Core.Module;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OpenTK.Audio.OpenAL;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using static MVSDK_Net.IMVDefine;
@@ -222,7 +224,6 @@ namespace IModule.FDLPT.ViewModel.Page
             {
                 WeakReferenceMessenger.Default.Send(pos.ToString(), "TableClick");
             }
-            
         }
         /// <summary>
         /// 日志窗口

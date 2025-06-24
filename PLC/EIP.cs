@@ -27,6 +27,8 @@ namespace IModule.FDLPT.PLC
         Task ReConnect = null;
         public int OperationId { get; private set; } = 0;
         public int VisionId { get; private set; } = 0;
+
+        private int _priority = 1;
         /// <summary>
         /// 心跳检测订阅对象
         /// </summary>
@@ -110,9 +112,9 @@ namespace IModule.FDLPT.PLC
             return op;
         }
 
-        public async override Task<OperateResult> ConnectServer()
+        public override OperateResult ConnectServer()
         {
-            return await Task.Run(() =>
+            return Task.Run(() =>
             {
                 OperateResult op = new OperateResult();
                 op.IsSuccess = true;
@@ -133,7 +135,7 @@ namespace IModule.FDLPT.PLC
 
                 HeartbeatSubscribe = Observable.Interval(TimeSpan.FromSeconds(3)).Do(_ => CheckConnection()).Subscribe();
                 return op;
-            });
+            }).GetAwaiter().GetResult();
         }
 
         private void CheckConnection()
@@ -153,7 +155,7 @@ namespace IModule.FDLPT.PLC
                         while (!CancellationTokenSource.Token.IsCancellationRequested)
                         {
                             HeartbeatSubscribe?.Dispose();
-                            var op = await ConnectServer();
+                            var op = ConnectServer();
                             if (!op.IsSuccess)
                             {
                                 LogManager.GetInstance().LogError(op.Message);
@@ -177,14 +179,14 @@ namespace IModule.FDLPT.PLC
         /// </summary>
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="tagName">标签名</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns></returns>
-        public override OperateResult<T> Read<T>(string tagName, int priority = 1)
+        public override OperateResult<T> Read<T>(string tagName)
         {
 
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 // 获取数据类型
@@ -244,13 +246,13 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="tagName">标签名</param>
         /// <param name="elementCount">数组长度</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns>数组数据T[elementCount]</returns>
-        public OperateResult<T[]> ReadArray<T>(string tagName, ushort elementCount, int priority = 1) where T : struct
+        public OperateResult<T[]> ReadArray<T>(string tagName, ushort elementCount) where T : struct
         {
             OperateResult<T[]> op = new OperateResult<T[]>();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 // 获取数据类型
@@ -293,13 +295,13 @@ namespace IModule.FDLPT.PLC
         /// <param name="tagName">标签名</param>
         /// <param name="maxLength">字符串长度</param>
         /// <param name="codingName">编码方式</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns></returns>
-        public OperateResult<string> ReadString(string tagName, int maxLength = 20, EncodingName codingName = EncodingName.ASCII, int priority = 1)
+        public OperateResult<string> ReadString(string tagName, int maxLength = 20)
         {
             OperateResult<string> op = new OperateResult<string>();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 // 获取数据类型
@@ -318,7 +320,7 @@ namespace IModule.FDLPT.PLC
                 if (result >= 0)
                 {
                     // 转换数据
-                    op.Content = Encoding.GetEncoding(codingName.ToString()).GetString(dest);
+                    op.Content = Encoding.GetEncoding(Encoding.ASCII.ToString()).GetString(dest);
                     return op;
                 }
                 else
@@ -340,13 +342,13 @@ namespace IModule.FDLPT.PLC
         /// <param name="elementCount">数组长度</param>
         /// <param name="maxLength">单个字符串长度</param>
         /// <param name="codingName">编码方式</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns>数组数据string[elementCount]</returns>
-        public OperateResult<string[]> ReadStringArray(string tagName, ushort elementCount, int maxLength = 20, EncodingName codingName = EncodingName.ASCII, int priority = 1)
+        public OperateResult<string[]> ReadStringArray(string tagName, ushort elementCount, int maxLength = 20)
         {
             OperateResult<string[]> op = new OperateResult<string[]>();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 // 获取数据类型
@@ -366,7 +368,7 @@ namespace IModule.FDLPT.PLC
                     if (result >= 0)
                     {
                         // 转换数据
-                        op.Content[i] = Encoding.GetEncoding(codingName.ToString()).GetString(dest);
+                        op.Content[i] = Encoding.GetEncoding(Encoding.ASCII.ToString()).GetString(dest);
                     }
                     else
                     {
@@ -387,13 +389,13 @@ namespace IModule.FDLPT.PLC
         /// 读取数据
         /// </summary>
         /// <param name="tagName">标签名</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns></returns>
-        public OperateResult<List<LabelDataBase>> ReadStruct(string tagName, int priority = 1)
+        public OperateResult<List<LabelDataBase>> ReadStruct(string tagName, int _priority = 1)
         {
             OperateResult<List<LabelDataBase>> op = new OperateResult<List<LabelDataBase>>();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 tagTagReadDataBase[] dataBases = new tagTagReadDataBase[1];
@@ -562,13 +564,13 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">类型</typeparam>
         /// <param name="tagName">标签名</param>
         /// <param name="value">数据</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns>返回写入结果</returns>
-        public override OperateResult Write<T>(string tagName, T value, int priority = 1)
+        public override OperateResult Write<T>(string tagName, T value)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 // 获取数据类型
@@ -597,13 +599,13 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">类型</typeparam>
         /// <param name="tagName">标签名</param>
         /// <param name="arr">数组</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns>返回写入结果</returns>
-        public OperateResult WriteArray<T>(string tagName, T[] arr, int priority = 1) where T : struct
+        public OperateResult WriteArray<T>(string tagName, T[] arr) where T : struct
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 ushort elementCount = (ushort)arr.Length;
@@ -632,13 +634,13 @@ namespace IModule.FDLPT.PLC
         /// <param name="value">数据</param>
         /// <param name="valueLength">字符串长度</param>
         /// <param name="codingName">编码方式</param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns>返回写入结果</returns>
-        public OperateResult WriteString(string tagName, string value, int? valueLength = null, EncodingName codingName = EncodingName.ASCII, int priority = 1)
+        public OperateResult WriteString(string tagName, string value, int? valueLength = null)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             if (!CheckLength(value, valueLength))
             {
                 op.SetFailure("字符串长度超出");
@@ -648,7 +650,7 @@ namespace IModule.FDLPT.PLC
             {
                 // 获取数据类型
                 TAG_TYPE tagType = GetType<string>();
-                var d = Encoding.GetEncoding(codingName.ToString()).GetBytes(value);
+                var d = Encoding.GetEncoding(Encoding.ASCII.ToString()).GetBytes(value);
                 byte[] source = d;
                 int dataLength = d.Length;
                 ERROR_NO errorNo = (ERROR_NO)EipWriteTag(id, tagName, (int)tagType, source, dataLength);
@@ -670,13 +672,13 @@ namespace IModule.FDLPT.PLC
         /// <param name="value">数组</param>
         /// <param name="valueLength"></param>
         /// <param name="codingName"></param>
-        /// <param name="priority">优先级(0:优先,1次之。默认为1)</param>
+        /// <param name="_priority">优先级(0:优先,1次之。默认为1)</param>
         /// <returns>返回写入结果</returns>
-        public OperateResult WriteStringArray(string tagName, string[] value, int? valueLength = null, EncodingName codingName = EncodingName.ASCII, int priority = 1)
+        public OperateResult WriteStringArray(string tagName, string[] value, int? valueLength = null)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
-            int id = priority == 0 ? VisionId : OperationId;
+            int id = _priority == 0 ? VisionId : OperationId;
             try
             {
                 ushort elementCount = (ushort)value.Length;
@@ -689,7 +691,7 @@ namespace IModule.FDLPT.PLC
                         op.SetFailure("字符串长度超出");
                         return op;
                     }
-                    var d = Encoding.GetEncoding(codingName.ToString()).GetBytes(value[i]);
+                    var d = Encoding.GetEncoding(Encoding.ASCII.ToString()).GetBytes(value[i]);
                     byte[] source = d;
                     int dataLength = value[i].Length;
                     ERROR_NO errorNo = (ERROR_NO)EipWriteTag(id, tagName, (int)tagType, source, dataLength, nPos:i);
@@ -791,14 +793,14 @@ namespace IModule.FDLPT.PLC
             throw new ArgumentException("Unsupported type");
         }
 
-        public override Task<OperateResult<T>> ReadAsync<T>(string address, int priority = 1)
+        public override Task<OperateResult<T>> ReadAsync<T>(string address)
         {
-            return Task.Run(() => Read<T>(address, priority));
+            return Task.Run(() => Read<T>(address));
         }
 
-        public override Task<OperateResult> WriteAsync<T>(string address, T value, int priority = 1)
+        public override Task<OperateResult> WriteAsync<T>(string address, T value)
         {
-            return Task.Run(() => Write<T>(address, value, priority));
+            return Task.Run(() => Write<T>(address, value));
         }
 
         //多个标签一块读取测试
@@ -1015,5 +1017,25 @@ namespace IModule.FDLPT.PLC
         public static extern int EipReadTagListRaw(int instanceID, int nNumOfTags, tagTagReadDataBase[] pTagList, ref tagTagRetValue pdest);
         [DllImport("EipTagSimple.dll", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
         public static extern ERROR_NO EipWriteTagListRaw(int instanceID, int nNumOfTags, tagTagWriteDataBase[] pTagWritenData);
+
+        public override OperateResult<T[]> ReadArray<T>(string address, ushort length)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override Task<OperateResult<T[]>> ReadArrayAsync<T>(string address, ushort length)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override OperateResult WriteArray<T>(string address, T[] value)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override Task<OperateResult> WriteArrayAsync<T>(string address, T[] value)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

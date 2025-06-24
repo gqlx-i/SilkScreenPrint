@@ -18,7 +18,7 @@ namespace IModule.FDLPT.PLC
     /// <summary>
     /// PLC基类，提供PLC通信的基本功能和接口实现
     /// </summary>
-    public abstract class PLCBase : IPLC
+    public abstract class PLCBase : IPLCOperation, IPLCInfo
     {
         /// <summary>
         /// 设备名
@@ -54,9 +54,9 @@ namespace IModule.FDLPT.PLC
         public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
         public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
 
-        public PLCBase(bool IsNeedParsea = true)
+        public PLCBase(bool isNeedParse = true)
         {
-            if (IsNeedParsea)
+            if (isNeedParse)
             {
                 PLCHashTable = new Dictionary<string, List<PlcTag>>();
                 BitDescriptionHashTable = new Dictionary<string, List<string>>();

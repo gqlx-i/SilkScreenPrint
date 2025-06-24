@@ -8,17 +8,8 @@ using Master.Core;
 
 namespace IModule.FDLPT.PLC
 {
-    public interface IPLC
+    public interface IPLCOperation
     {
-        public string PLCName { get; set; }
-        public Lazy<string> RemoteIPAddr { get; set; }
-        public Lazy<int> Port { get; set; }
-        /// <summary>
-        /// 设备状态改变后触发事件
-        /// </summary>
-        public event Action<string, MachineConnectStatus>? ConnectStatusChanged;
-        public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
-        public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
         public OperateResult ConnectServer();
         public OperateResult ConnectClose();
         public OperateResult<T> Read<T>(string address);
@@ -29,7 +20,5 @@ namespace IModule.FDLPT.PLC
         public Task<OperateResult> WriteAsync<T>(string address, T value);
         public OperateResult WriteArray<T>(string address, T[] value);
         public Task<OperateResult> WriteArrayAsync<T>(string address, T[] value);
-        public List<PlcTag> GetTagInfoByGroup(string group);
-        public PlcTag GetTagInfoByTag(string tag);
     }
 }

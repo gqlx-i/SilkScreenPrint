@@ -54,7 +54,7 @@ namespace IModule.FDLPT.ViewModel
                 cellInfo.ProductRight.Status = (EProductStatus)Random.Shared.Next(4);
                 if (i < 2)
                 {
-                    cellInfo.Pos = $"CV{i+1}";
+                    cellInfo.Pos = $"CV{i+2}";
                     InBeltProductInfo.Insert(0, cellInfo);
                 }
                 else if (i > 1 && i < 6)
@@ -64,7 +64,7 @@ namespace IModule.FDLPT.ViewModel
                 }
                 else
                 {
-                    cellInfo.Pos = $"CV{i - 3}";
+                    cellInfo.Pos = $"CV{i - 2}";
                     OutBeltProductInfo.Insert(0, cellInfo);
                 }        
             }
@@ -111,7 +111,8 @@ namespace IModule.FDLPT.ViewModel
                 {
                     for (int k = 0; k < TableProductInfo.Count; k++)
                     {
-                        TableProductInfo[k].Pos = "X";
+                        TableProductInfo[k].Pos = (k + 1).ToString();
+                        //TableProductInfo[k].Pos = "X";
                     }
                     return;
                 }
