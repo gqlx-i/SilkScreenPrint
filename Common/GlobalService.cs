@@ -85,7 +85,7 @@ namespace IModule.FDLPT.Common
         {
             SystemConfig = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
             CameraParamList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
-            PrintParamSet = SqlSugarHelper.DB.Queryable<PrintParamSet>().Includes(o => o.PrintOffsetList.OrderBy(o => o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
+            PrintParamSet = SqlSugarHelper.DB.Queryable<PrintParamSet>().First();//.Includes(o => o.PrintOffsetList.OrderBy(o => o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
             CurrentProduct = SqlSugarHelper.DB.Queryable<ProductPrimaryParam>()
                .Includes(x => x.VisionParams.OrderBy(y => y.ParamID).ToList())
                .Includes(x => x.ProductParams.OrderBy(y => y.ParamID).ToList())

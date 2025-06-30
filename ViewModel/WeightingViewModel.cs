@@ -134,7 +134,7 @@ namespace IModule.FDLPT.ViewModel
         #endregion
 
         Timer _timer;
-        OPC _plc;
+        IPLCOperation _plc;
         private int _step = 0;
 
         public WeightingViewModel()
@@ -142,7 +142,7 @@ namespace IModule.FDLPT.ViewModel
             _timer = new Timer();
             _timer.Interval = 1000 * 1;
             _timer.Elapsed += _timer_Elapsed;
-            _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
 
             WeightStatus = new List<LabelData<bool>>();
             WeightStatus.Add(new LabelData<bool>("WeightHome1", false) { Description = "称重1原点" });

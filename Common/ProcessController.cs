@@ -20,7 +20,7 @@ namespace IModule.FDLPT.Common
     {
         private readonly GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
         private readonly MotionController _motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
-        private readonly ModbusTcp _plc = IPlatformService.Default.GetSingleton<ModbusTcp>();
+        private readonly IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         private readonly VisionHelper _vision = IPlatformService.Default.GetSingleton<VisionHelper>();
         private readonly ManualResetEventSlim _pauseEvent = new ManualResetEventSlim(true);
         private readonly AutoResetEvent _autoEvent = new AutoResetEvent(true);

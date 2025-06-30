@@ -120,7 +120,7 @@
             </TabItem>
             <TabItem Header="调试">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Background="LightGray">
-                    <Button Command="{Binding SwitchDebugModeCommand}" Height="80" Width="80">
+                    <Button Command="{Binding SwitchDebugModeCommand}" IsEnabled="False" Height="80" Width="80">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">

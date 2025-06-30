@@ -24,20 +24,20 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void fun()
         {
-            Data = IPlatformService.Default.GetSingleton<OPC>().PLCHashTable;
+            //Data = IPlatformService.Default.GetSingleton<IPLCOperation>().PLCHashTable;
         }
         [RelayCommand]
         public void Exit()
         {
-            IPlatformService.Default.GetSingleton<OPC>().Unsubscribe("test111");
+            //IPlatformService.Default.GetSingleton<IPLCOperation>().Unsubscribe("test111");
             HelperWindowModel.GetInstance().HideWindow();
         }
 
         public void PreLoad()
         {
-            SubscribeModel model = new SubscribeModel("test111", "ns=3;i=1008");
-            IPlatformService.Default.GetSingleton<OPC>().Subscribe(model);
-            IPlatformService.Default.GetSingleton<OPC>().ValueChanged += ValueChanged;
+            //SubscribeModel model = new SubscribeModel("test111", "ns=3;i=1008");
+            //IPlatformService.Default.GetSingleton<IPLCOperation>().Subscribe(model);
+            //IPlatformService.Default.GetSingleton<IPLCOperation>().ValueChanged += ValueChanged;
         }
 
         private void ValueChanged(string name, object value, DateTime timestamp, Opc.Ua.StatusCode status)

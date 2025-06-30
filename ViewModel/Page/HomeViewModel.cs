@@ -11,7 +11,11 @@ using Master.Core.Camera;
 using Master.Core.Module;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NPOI.HPSF;
+using Opc.Ua;
 using OpenTK.Audio.OpenAL;
+using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
@@ -31,8 +35,9 @@ namespace IModule.FDLPT.ViewModel.Page
 
         GlobalService _service;
         AlarmManager _alarmManager;
-        OPC _plc;
-        public HomeViewModel(GlobalService service, AlarmManager alarmManager, OPC plc)
+        IPLCOperation _plc;
+
+        public HomeViewModel(GlobalService service, AlarmManager alarmManager, IPLCOperation plc)
         {
             IPlatformService.Default.ModuleActionsRegister(0, OnModuleSwitched, OnInit, OnRelease);
             ProcessController _processController = IPlatformService.Default.GetSingleton<ProcessController>();
@@ -48,8 +53,7 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             if (isSwitch)
             {
-                var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-                IsDebugMode = _plc.Read<bool>(tag.Members[12].TT).GetValue() != true;
+                IsDebugMode = _plc.Read<bool>(PLCLabel.System_Status_Debugging).GetValue() != true;
             }
         }
 
@@ -63,15 +67,12 @@ namespace IModule.FDLPT.ViewModel.Page
             //初始化
             LogManager.GetInstance().Log(ELogType.Operation, "模块初始化");
             //初始化相机
-            progress.Report(ISplashInfo.CreateInstance(30, "相机加载"));
+            progress.Report(ISplashInfo.CreateInstance(60, "相机加载"));
             InitialCameras();
             //PLC连接
-            progress.Report(ISplashInfo.CreateInstance(60, "PLC加载")); 
+            progress.Report(ISplashInfo.CreateInstance(90, "PLC加载")); 
             _plc.ConnectStatusChanged += MachineStatuChanged;
             _plc.ConnectServer();
-            progress.Report(ISplashInfo.CreateInstance(90, "视觉通讯加载")); 
-            IPlatformService.Default.GetSingleton<ModbusTcp>().ConnectStatusChanged += MachineStatuChanged;
-            IPlatformService.Default.GetSingleton<ModbusTcp>().ConnectServer();
 
             LogManager.GetInstance();
         }
@@ -82,13 +83,18 @@ namespace IModule.FDLPT.ViewModel.Page
             LogManager.GetInstance().Log(ELogType.Operation, "模块释放");
             cts.Cancel();
             cts.Dispose();
+            
             _alarmManager.AlarmOccur -= AlarmOccur;
             _alarmManager.AlarmHandled -= AlarmHandled;
+            
             _service.Cameras.ForEach(o => o.Close());
+            
             _plc.ConnectClose();
 
             //关闭单例窗口
             HelperWindowModel.GetInstance().CloseWindow();
+
+           
         }
 
         /// <summary>
@@ -253,10 +259,9 @@ namespace IModule.FDLPT.ViewModel.Page
         /// 复位机台
         /// </summary>
         [RelayCommand]
-        public void ResetMachine()
+        public async void ResetMachine()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[1].TT, true).Check("复位");
+            await _plc.WriteAsync<bool>(PLCLabel.System_Issue_MachineReset, true);
         }
         /// <summary>
         /// 切换调试模式
@@ -264,7 +269,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         public void SwitchDebugMode()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
+            var tag = new PlcTag();
             _plc.Write<bool>(tag.Members[12].TT, IsDebugMode).Check("切换调试模式");
             IsDebugMode = !IsDebugMode;
         }

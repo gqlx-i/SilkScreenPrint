@@ -3,6 +3,7 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
+using Master.Core;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using System.Collections;
@@ -13,12 +14,12 @@ namespace IModule.FDLPT.Alarm
 {
     public class AlarmManager : IAlarm
     {
-        OPC _plc;
-        public AlarmManager(OPC plc)
+        IPLCOperation _plc;
+        public AlarmManager(IPLCOperation plc)
         {
             _plc = plc;
-            AlarmLabel = _plc.GetTagInfoByGroup("Alarm").FirstOrDefault();
-
+            _alarmLabels = [ PLCLabel.Align_Alarm_XBit, PLCLabel.Print_Alarm_XBit, PLCLabel.SheetIn_Alarm_XBit,
+                PLCLabel.SheetOut_Alarm_XBit, PLCLabel.System_Alarm_XBit, PLCLabel.Turntable_Alarm_XBit ];
             //初始化Alarms,大小=报警标签数量 * 报警数据长度（位）
             Alarms = new List<bool>();
             if (!CommonInfo.Demo)
@@ -32,7 +33,7 @@ namespace IModule.FDLPT.Alarm
         /// <summary>
         /// 报警地址标签
         /// </summary>
-        public PlcTag AlarmLabel;
+        private string[] _alarmLabels;
         /// <summary>
         /// 报警变化事件
         /// </summary>
@@ -119,12 +120,29 @@ namespace IModule.FDLPT.Alarm
                 {
                     try
                     {
-                        //读取报警信息
-                        var op = _plc.ReadArray<bool>(AlarmLabel?.TT);
-                        //ushort[]转化位每一位报警
-                        if (op.IsSuccess)
+                        var tasks = new List<Task<OperateResult<bool>>>();
+                        foreach (var label in _alarmLabels)
                         {
-                            Alarms = op.Content.ToList();
+                            //读取报警信息
+                            var task = _plc.ReadAsync<bool>(label);
+                            tasks.Add(task);
+                        }
+                        await Task.WhenAll(tasks);
+                        foreach (var task in tasks)
+                        {
+                            try
+                            {
+                                if (!task.Result.IsSuccess)
+                                {
+                                    LogManager.GetInstance().LogError($"读取失败{task.Exception}");
+                                    continue;
+                                }
+                                UpdateAlarms();
+                            }
+                            catch (Exception ex)
+                            {
+                                LogManager.GetInstance().LogError($"读取失败{ex.Message}");
+                            }
                         }
                     }
                     catch (Exception ex)
@@ -138,11 +156,14 @@ namespace IModule.FDLPT.Alarm
             await refresh;
          }
 
+        public void UpdateAlarms()
+        {
+
+        }
+
         public void ClearAlarm()
         {
-            var _plc = IPlatformService.Default.GetSingleton<OPC>();
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<double>(tag.Members[0].TT, 1);
+            CurAlarms.Clear();
         }
 
         /// <summary>
@@ -152,7 +173,7 @@ namespace IModule.FDLPT.Alarm
         /// <returns></returns>
         public string GetAlarmInfo(int index)
         {
-            return AlarmLabel.Members[index].Description;
+            return "";
         }
     }
 }

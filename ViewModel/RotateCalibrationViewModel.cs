@@ -47,7 +47,7 @@ namespace IModule.FDLPT.ViewModel
         #endregion
 
         public HWindow HWindow { get; set; }
-        OPC plc;
+        IPLCOperation plc;
         int index;
         MotionController motion;
 
@@ -57,7 +57,7 @@ namespace IModule.FDLPT.ViewModel
         {
             // 初始化当前标定数据
             CurrentRotateCalibrationData = _service.CameraCalibrationData.CamToRotateCalibration;
-            plc = IPlatformService.Default.GetSingleton<OPC>();
+            plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
         }
         #region Method
@@ -141,7 +141,7 @@ namespace IModule.FDLPT.ViewModel
                 }
 
                 //下发参数，打开光源
-                var tag = plc.GetTagInfoByGroup("Calib").FirstOrDefault();
+                var tag = new PlcTag();
                 var task1 = plc.WriteAsync(tag.Members[4].TT, startAngle);
                 var task2 = plc.WriteAsync(tag.Members[5].TT, endAngle);
                 var task3 = motion.SwitchLight(2); //1:上相机光源  2:下相机光源  3:上下相机光源 0:光源

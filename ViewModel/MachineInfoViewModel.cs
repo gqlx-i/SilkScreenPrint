@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using Master.Core.Module;
 using System;
@@ -13,12 +14,12 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class MachineInfoViewModel : ObservableRecipient
     {
-        private OPC _plc;
+        private IPLCOperation _plc;
         Timer _timer;
 
         public MachineInfoViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             _timer = new Timer();
             _timer.Elapsed += _timer_Elapsed;
             _timer.Interval = 1000 * 1;
@@ -59,8 +60,8 @@ namespace IModule.FDLPT.ViewModel
             //刷新参数
             try
             {
-                var tag = _plc.GetTagInfoByGroup("Display").FirstOrDefault();
-                float[] datas = ((OPC)_plc).ReadArray<float>(tag.TT).GetValue();
+                var tag = new PlcTag();
+                float[] datas = _plc.Read<float>(tag.TT, 10).GetValue();
                 if (datas == null)
                 {
                     return;

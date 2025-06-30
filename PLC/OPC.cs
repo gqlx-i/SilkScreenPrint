@@ -326,7 +326,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="nodeId">节点</param>
         /// <returns></returns>
-        public override OperateResult<T[]> ReadArray<T>(string nodeId, ushort length = 0) => Read<T[]>(nodeId);
+        public override OperateResult<T[]> Read<T>(string nodeId, ushort length = 0) => Read<T[]>(nodeId);
 
         /// <summary>
         /// 异步数据读取
@@ -334,7 +334,7 @@ namespace IModule.FDLPT.PLC
         /// <typeparam name="T">数据类型</typeparam>
         /// <param name="nodeId">节点</param>
         /// <returns></returns>
-        public override async Task<OperateResult<T[]>> ReadArrayAsync<T>(string nodeId, ushort length = 0) => await ReadAsync<T[]>(nodeId);
+        public override async Task<OperateResult<T[]>> ReadAsync<T>(string nodeId, ushort length = 0) => await ReadAsync<T[]>(nodeId);
 
         /// <summary>
         /// 数据写入
@@ -423,7 +423,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
         /// <param name="value">写入的目标值</param>
         /// <returns></returns>
-        public override OperateResult WriteArray<T>(string nodeId, T[] value) => Write<T[]>(nodeId, value);
+        public override OperateResult Write<T>(string nodeId, T[] value) => Write<T[]>(nodeId, value);
 
         /// <summary>
         /// 异步数据写入
@@ -432,7 +432,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="nodeId">节点地址类似："ns=2;s=通道 1.设备 2.tag1"</param>
         /// <param name="value">写入的目标值</param>
         /// <returns></returns>
-        public override async Task<OperateResult> WriteArrayAsync<T>(string nodeId, T[] value) => await WriteAsync<T[]>(nodeId, value);
+        public override async Task<OperateResult> WriteAsync<T>(string nodeId, T[] value) => await WriteAsync<T[]>(nodeId, value);
 
 
         /// <summary>

@@ -17,12 +17,12 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private List<LabelDataBase> _runTimeList;
 
-        private OPC _plc;
+        private IPLCOperation _plc;
         Timer _timer;
 
         public RunTimeViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             _timer = new Timer();
             _timer.Elapsed += _timer_Elapsed;
             _timer.Interval = 1000 * 1;
@@ -59,8 +59,8 @@ namespace IModule.FDLPT.ViewModel
             //刷新参数
             try
             {
-                var tag = _plc.GetTagInfoByGroup("Display").FirstOrDefault();
-                float[] datas = ((OPC)_plc).ReadArray<float>(tag.TT).GetValue();
+                var tag = new PlcTag();
+                float[] datas = _plc.Read<float>(tag.TT, 1).GetValue();
                 if (datas == null)
                 {
                     return;

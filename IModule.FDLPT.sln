@@ -5,6 +5,8 @@ VisualStudioVersion = 17.13.35806.99
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IModule.FDLPT", "IModule.FDLPT.csproj", "{15AD23AF-82D9-43C6-1E84-33CE68B2D1FC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleApp1", "..\ConsoleApp1\ConsoleApp1.csproj", "{26B247C6-A1DE-4C30-A828-4528674CB92F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -15,6 +17,10 @@ Global
 		{15AD23AF-82D9-43C6-1E84-33CE68B2D1FC}.Debug|x64.Build.0 = Debug|x64
 		{15AD23AF-82D9-43C6-1E84-33CE68B2D1FC}.Release|x64.ActiveCfg = Release|x64
 		{15AD23AF-82D9-43C6-1E84-33CE68B2D1FC}.Release|x64.Build.0 = Release|x64
+		{26B247C6-A1DE-4C30-A828-4528674CB92F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{26B247C6-A1DE-4C30-A828-4528674CB92F}.Debug|x64.Build.0 = Debug|Any CPU
+		{26B247C6-A1DE-4C30-A828-4528674CB92F}.Release|x64.ActiveCfg = Release|Any CPU
+		{26B247C6-A1DE-4C30-A828-4528674CB92F}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

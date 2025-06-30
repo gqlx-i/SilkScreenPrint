@@ -21,7 +21,7 @@ namespace IModule.FDLPT.ViewModel
         private List<ObjectSelect<string>> _pLCDataItems;
 
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
-        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
+        private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         private System.Timers.Timer _timer;
 
         public PLCDataInteractionViewModel()
@@ -65,10 +65,10 @@ namespace IModule.FDLPT.ViewModel
             List<PlcTag> plcTags = new List<PlcTag>();
             foreach (var group in groups)
             {
-                foreach (var tag in _plc.GetTagInfoByGroup(group))
-                {
-                    plcTags.Add(tag);
-                }
+                //foreach (var tag in _plc.GetTagInfoByGroup(group))
+                //{
+                //    plcTags.Add(tag);
+                //}
             }
             int tagIndex = -1;
             int memberIndex = 0;
@@ -104,7 +104,7 @@ namespace IModule.FDLPT.ViewModel
                     {
                         memberIndex = j+1; // 跳过不需要的项
                     }
-                    PLCDatas[i].Data[j].Address = plcTags[tagIndex].Members[memberIndex].TT; 
+                    //PLCDatas[i].Data[j].Address = plcTags[tagIndex].Members[memberIndex].TT; 
                 }
             }
 
@@ -242,7 +242,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void WriteAllToPLC()
         {
-            if (!_plc.IsConnected)
+            if (!((IPLCInfo)_plc).IsConnected)
             {
                 IPlatformService.Default.ShowAlertMessage("PLC未连接", AlertMessageType.Info);
                 return;
@@ -283,7 +283,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ReadAllFromPLC()
         {
-            if (!_plc.IsConnected)
+            if (!((IPLCInfo)_plc).IsConnected)
             {
                 IPlatformService.Default.ShowAlertMessage("PLC未连接", AlertMessageType.Info);
                 return;
@@ -337,7 +337,7 @@ namespace IModule.FDLPT.ViewModel
 
         private void _timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
         {
-            if (!_plc.IsConnected)
+            if (!((IPLCInfo)_plc).IsConnected)
             {
                 return;
             }

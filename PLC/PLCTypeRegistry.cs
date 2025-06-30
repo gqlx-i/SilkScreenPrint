@@ -199,12 +199,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = ((ITypeOperations<T>)ops).Read(address);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"读取失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -217,12 +212,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = await ((ITypeOperations<T>)ops).ReadAsync(address);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"读取失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -235,12 +225,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = ((ITypeOperations<T>)ops).ReadArray(address, length);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"读取失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -253,12 +238,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = await ((ITypeOperations<T>)ops).ReadArrayAsync(address, length);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"读取失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -271,12 +251,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = ((ITypeOperations<T>)ops).Write(address, value);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"写入失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -289,12 +264,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = ((ITypeOperations<T>)ops).WriteArray(address, value);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"写入失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -307,12 +277,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = await ((ITypeOperations<T>)ops).WriteAsync(address, value);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"写入失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;
@@ -325,12 +290,7 @@ namespace WpfApp2
             if (_typeOperations.TryGetValue(typeof(T), out var ops))
             {
                 var ret = await ((ITypeOperations<T>)ops).WriteArrayAsync(address, value);
-                if (!ret.IsSuccess)
-                {
-                    op.SetFailure($"写入失败{ret.Message}");
-                    return op;
-                }
-                return op;
+                return ret;
             }
             op.SetFailure($"不支持类型{typeof(T)}");
             return op;

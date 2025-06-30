@@ -18,12 +18,12 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private bool _isNeedProduct = true;
 
-        private OPC _plc;
+        private IPLCOperation _plc;
         Timer _timer;
 
         public QuickOperationViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         }
 
         /// <summary>
@@ -32,8 +32,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ReplaceScraperInkBlade()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[2].TT, true).Check("更换刮墨刀");
+            _plc.Write<bool>(PLCLabel.Print_Issue_ChangeSqueegeeInk, true).Check("更换刮墨刀");
         }
         /// <summary>
         /// 夹紧丝网
@@ -41,8 +40,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ClampingWireMesh()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[3].TT, true).Check("夹紧丝网");
+            _plc.Write<bool>(PLCLabel.Print_Issue_ClampScreen, true).Check("夹紧丝网");
         }
         /// <summary>
         /// 转台转动
@@ -50,8 +48,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public  void TurntableAction()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[4].TT, true).Check("转台转动");
+            _plc.Write<bool>(PLCLabel.Turntable_Issue_Start, true).Check("转台转动");
         }
         /// <summary>
         /// 复位刮墨刀
@@ -59,8 +56,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ResetScraperInkBlade()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[5].TT, true).Check("复位刮墨刀");
+            _plc.Write<bool>(PLCLabel.Print_Issue_SqueegeeInkReturn, true).Check("复位刮墨刀");
         }
         /// <summary>
         /// 更换丝网
@@ -68,8 +64,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ReplaceWireMesh()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[6].TT, true).Check("更换丝网");
+            _plc.Write<bool>(PLCLabel.Print_Issue_ChangeScreen, true).Check("更换丝网");
         }
         /// <summary>
         /// 进片状态
@@ -77,8 +72,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void NoNeedProduct()
         {
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            _plc.Write<bool>(tag.Members[7].TT, IsNeedProduct).Check("进片状态切换");
+            _plc.Write<bool>(PLCLabel.System_Issue_NoSheet, IsNeedProduct).Check("进片状态切换");
             IsNeedProduct = !IsNeedProduct;
             //GlobalService.PLC.Write();
         }
@@ -86,8 +80,7 @@ namespace IModule.FDLPT.ViewModel
         public void Load()
         {
             //刷新参数
-            var tag = _plc.GetTagInfoByGroup("Operation").FirstOrDefault();
-            IsNeedProduct = _plc.Read<bool>(tag.Members[7].TT).GetValue() != true;
+            IsNeedProduct = _plc.Read<bool>(PLCLabel.System_Issue_NoSheet).GetValue();
             //_timer = new Timer();
             //_timer.Elapsed += _timer_Elapsed;
             //_timer.Interval = 1000 * 2;

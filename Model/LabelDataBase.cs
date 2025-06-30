@@ -78,7 +78,7 @@ namespace IModule.FDLPT.Model
 
     public class PLCDataInteractionModel<T> : LabelData<T>
     {
-        OPC _plc;
+        IPLCOperation _plc;
 
         private T _remoteData;
         public T RemoteData
@@ -100,7 +100,7 @@ namespace IModule.FDLPT.Model
         {
             Data = data;
             RemoteData = dataRemote;
-            _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         }
 
         public override void Read(object param)

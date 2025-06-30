@@ -21,6 +21,7 @@ using System.ComponentModel.DataAnnotations;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.DBModel;
 using System.Windows;
+using Master.ProtocolHub.Core;
 
 namespace IModule.FDLPT.Common
 {

@@ -94,8 +94,44 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 //HelperWindowModel.GetInstance().Show<TestView>("12", ECustomWindowSize.L);
                 //HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
 
-                LogManager.GetInstance().Log(ELogType.Info, "123131");
+                var plc = IPlatformService.Default.GetSingleton<IPLCOperation, CIP>();
+                //test obj = new test()
+                //{
+                //    InDis = [1, 2, 3, 4],
+                //    StopDis = [5, 6, 7, 8],
+                //    InV = 9f,
+                //    InAcc = 10f,
+                //    InDec = 11f,
+                //    OutV = 12f,
+                //    OutAcc = 13f,
+                //    OutDec = 14f,
+                //    Break = [15, 16, 17, 18],
+                //    Threshold = [19, 20, 21, 22],
+                //    BD = 23,
+                //    SD = 24,
+                //    Photo = [25, 26, 27, 28],
+                //    APaper = 29f
+                //};
 
+
+                //Stopwatch sw = Stopwatch.StartNew();
+                //var op = await plc.ReadStructAsync<test>("转台.台面参数");
+                //Debug.WriteLine(sw.ElapsedMilliseconds);
+                //sw.Restart();
+                //var op1 = await plc.ReadAsync<float>("转台.台面参数.进片减速度");
+                //Debug.WriteLine(sw.ElapsedMilliseconds);
+                //sw.Restart();
+                //var op2 = await plc.WriteAsync<float>("转台.台面参数.进片减速度", 123);
+                //Debug.WriteLine(sw.ElapsedMilliseconds);
+                //sw.Restart();
+                //var op3 = await plc.WriteStructAsync<test>("转台.台面参数", obj);
+                //Debug.WriteLine(sw.ElapsedMilliseconds);
+
+                var x = await plc.ReadStructAsync<PositionHelper>("印刷.状态.印刷头");
+                var x1 = await plc.WriteStructAsync<PrintParamSet>("印刷.参数", new PrintParamSet());
+
+                //sw.Restart();
+                //Debug.WriteLine(op.IsFailure);
                 //Stopwatch sw = new Stopwatch();
                 //HImage image = new HImage(@"C:\Users\Lenovo\Desktop\69eaa03f5aca8b02468c40debb43c02.jpg");
                 //sw.Start();
@@ -112,7 +148,7 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
             {
 
             }
-            //var x = ((EIP)IPlatformService.Default.GetSingleton<OPC>()).ReadStruct("application__GVL10__STTest");
+            //var x = ((EIP)IPlatformService.Default.GetSingleton<IPLCOperation>()).ReadStruct("application__GVL10__STTest");
             //double[] y = ((LabelData<double[]>)x.Content[3]).Data;
             //HelperWindowModel.GetInstance().Show<BenchmarkTeachingView>("ass", ECustomWindowSize.L);
         }

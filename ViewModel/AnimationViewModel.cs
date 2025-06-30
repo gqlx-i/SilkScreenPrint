@@ -19,7 +19,7 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class AnimationViewModel : ObservableRecipient
     {
-        private OPC _plc;
+        private IPLCOperation _plc;
         private MoveParameter _moveParameter;
         Timer _timer;
         [ObservableProperty]
@@ -29,13 +29,13 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private List<ProductGroup> _outBeltProductInfo = new List<ProductGroup>();
         private int posNum = 8;
-        List<string> table = new List<string>() { "A", "B", "C", "D" };
+        List<string> table = new List<string>() { "1", "2", "3", "4" };
 
         [ObservableProperty]
         private double _value = 0;
         public AnimationViewModel()
         {
-            _plc = IPlatformService.Default.GetSingleton<OPC>();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             for (int i = 0; i < posNum; i++)
             {
                 //test
@@ -104,74 +104,75 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                //刷新参数
-                var tag = _plc.GetTagInfoByGroup("Display").FirstOrDefault();
-                float[] datas = ((OPC)_plc).ReadArray<float>(tag.TT).GetValue();
-                if (datas == null)
+                if (!((IPLCInfo)_plc).IsConnected)
                 {
                     for (int k = 0; k < TableProductInfo.Count; k++)
                     {
                         TableProductInfo[k].Pos = (k + 1).ToString();
-                        //TableProductInfo[k].Pos = "X";
                     }
                     return;
                 }
-                _moveParameter = SqlSugarHelper.DB.Queryable<MoveParameter>().Single();
-                if (_moveParameter != null && !_moveParameter.IsShowWaferId)
-                {
-                    InBeltProductInfo.ForEach(o =>
-                    {
-                        o.ProductLeft = new ProductItem();
-                        o.ProductRight = new ProductItem();
-                    });
-                    OutBeltProductInfo.ForEach(o =>
-                    {
-                        o.ProductLeft = new ProductItem();
-                        o.ProductRight = new ProductItem();
-                    });
-                    TableProductInfo.ForEach(o =>
-                    {
-                        o.ProductLeft = new ProductItem();
-                        o.ProductRight = new ProductItem();
-                    });
-                }
                 else
                 {
-                    int i = 0;
-                    int j = InBeltProductInfo.Count - 1;
-                    foreach (var item in InBeltProductInfo)
-                    {
-                        InBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
-                        InBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
-                    }
-                    j = OutBeltProductInfo.Count - 1;
-                    foreach (var item in OutBeltProductInfo)
-                    {
-                        OutBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
-                        OutBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
-                    }
-                    j = 0;
-                    foreach (var item in TableProductInfo)
-                    {
-                        TableProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
-                        TableProductInfo[j++].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
-                    }
+                    int id = 0;
+                    //foreach (var item in PLCLabel.TableLabels["进片位置"])
+                    //{
+                    //    var op = _plc.Read<bool>(item);
+                    //    if (op.IsSuccess && op.Content)
+                    //    {
+                    //        break;
+                    //    }
+                    //    id++;
+                    //}
+                    //for (int k = 0; k < TableProductInfo.Count; k++)
+                    //{
+                    //    TableProductInfo[k].Pos = table[(id + k) % table.Count];
+                    //}
                 }
-                int pos = (int)datas[16];
-                for (int k = 0; k < TableProductInfo.Count; k++)
-                {
-                    string label;
-                    if (pos == 0)
-                    {
-                        label = "X";
-                    }
-                    else
-                    {
-                        label = table[(pos + k - 1) % table.Count];
-                        //pos++;
-                    }
-                    TableProductInfo[k].Pos = label;
-                }
+                //刷新参数
+                //var tag = _plc.GetTagInfoByGroup("Display").FirstOrDefault();
+                //float[] datas = ((IPLCOperation)_plc).ReadArray<float>(tag.TT).GetValue();
+                //_moveParameter = SqlSugarHelper.DB.Queryable<MoveParameter>().Single();
+                //if (_moveParameter != null && !_moveParameter.IsShowWaferId)
+                //{
+                //    InBeltProductInfo.ForEach(o =>
+                //    {
+                //        o.ProductLeft = new ProductItem();
+                //        o.ProductRight = new ProductItem();
+                //    });
+                //    OutBeltProductInfo.ForEach(o =>
+                //    {
+                //        o.ProductLeft = new ProductItem();
+                //        o.ProductRight = new ProductItem();
+                //    });
+                //    TableProductInfo.ForEach(o =>
+                //    {
+                //        o.ProductLeft = new ProductItem();
+                //        o.ProductRight = new ProductItem();
+                //    });
+                //}
+                //else
+                //{
+                //    int i = 0;
+                //    int j = InBeltProductInfo.Count - 1;
+                //    foreach (var item in InBeltProductInfo)
+                //    {
+                //        InBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
+                //        InBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                //    }
+                //    j = OutBeltProductInfo.Count - 1;
+                //    foreach (var item in OutBeltProductInfo)
+                //    {
+                //        OutBeltProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
+                //        OutBeltProductInfo[j--].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                //    }
+                //    j = 0;
+                //    foreach (var item in TableProductInfo)
+                //    {
+                //        TableProductInfo[j].ProductLeft = new ProductItem() { Id = datas[i++].ToString() };
+                //        TableProductInfo[j++].ProductRight = new ProductItem() { Id = datas[i++].ToString() };
+                //    }
+                //}
             }
             catch (Exception ex)
             {

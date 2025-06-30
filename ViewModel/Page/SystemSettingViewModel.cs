@@ -47,7 +47,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [ObservableProperty]
         private bool _isArray;
 
-        private OPC _plc = ((OPC)IPlatformService.Default.GetSingleton<OPC>());
+        private IPLCOperation _plc = ((IPLCOperation)IPlatformService.Default.GetSingleton<IPLCOperation>());
         public SystemSettingViewModel()
         {
             IPlatformService.Default.ModuleActionsRegister(3, OnModuleSwitched, OnInit, OnRelease);
@@ -58,8 +58,8 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             if (isSwitch)
             {
-                var tag = _plc.GetTagInfoByGroup("System").FirstOrDefault();
-                var datas = _plc.ReadArray<float>(tag.TT).GetValue();
+                var tag = new PlcTag();
+                var datas = _plc.Read<float>(tag.TT, 10).GetValue();
                 if (datas != null)
                 {
                     _service.SystemConfig.PrintMachineType = (EPrintMachineType)datas[0];
@@ -260,7 +260,7 @@ namespace IModule.FDLPT.ViewModel.Page
 
         public void WriteParameterToPLC()
         {
-            var tag = _plc.GetTagInfoByGroup("System").FirstOrDefault();
+            var tag = new PlcTag();
             var datas = new float[tag.ElemenCount];
             datas[0] = (float)_service.SystemConfig.PrintMachineType;
             datas[1] = (float)_service.SystemConfig.TapeDirection;
@@ -300,7 +300,7 @@ namespace IModule.FDLPT.ViewModel.Page
             datas[35] = _service.SystemConfig.IsDisCharge ? 1 : 0;                     
             datas[36] = _service.SystemConfig.IsSizeDetect ? 1 : 0;
             datas[37] = _service.SystemConfig.IsTableMissCornerDetect ? 1 : 0;
-            _plc.WriteArray<float>(tag.TT, datas).Check("系统设置");
+            _plc.Write<float>(tag.TT, datas).Check("系统设置");
         }
 
         /// <summary>
@@ -346,14 +346,14 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         async Task PLCReadSymbolVal(string item)
         {
-            OPC plc = (OPC)IPlatformService.Default.GetSingleton<OPC>();
+            IPLCOperation plc = (IPLCOperation)IPlatformService.Default.GetSingleton<IPLCOperation>();
             try
             {
                 if (IsArray)
                 {
                     if (SelectedTypeIndex == 0)
                     {
-                        var op = plc.ReadArray<bool>(PLCLabel, ElementCount);
+                        var op = plc.Read<bool>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -361,7 +361,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 1)
                     {
-                        var op = plc.ReadArray<short>(PLCLabel, ElementCount);
+                        var op = plc.Read<short>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -369,7 +369,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 2)
                     {
-                        var op = plc.ReadArray<int>(PLCLabel, ElementCount);
+                        var op = plc.Read<int>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -377,7 +377,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 3)
                     {
-                        var op = plc.ReadArray<float>(PLCLabel, ElementCount);
+                        var op = plc.Read<float>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -385,7 +385,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 4)
                     {
-                        var op = plc.ReadArray<double>(PLCLabel, ElementCount);
+                        var op = plc.Read<double>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -393,7 +393,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 5)
                     {
-                        var op = plc.ReadArray<long>(PLCLabel, ElementCount);
+                        var op = plc.Read<long>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -401,7 +401,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else if (SelectedTypeIndex == 6)
                     {
-                        var op = plc.ReadArray<string>(PLCLabel, ElementCount);
+                        var op = plc.Read<string>(PLCLabel, ElementCount);
                         if (op.IsSuccess)
                         {
                             PLCValue = op.Content.ToJsonString();
@@ -479,7 +479,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         async Task PLCWriteSymbolVal(string item)
         {
-            OPC plc = (OPC)IPlatformService.Default.GetSingleton<OPC>();
+            IPLCOperation plc = (IPLCOperation)IPlatformService.Default.GetSingleton<IPLCOperation>();
             try
             {
                 if (IsArray)
@@ -487,43 +487,43 @@ namespace IModule.FDLPT.ViewModel.Page
                     if (SelectedTypeIndex == 0)
                     {
                         var arr = PLCValue.FromJSON<bool[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                     else if (SelectedTypeIndex == 1)
                     {
                         var arr = PLCValue.FromJSON<short[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                     else if (SelectedTypeIndex == 2)
                     {
                         var arr = PLCValue.FromJSON<int[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                     else if (SelectedTypeIndex == 3)
                     {
                         var arr = PLCValue.FromJSON<float[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                     else if (SelectedTypeIndex == 4)
                     {
                         var arr = PLCValue.FromJSON<double[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                     else if (SelectedTypeIndex == 5)
                     {
                         var arr = PLCValue.FromJSON<long[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                     else
                     {
                         var arr = PLCValue.FromJSON<string[]>();
-                        var res = plc.WriteArray(PLCLabel, arr);
+                        var res = plc.Write(PLCLabel, arr);
                         IPlatformService.Default.ShowToastMessage(res.IsSuccess.ToString());
                     }
                 }

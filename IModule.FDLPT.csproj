@@ -34,7 +34,9 @@
   <ItemGroup>
     <Compile Remove="Camera\DaHuaCamera.cs" />
     <Compile Remove="Class1.cs" />
+    <Compile Remove="PLC\CIPCompolet.cs" />
     <Compile Remove="PLC\EIP.cs" />
+    <Compile Remove="PLC\OPC.cs" />
   </ItemGroup>
 
   <ItemGroup>

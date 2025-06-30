@@ -161,7 +161,7 @@ namespace IModule.FDLPT.ViewModel
         private List<double> _speeds = [0.1, 1, 2, 5, 10];
         #endregion
 
-        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
+        private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         private System.Timers.Timer _timer;
         private MotionController _motion = (IPlatformService.Default.GetSingleton<IMotionController>()) as MotionController;
 
@@ -249,7 +249,7 @@ namespace IModule.FDLPT.ViewModel
             Thread.Sleep(200);
             
             //写入到PLC
-            var tag = _plc.GetTagInfoByGroup("Print").FirstOrDefault();
+            var tag = new PlcTag();
             int tableId = (int)SelectedTableId;
             int index = 14 + tableId;
             _plc.Write(tag.Members[index].TT, TableZero);
@@ -258,16 +258,16 @@ namespace IModule.FDLPT.ViewModel
             switch (SelectedTableId)
             {
                 case TableId.A:
-                    _printParam.SilkPrintHeight_A = TableZero;
+                    _printParam.SilkPrintHeight_A = (float)TableZero;
                     break;
                 case TableId.B:
-                    _printParam.SilkPrintHeight_B = TableZero;
+                    _printParam.SilkPrintHeight_B = (float)TableZero;
                     break;
                 case TableId.C:
-                    _printParam.SilkPrintHeight_C = TableZero;
+                    _printParam.SilkPrintHeight_C = (float)TableZero;
                     break;
                 case TableId.D:
-                    _printParam.SilkPrintHeight_D = TableZero;
+                    _printParam.SilkPrintHeight_D = (float)TableZero;
                     break;
             }
             SqlSugarHelper.DB.Storageable(_printParam).ExecuteCommand();
@@ -339,22 +339,22 @@ namespace IModule.FDLPT.ViewModel
             switch (num)
             {
                 case 1:
-                    PrintParam.StartPrintPos = AxisPrintActPos;
+                    PrintParam.StartPrintPos = (float)AxisPrintActPos;
                     break;
                 case 2:
-                    PrintParam.EndPrintPos = AxisPrintActPos;
+                    PrintParam.EndPrintPos = (float)AxisPrintActPos;
                     break;
                 case 3:
-                    PrintParam.ScraperTopHeight = AxisScraperActPos;
+                    PrintParam.ScraperTopHeight = (float)AxisScraperActPos;
                     break;
                 case 4:
-                    PrintParam.ScraperBottomHeight = AxisScraperActPos;
+                    PrintParam.ScraperBottomHeight = (float)AxisScraperActPos;
                     break;
                 case 5:
-                    PrintParam.InkBladeTopHeight = AxisInkActPos;
+                    PrintParam.InkBladeTopHeight = (float)AxisInkActPos;
                     break;
                 case 6:
-                    PrintParam.InkBladeBottomHeight = AxisInkActPos;
+                    PrintParam.InkBladeBottomHeight = (float)AxisInkActPos;
                     break;
                 default:
                     break;

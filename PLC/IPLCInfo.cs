@@ -22,14 +22,10 @@ namespace IModule.FDLPT.PLC
         /// PLC 端口
         /// </summary>
         public Lazy<int> Port { get; set; }
-        /// <summary>
-        /// 设备状态改变后触发事件
-        /// </summary>
-        public event Action<string, MachineConnectStatus>? ConnectStatusChanged;
 
-        public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
-        public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
-        public List<PlcTag> GetTagInfoByGroup(string group);
-        public PlcTag GetTagInfoByTag(string tag);
+        /// <summary>
+        /// 是否连接
+        /// </summary>
+        public bool IsConnected { get; set; }
     }
 }

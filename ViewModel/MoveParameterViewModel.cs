@@ -15,13 +15,13 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private MoveParameter _moveParameter;
-        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>();
+        private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         public void PreLoad()
         {
             try
             {
-                var tag = _plc.GetTagInfoByGroup("Move").FirstOrDefault();
-                var data = _plc.ReadArray<float>(tag.TT).GetValue();
+                var tag = new PlcTag();
+                var data = _plc.Read<float>(tag.TT, 10).GetValue();
                 if (data != null)
                 {
                     MoveParameter.InProductDistance = data[0];
@@ -94,7 +94,7 @@ namespace IModule.FDLPT.ViewModel
             SqlSugarHelper.DB.Storageable<MoveParameter>(MoveParameter).ExecuteCommand();
 
             //写入PLC
-            var tag = _plc.GetTagInfoByGroup("Move").FirstOrDefault();
+            var tag = new PlcTag();
             var datas = new float[tag.ElemenCount];
             datas[0] = (float)MoveParameter.InProductDistance;
             datas[1] = (float)MoveParameter.InProductSpeed;
@@ -144,7 +144,7 @@ namespace IModule.FDLPT.ViewModel
             datas[45] = (float)MoveParameter.AutoRollPaperDistance;
             datas[46] = (float)MoveParameter.AutoRollPaperTimes;
             datas[47] = (float)MoveParameter.AutoRollPaperInterval;
-            ((OPC)_plc).WriteArray<float>(tag.TT, datas).Check("运动参数");
+            _plc.Write<float>(tag.TT, datas).Check("运动参数");
         }
         /// <summary>
         /// 退出

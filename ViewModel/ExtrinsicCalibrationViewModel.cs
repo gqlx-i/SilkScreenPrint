@@ -77,7 +77,7 @@ namespace IModule.FDLPT.ViewModel
 
         public HWindow HWindow { get; set; }
         MotionController motion;
-        OPC plc;
+        IPLCOperation plc;
 
         //创建取消令牌
         private CancellationTokenSource cts = new CancellationTokenSource();
@@ -85,7 +85,7 @@ namespace IModule.FDLPT.ViewModel
         {
             //更新当前台盘外参
             OnSelectedTableIdChanged(SelectedTableId);
-            plc = IPlatformService.Default.GetSingleton<OPC>();
+            plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
 
             InitWorldPoint();
@@ -99,39 +99,49 @@ namespace IModule.FDLPT.ViewModel
             CommonInfo.WorldPoint[CameraId.Camera7] = new List<HPointXY>();
             CommonInfo.WorldPoint[CameraId.Camera9] = new List<HPointXY>();
             CommonInfo.WorldPoint[CameraId.Camera4] = new List<HPointXY>();
-            GenerateWorldPoint(CameraId.Camera1, -40.75, 74.75);
-            GenerateWorldPoint(CameraId.Camera3, 20.75, 74.75);
-            GenerateWorldPoint(CameraId.Camera7, -40.75, -54.75);
-            GenerateWorldPoint(CameraId.Camera9, 20.75, -54.75);
+            GenerateWorldPoint(CameraId.Camera1, -30.75, -64.75);
+            GenerateWorldPoint(CameraId.Camera3, -30.75, 64.75);
+            GenerateWorldPoint(CameraId.Camera7, 30.75, -64.75);
+            GenerateWorldPoint(CameraId.Camera9, 30.75, 64.75);
 
             //轮廓相机
             CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera1]);
             CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera3]);
-            GenerateWorldPoint(CameraId.Camera5, -10, 10);
+            GenerateWorldPoint(CameraId.Camera5, 0, 0);
             CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera7]);
             CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera9]);
 
             //下相机
-            GenerateWorldPoint(CameraId.Camera4, -154.1, -122.8, 3, direction:_service.SystemConfig.TapeDirection);
+            GenerateWorldPoint(CameraId.Camera4, -149.1, -117.8, 3, reverse:true);
             //Debug.WriteLine("!!!!!!!!!!!");
             //foreach (var item in CommonInfo.WorldPoint.Values)
             //{
             //    item.ForEach((o) => Debug.WriteLine($"{o.X},{o.Y}"));
             //}
         }
-        public void GenerateWorldPoint(CameraId id, double startX, double startY, int length = 5, double xInterval = 5, double yInterval = 5, ETapeDirection direction = ETapeDirection.RightInLeftOut)
+        public void GenerateWorldPoint(CameraId id, double centerX, double centerY, int length = 5, double xInterval = 5, double yInterval = 5, bool reverse = false)
         {
             //if (direction == ETapeDirection.LeftInRightOut)
             //{
             //    startX = Math.Abs(startX) - (length - 1) * xInterval;// 反向后需要找到左上角的点
             //}
-            for (int row = 0; row < length; row++)
+            int sign = reverse ? -1 : 1;
+
+            int div = (length - 1) / 2;
+            for (int row = -div; row <= div; row++)
             {
-                for (int column = 0; column < length; column++)
+                for (int column = -div; column <= div; column++)
                 {
-                    CommonInfo.WorldPoint[id].Add(new HPointXY((startX + column * xInterval) / 1000.0, (startY - row * yInterval) / 1000.0));
+                    CommonInfo.WorldPoint[id].Add(new HPointXY((centerX - column * xInterval * sign) / 1000.0, (centerY + row * yInterval) / 1000.0));
                 }
             }
+            //for (int row = 0; row < length; row++)
+            //{
+            //    for (int column = 0; column < length; column++)
+            //    {
+            //        CommonInfo.WorldPoint[id].Add(new HPointXY((centerX + column * xInterval) / 1000.0, (centerY - row * yInterval) / 1000.0));
+            //    }
+            //}
         }
 
         #region Method
@@ -202,7 +212,7 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 LogManager.GetInstance().Log(ELogType.Debug, $"开始采集");
-                var tag = plc.GetTagInfoByGroup("Calib").FirstOrDefault()!;
+                var tag = new PlcTag();
                 if (SelectedCameraId == CameraId.Camera4)
                 {
                     await motion.SwitchLight(2);

@@ -15,7 +15,7 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private BeltParameter _beltParameter;
-        private OPC _plc = IPlatformService.Default.GetSingleton<OPC>(); 
+        private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>(); 
 
         public BeltParameterViewModel()
         {
@@ -24,8 +24,8 @@ namespace IModule.FDLPT.ViewModel
 
         public void ReadParameterFromPLC()
         {
-            var tag = _plc.GetTagInfoByGroup("Belt").FirstOrDefault();
-            var data = ((OPC)_plc).ReadArray<float>(tag.TT).GetValue();
+            var tag = new PlcTag();
+            var data = _plc.Read<float>(tag.TT, 10).GetValue();
             if (data != null)
             {
                 BeltParameter.CV1AOutProductDistance = data[0];
@@ -61,7 +61,7 @@ namespace IModule.FDLPT.ViewModel
             SqlSugarHelper.DB.Storageable<BeltParameter>(BeltParameter).ExecuteCommand();
 
             //写入PLC
-            var tag = _plc.GetTagInfoByGroup("Belt").FirstOrDefault();
+            var tag = new PlcTag();
             float[] datas = new float[tag.ElemenCount];
             datas[0] = (float)BeltParameter.CV1AOutProductDistance;
             datas[1] = (float)BeltParameter.CV1AEndPosition;
@@ -83,7 +83,7 @@ namespace IModule.FDLPT.ViewModel
             datas[17] = (float)BeltParameter.CVStopSpeed;
             datas[18] = (float)BeltParameter.CVTransAcceleration;
             datas[19] = (float)BeltParameter.CVTransDeceleration;
-            ((OPC)_plc).WriteArray<float>(tag.TT, datas).Check("皮带参数");
+            _plc.Write<float>(tag.TT, datas).Check("皮带参数");
         }
 
         /// <summary>

@@ -16,7 +16,7 @@ namespace IModule.FDLPT.PLC
 
         public TPLC PLC { get; private set; }
 
-        public HslPLCBase(bool isNeedParse) : base(isNeedParse)
+        public HslPLCBase(bool isNeedParse = true) : base(isNeedParse)
         {
             PLC = Activator.CreateInstance<TPLC>();
             InitOperation();
@@ -52,7 +52,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="length">长度</param>
         /// <returns>包含读取结果的泛型操作结果</returns>
-        public override OperateResult<T[]> ReadArray<T>(string address, ushort length) => _registry.ReadArray<T>(address, length);
+        public override OperateResult<T[]> Read<T>(string address, ushort length) => _registry.ReadArray<T>(address, length);
 
         /// <summary>
         /// 异步读取指定地址的数据
@@ -61,7 +61,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="length">长度</param>
         /// <returns>包含读取结果的泛型操作结果的异步任务</returns>
-        public async override Task<OperateResult<T[]>> ReadArrayAsync<T>(string address, ushort length) => await _registry.ReadArrayAsync<T>(address, length);
+        public async override Task<OperateResult<T[]>> ReadAsync<T>(string address, ushort length) => await _registry.ReadArrayAsync<T>(address, length);
 
         /// <summary>
         /// 写入数据到指定地址
@@ -88,7 +88,7 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="value">要写入的值集合</param>
         /// <returns>操作结果</returns>
-        public override OperateResult WriteArray<T>(string address, T[] value) => _registry.WriteArray<T>(address, value);
+        public override OperateResult Write<T>(string address, T[] value) => _registry.WriteArray<T>(address, value);
 
         /// <summary>
         /// 异步写入数据到指定地址
@@ -97,6 +97,6 @@ namespace IModule.FDLPT.PLC
         /// <param name="address">地址</param>
         /// <param name="value">要写入的值集合</param>
         /// <returns>操作结果的异步任务</returns>
-        public override async Task<OperateResult> WriteArrayAsync<T>(string address, T[] value) => await _registry.WriteArrayAsync<T>(address, value);
+        public override async Task<OperateResult> WriteAsync<T>(string address, T[] value) => await _registry.WriteArrayAsync<T>(address, value);
     }
 }
