@@ -18,12 +18,14 @@ namespace IModule.FDLPT.MotionControl
 
         Task<OperateResult<bool> >GetIsHomedAsync(int axisId);
         Task<OperateResult<bool> >GetIsEnabledAsync(int axisId);
-        Task<OperateResult<bool, bool>> GetLimitStatusAsync(int axisId);
+        Task<OperateResult<bool>> GetPosLimitStatusAsync(int axisId);
+        Task<OperateResult<bool>> GetNegLimitStatusAsync(int axisId);
         Task<OperateResult<float>> GetCurrentPositionAsync(int axisId);
         Task<OperateResult<float>> GetCururentSpeedAsync(int axisId);
 
         OperateResult EmergencyStopAsync(int axisId);
-        OperateResult SetJogSpeed(int axisId, double speed);
+        Task<OperateResult> SetSpeedAsync(int axisId, float speed);
+        Task<OperateResult> SetPositionAsync(int axisId, float position);
         Task<OperateResult> JogPositiveAsync(int axisId, bool status);
         Task<OperateResult> JogNegativeAsync(int axisId, bool status);
         Task<OperateResult> AbsoluteMoveAsync(int axisId, double position, double speed, short posId = -1, bool wait = true, int timeOut = 1000 * 10);

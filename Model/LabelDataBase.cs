@@ -36,7 +36,7 @@ namespace IModule.FDLPT.Model
         [RelayCommand]
         public virtual void Write()
         {
-
+            
         }
 
         public LabelDataBase()

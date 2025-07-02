@@ -327,6 +327,10 @@ namespace IModule.FDLPT.DBModel
 
         public void ParseSource(byte[] Content)
         {
+            if (Content == null)
+            {
+                return;
+            }
             ByteReader reader = new ByteReader(Content);
             //涉及字节偏移，应与PLC中接口体对应，不要轻易改动顺序
             PrintPressure = reader.Read<short>();
@@ -403,58 +407,39 @@ namespace IModule.FDLPT.DBModel
         //}
 
 
+        private double _scraperCylinderCompression;
+        /// <summary>
+        /// 刮刀气缸压缩量
+        /// </summary>
+        [Display(Name = "刮刀气缸压缩量")]
+        public double ScraperCylinderCompression
+        {
+            get => _scraperCylinderCompression;
+            set => SetProperty(ref _scraperCylinderCompression, value);
+        }
 
+        private List<Offset> _printOffsetList;
+        /// <summary>
+        /// 印刷偏移
+        /// </summary>
+        [Navigate(NavigateType.OneToMany, nameof(Offset.Side))]
+        [Display(Name = "印刷偏移集合")]
+        public List<Offset> PrintOffsetList
+        {
+            get => _printOffsetList;
+            set => SetProperty(ref _printOffsetList, value);
+        }
 
-
-
-
-
-
-
-        //private double _scraperCylinderCompression;
-        ///// <summary>
-        ///// 刮刀气缸压缩量
-        ///// </summary>
-        //[Display(Name = "刮刀气缸压缩量")]
-        //public double ScraperCylinderCompression
-        //{
-        //    get => _scraperCylinderCompression;
-        //    set => SetProperty(ref _scraperCylinderCompression, value);
-        //}
-
-        //private double _replaceInkBladeScraperPos;
-        ///// <summary>
-        ///// 平移轴更换刮刀墨刀位置
-        ///// </summary>
-        //[Display(Name = "平移轴更换刮刀墨刀位置")]
-        //public double ReplaceInkBladeScraperPos
-        //{
-        //    get => _replaceInkBladeScraperPos;
-        //    set => SetProperty(ref _replaceInkBladeScraperPos, value);
-        //}
-
-        //private List<Offset> _printOffsetList;
-        ///// <summary>
-        ///// 印刷偏移
-        ///// </summary>
-        //[Navigate(NavigateType.OneToMany, nameof(Offset.Side))]
-        //[Display(Name = "印刷偏移集合")]
-        //public List<Offset> PrintOffsetList
-        //{
-        //    get => _printOffsetList;
-        //    set => SetProperty(ref _printOffsetList, value);
-        //}
-
-        //private Offset _selectedPrintOffset;
-        ///// <summary>
-        ///// 选中的补偿对象
-        ///// </summary>
-        //[SugarColumn(IsIgnore = true)]
-        //[Display(Name = "选中对象的印刷偏移补偿值")]
-        //public Offset SelectedPrintOffset
-        //{
-        //    get => _selectedPrintOffset;
-        //    set => SetProperty(ref _selectedPrintOffset, value);
-        //}
+        private Offset _selectedPrintOffset;
+        /// <summary>
+        /// 选中的补偿对象
+        /// </summary>
+        [SugarColumn(IsIgnore = true)]
+        [Display(Name = "选中对象的印刷偏移补偿值")]
+        public Offset SelectedPrintOffset
+        {
+            get => _selectedPrintOffset;
+            set => SetProperty(ref _selectedPrintOffset, value);
+        }
     }
 }

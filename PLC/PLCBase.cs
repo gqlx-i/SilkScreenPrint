@@ -61,9 +61,9 @@ namespace IModule.FDLPT.PLC
                 PLCHashTable = new Dictionary<string, List<PlcTag>>();
                 BitDescriptionHashTable = new Dictionary<string, List<string>>();
                 //解析PLC文件
-                ParsePLCFile();
+                //ParsePLCFile();
                 //解析位描述文件
-                ParseDescriptionFile();
+                //ParseDescriptionFile();
             }
         }
 

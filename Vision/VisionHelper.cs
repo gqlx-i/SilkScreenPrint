@@ -105,7 +105,7 @@ namespace IModule.FDLPT.Vision
         /// <param name="columns">像素坐标Column</param>
         /// <param name="error">误差</param>
         /// <returns>位姿</returns>
-        public OperateResult<object[]> CalculatePose(HTuple camParam, double[] worldXs, double[] worldYs, double[] rows, double[] columns, out HTuple error)
+        public OperateResult<object[]> CalculatePose(HTuple camParam, double[] worldXs, double[] worldYs, double[] rows, double[] columns, bool isTop, out HTuple error)
         {
             OperateResult<object[]> op = new OperateResult<object[]>();
             op.IsSuccess = true;
@@ -118,7 +118,15 @@ namespace IModule.FDLPT.Vision
                     op.SetFailure("计算Pose失败");
                     return op;
                 }
-                op.Content = pose.ToOArr();
+                if (isTop)
+                {
+                    HOperatorSet.SetOriginPose(pose, 0, 0, -0.95 / 1000, out var newPose);
+                    op.Content = newPose.ToOArr();
+                }
+                else
+                {
+                    op.Content = pose.ToOArr();
+                }
             }
             catch (Exception ex)
             {

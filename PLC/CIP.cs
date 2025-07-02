@@ -61,12 +61,24 @@ namespace IModule.FDLPT.PLC
             try
             {
                 OperateResult ret = PLC.ConnectServer();
-                _consoleProcess = new Process();
-                _consoleProcess.StartInfo.FileName = @"D:\hpc\NewPlate\ConsoleApp1\bin\Debug\PlcBridge.exe";
-                _consoleProcess.StartInfo.UseShellExecute = false;
-                _consoleProcess.StartInfo.CreateNoWindow = true;
-                _consoleProcess.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
-                _consoleProcess.Start();
+
+                string processName = "PlcBridge";
+                var existing = Process.GetProcessesByName(processName);
+
+                if (existing.Length == 0)
+                {
+                    _consoleProcess = new Process();
+                    _consoleProcess.StartInfo.FileName = @"D:\hpc\NewPlate\ConsoleApp1\bin\Debug\PlcBridge.exe";
+                    _consoleProcess.StartInfo.UseShellExecute = false;
+                    _consoleProcess.StartInfo.CreateNoWindow = false;
+                    //_consoleProcess.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+
+                    // 启动新进程
+                    _consoleProcess.Start();
+                    LogManager.GetInstance().LogInfo($"启动进程 '{processName}'。");
+                }
+                LogManager.GetInstance().LogInfo($"进程 '{processName}' 已存在，不再启动。");
+                
                 if (ret.IsSuccess)
                 {
                     IsConnected = true;
@@ -86,7 +98,7 @@ namespace IModule.FDLPT.PLC
             }
         }
 
-        public async Task<OperateResult<T>> ReadStructAsync<T>(string address) where T : IDataTransfer, new()
+        public async Task<OperateResult<T>> ReadStructAsync<T>(string address, T obj) where T : IDataTransfer, new()
         {
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
@@ -100,7 +112,7 @@ namespace IModule.FDLPT.PLC
                 byte[] send = Encoding.UTF8.GetBytes(command);
                 await stream.WriteAsync(send, 0, send.Length);
 
-                T obj = new T();
+                //T obj = new T();
                 byte[] buffer = new byte[1024];
                 int len = await stream.ReadAsync(buffer, 0, buffer.Length);
                 string result = Encoding.UTF8.GetString(buffer, 0, len);

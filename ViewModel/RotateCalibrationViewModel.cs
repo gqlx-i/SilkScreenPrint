@@ -140,14 +140,7 @@ namespace IModule.FDLPT.ViewModel
                     return;
                 }
 
-                //下发参数，打开光源
-                var tag = new PlcTag();
-                var task1 = plc.WriteAsync(tag.Members[4].TT, startAngle);
-                var task2 = plc.WriteAsync(tag.Members[5].TT, endAngle);
-                var task3 = motion.SwitchLight(2); //1:上相机光源  2:下相机光源  3:上下相机光源 0:光源
-                var task4 = plc.WriteAsync(tag.Members[7].TT, 2); //1:九点标定  2:旋转中心标定 0:清零由PLC完成 -1:九点标定异常
-
-                await Task.WhenAll(task1, task2, task3, task4);
+                //打开光源
 
                 LogManager.GetInstance().Log(ELogType.Debug, 
                     $"开始旋转中心标定数据采集，角度范围：{startAngle} -> {endAngle}，间隔：{intervalAngle}");
@@ -162,16 +155,13 @@ namespace IModule.FDLPT.ViewModel
                 {
                     try
                     {
-                        plc.Write(tag.Members[8].TT, index);
-                        Task read = Task.Run(async () =>
+                        HPointXY targetPos = new HPointXY()
                         {
-                            while (plc.Read<float>(tag.Members[9].TT).GetValue() != (float)index)
-                            {
-                                await Task.Delay(300);
-                            }
-                        });
+                            R = startAngle + (index - 1) * intervalAngle
+                        };
+                        Task move = motion.MoveXYTWithOffset(WorkPos.Pos2, targetPos, true);
                         Task time = Task.Delay(1000 * 10);
-                        var taskFinish = await Task.WhenAny(read, time);
+                        var taskFinish = await Task.WhenAny(move, time);
                         if (taskFinish == time)
                         {
                             LogManager.GetInstance().LogError($"轴{index}位置运动失败");

@@ -135,13 +135,6 @@ namespace IModule.FDLPT.ViewModel
                     CommonInfo.WorldPoint[id].Add(new HPointXY((centerX - column * xInterval * sign) / 1000.0, (centerY + row * yInterval) / 1000.0));
                 }
             }
-            //for (int row = 0; row < length; row++)
-            //{
-            //    for (int column = 0; column < length; column++)
-            //    {
-            //        CommonInfo.WorldPoint[id].Add(new HPointXY((centerX + column * xInterval) / 1000.0, (centerY - row * yInterval) / 1000.0));
-            //    }
-            //}
         }
 
         #region Method
@@ -212,7 +205,6 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 LogManager.GetInstance().Log(ELogType.Debug, $"开始采集");
-                var tag = new PlcTag();
                 if (SelectedCameraId == CameraId.Camera4)
                 {
                     await motion.SwitchLight(2);
@@ -372,7 +364,8 @@ namespace IModule.FDLPT.ViewModel
                     .ToArray();
 
                 // 计算位姿与误差
-                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalculatePose(_service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId].HCamParam, worldXs, worldYs, pixelRows, pixelColumns, out HTuple error);
+                bool isTop = CameraId.Camera4 != SelectedCameraId;
+                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalculatePose(_service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId].HCamParam, worldXs, worldYs, pixelRows, pixelColumns, isTop, out HTuple error);
                 if (!op.IsSuccess)
                 {
                     IPlatformService.Default.ShowToastMessage("计算位姿失败");

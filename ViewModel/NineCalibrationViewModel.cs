@@ -117,16 +117,8 @@ namespace IModule.FDLPT.ViewModel
                     return;
                 }
 
-                //下发参数，打开光源
-                var tag = new PlcTag();
-                var task1 = plc.WriteAsync(tag.Members[0].TT, CurrentNineCalibrationData.StartX);
-                var task2 = plc.WriteAsync(tag.Members[1].TT, CurrentNineCalibrationData.EndX);
-                var task3 = plc.WriteAsync(tag.Members[2].TT, CurrentNineCalibrationData.StartY);
-                var task4 = plc.WriteAsync(tag.Members[3].TT, CurrentNineCalibrationData.EndY);
-                var task5 = motion.SwitchLight(2); //1:上相机光源  2:下相机光源  3:上下相机光源 0:光源
-                var task6 = plc.WriteAsync(tag.Members[7].TT, 1); //1:九点标定  2:旋转中心标定 0:清零由PLC完成 -1:九点标定异常
-
-                await Task.WhenAll(task1, task2, task3, task4, task5, task6);
+                //打开光源
+                
 
                 //清除已有点
                 CurrentNineCalibrationData.ClearCalData();
@@ -151,18 +143,12 @@ namespace IModule.FDLPT.ViewModel
                                 return;
                             }
 
-                            //double x = CurrentNineCalibrationData.StartX + i * CurrentNineCalibrationData.IntervalX;
-                            //double y = CurrentNineCalibrationData.StartY + j * CurrentNineCalibrationData.IntervalY;
-                            plc.Write(tag.Members[8].TT, index);
-                            Task read = Task.Run(async () =>
-                            {
-                                while (plc.Read<float>(tag.Members[9].TT).GetValue() != (float)index)
-                                {
-                                    await Task.Delay(300);
-                                }
-                            });
+                            double x = CurrentNineCalibrationData.StartX + i * CurrentNineCalibrationData.IntervalX;
+                            double y = CurrentNineCalibrationData.StartY + j * CurrentNineCalibrationData.IntervalY;
+                            HPointXY targetPos = new HPointXY(x, y);
+                            Task move = motion.MoveXYTWithOffset(WorkPos.Pos2, targetPos, true);
                             Task time = Task.Delay(1000 * 10);
-                            var taskFinish = await Task.WhenAny(read, time);
+                            var taskFinish = await Task.WhenAny(move, time);
                             if (taskFinish == time)
                             {
                                 LogManager.GetInstance().LogError($"轴{index}位置运动失败");

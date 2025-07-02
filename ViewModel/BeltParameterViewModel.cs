@@ -14,76 +14,68 @@ namespace IModule.FDLPT.ViewModel
     public partial class BeltParameterViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
-        private BeltParameter _beltParameter;
+        private InSheetBeltParameter _inSheetBeltParameter;
+        [ObservableProperty]
+        private OutSheetBeltParameter _outSheetBeltParameter;
         private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>(); 
 
         public BeltParameterViewModel()
         {
-            BeltParameter = SqlSugarHelper.DB.Queryable<BeltParameter>().Single() ?? new BeltParameter();
+            InSheetBeltParameter = SqlSugarHelper.DB.Queryable<InSheetBeltParameter>().Single();
+            if (InSheetBeltParameter == null)
+            {
+                InSheetBeltParameter = new InSheetBeltParameter
+                {
+                    InSheetDistance = [],
+                    StopSheetDistance = []
+                };
+
+                for (int i = 0; i < 4; i++)
+                {
+                    InSheetBeltParameter.InSheetDistance.Add([.. Enumerable.Repeat(0f, 2)]);
+                    InSheetBeltParameter.StopSheetDistance.Add([.. Enumerable.Repeat(0f, 2)]);
+                }
+            }
+            OutSheetBeltParameter = SqlSugarHelper.DB.Queryable<OutSheetBeltParameter>().Single();
+            if (OutSheetBeltParameter == null)
+            {
+                OutSheetBeltParameter = new OutSheetBeltParameter
+                {
+                    InSheetDistance = [],
+                    StopSheetDistance = []
+                };
+
+                for (int i = 0; i < 7; i++)
+                {
+                    OutSheetBeltParameter.InSheetDistance.Add([.. Enumerable.Repeat(0f, 2)]);
+                    OutSheetBeltParameter.StopSheetDistance.Add([.. Enumerable.Repeat(0f, 2)]);
+                }
+            }
         }
 
-        public void ReadParameterFromPLC()
+        public async void ReadParameterFromPLC()
         {
-            var tag = new PlcTag();
-            var data = _plc.Read<float>(tag.TT, 10).GetValue();
-            if (data != null)
-            {
-                BeltParameter.CV1AOutProductDistance = data[0];
-                BeltParameter.CV1AEndPosition = data[1];
-                BeltParameter.CV1BOutProductDistance = data[2];
-                BeltParameter.CV1BEndPosition = data[3];
-                BeltParameter.CV2AOutProductDistance = data[4];
-                BeltParameter.CV2AEndPosition = data[5];
-                BeltParameter.CV2BOutProductDistance = data[6];
-                BeltParameter.CV2BEndPosition = data[7];
-                BeltParameter.CV3AOutProductDistance = data[8];
-                BeltParameter.CV3AEndPosition = data[9];
-                BeltParameter.CV3BOutProductDistance = data[10];
-                BeltParameter.CV3BEndPosition = data[11];
-                BeltParameter.CV4AOutProductDistance = data[12];
-                BeltParameter.CV4AEndPosition = data[13];
-                BeltParameter.CV4BOutProductDistance = data[14];
-                BeltParameter.CV4BEndPosition = data[15];
-                BeltParameter.CVTransSpeed = data[16];
-                BeltParameter.CVStopSpeed = data[17];
-                BeltParameter.CVTransAcceleration = data[18];
-                BeltParameter.CVTransDeceleration = data[19];
-            }
+            await ((CIP)_plc).ReadStructAsync<InSheetBeltParameter>(PLCLabel.InSheet_Param_Struct, InSheetBeltParameter);
+            await ((CIP)_plc).ReadStructAsync<OutSheetBeltParameter>(PLCLabel.OutSheet_Param_Struct, OutSheetBeltParameter);
+
+            //存入数据库
+            SqlSugarHelper.DB.Storageable<InSheetBeltParameter>(InSheetBeltParameter).ExecuteCommand();
+            SqlSugarHelper.DB.Storageable<OutSheetBeltParameter>(OutSheetBeltParameter).ExecuteCommand();
         }
 
         /// <summary>
         /// 保存参数
         /// </summary>
         [RelayCommand]
-        public void SaveParam()
+        public async Task SaveParam()
         {
             //存入数据库
-            SqlSugarHelper.DB.Storageable<BeltParameter>(BeltParameter).ExecuteCommand();
+            SqlSugarHelper.DB.Storageable<InSheetBeltParameter>(InSheetBeltParameter).ExecuteCommand();
+            SqlSugarHelper.DB.Storageable<OutSheetBeltParameter>(OutSheetBeltParameter).ExecuteCommand();
 
             //写入PLC
-            var tag = new PlcTag();
-            float[] datas = new float[tag.ElemenCount];
-            datas[0] = (float)BeltParameter.CV1AOutProductDistance;
-            datas[1] = (float)BeltParameter.CV1AEndPosition;
-            datas[2] = (float)BeltParameter.CV1BOutProductDistance;
-            datas[3] = (float)BeltParameter.CV1BEndPosition;
-            datas[4] = (float)BeltParameter.CV2AOutProductDistance;
-            datas[5] = (float)BeltParameter.CV2AEndPosition;
-            datas[6] = (float)BeltParameter.CV2BOutProductDistance;
-            datas[7] = (float)BeltParameter.CV2BEndPosition;
-            datas[8] = (float)BeltParameter.CV3AOutProductDistance;
-            datas[9] = (float)BeltParameter.CV3AEndPosition;
-            datas[10] = (float)BeltParameter.CV3BOutProductDistance;
-            datas[11] = (float)BeltParameter.CV3BEndPosition;
-            datas[12] = (float)BeltParameter.CV4AOutProductDistance;
-            datas[13] = (float)BeltParameter.CV4AEndPosition;
-            datas[14] = (float)BeltParameter.CV4BOutProductDistance;
-            datas[15] = (float)BeltParameter.CV4BEndPosition;
-            datas[16] = (float)BeltParameter.CVTransSpeed;
-            datas[17] = (float)BeltParameter.CVStopSpeed;
-            datas[18] = (float)BeltParameter.CVTransAcceleration;
-            datas[19] = (float)BeltParameter.CVTransDeceleration;
-            _plc.Write<float>(tag.TT, datas).Check("皮带参数");
+            await ((CIP)_plc).WriteStructAsync<InSheetBeltParameter>(PLCLabel.InSheet_Param_Struct, InSheetBeltParameter);
+            await ((CIP)_plc).WriteStructAsync<OutSheetBeltParameter>(PLCLabel.OutSheet_Param_Struct, OutSheetBeltParameter);
         }
 
         /// <summary>

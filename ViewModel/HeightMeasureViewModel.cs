@@ -144,21 +144,21 @@ namespace IModule.FDLPT.ViewModel
 
         #region 轴标定
         [ObservableProperty]
-        private double _axisPrintActPos;
+        private float _axisPrintActPos;
         [ObservableProperty]
-        private double _axisScraperActPos;
+        private float _axisScraperActPos;
         [ObservableProperty]
-        private double _axisInkActPos;
+        private float _axisInkActPos;
         [ObservableProperty]
-        private double _selectedPrintSpeed;
+        private float _selectedPrintSpeed;
         [ObservableProperty]
-        private double _selectedScraperSpeed;
+        private float _selectedScraperSpeed;
         [ObservableProperty]
-        private double _selectedInkSpeed;
+        private float _selectedInkSpeed;
         [ObservableProperty]
         private PrintParamSet _printParam = IPlatformService.Default.GetSingleton<GlobalService>().PrintParamSet;
         [ObservableProperty]
-        private List<double> _speeds = [0.1, 1, 2, 5, 10];
+        private List<float> _speeds = [0.1f, 1, 2, 5, 10];
         #endregion
 
         private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
@@ -237,7 +237,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task MoveToHighMeasurePos()
         {
-            await _motion.MoveToAxisPostion(EAxisName.PrintV.GetDescription(), "测高位置");
+            //await _motion.MoveToAxisPostion(EAxisName.PrintV.GetDescription(), "测高位置");
         }
 
         /// <summary>
@@ -368,21 +368,21 @@ namespace IModule.FDLPT.ViewModel
                 case "PrintForward":
                     if (status)
                     {
-                        _motion.SetJogSpeed((int)EAxisName.PrintH, SelectedPrintSpeed);
+                        _motion.SetSpeedAsync((int)EAxisName.PrintH, SelectedPrintSpeed);
                     }
                     await _motion.JogPositiveAsync((int)EAxisName.PrintH, status);
                     break;
                 case "ScraperForward":
                     if (status)
                     {
-                        _motion.SetJogSpeed((int)EAxisName.Scraper, SelectedScraperSpeed);
+                        _motion.SetSpeedAsync((int)EAxisName.Scraper, SelectedScraperSpeed);
                     }
                     await _motion.JogPositiveAsync((int)EAxisName.Scraper, status);
                     break;
                 case "InkForward":
                     if (status)
                     {
-                        _motion.SetJogSpeed((int)EAxisName.Ink, SelectedInkSpeed);
+                        _motion.SetSpeedAsync((int)EAxisName.Ink, SelectedInkSpeed);
                     }
                     await _motion.JogPositiveAsync((int)EAxisName.Ink, status);
                     break;
@@ -398,21 +398,21 @@ namespace IModule.FDLPT.ViewModel
                 case "PrintBack":
                     if (status)
                     {
-                        _motion.SetJogSpeed((int)EAxisName.PrintH, SelectedPrintSpeed);
+                        _motion.SetSpeedAsync((int)EAxisName.PrintH, SelectedPrintSpeed);
                     }
                     await _motion.JogNegativeAsync((int)EAxisName.PrintH, status);
                     break;
                 case "ScraperBack":
                     if (status)
                     {
-                        _motion.SetJogSpeed((int)EAxisName.Scraper, SelectedScraperSpeed);
+                        _motion.SetSpeedAsync((int)EAxisName.Scraper, SelectedScraperSpeed);
                     }
                     await _motion.JogNegativeAsync((int)EAxisName.Scraper, status);
                     break;
                 case "InkBack":
                     if (status)
                     {
-                        _motion.SetJogSpeed((int)EAxisName.Ink, SelectedInkSpeed);
+                        _motion.SetSpeedAsync((int)EAxisName.Ink, SelectedInkSpeed);
                     }
                     await _motion.JogNegativeAsync((int)EAxisName.Ink, status);
                     break;

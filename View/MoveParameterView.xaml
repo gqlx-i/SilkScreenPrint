@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:IModule.FDLPT.View"
              xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel"
+             xmlns:converter="clr-namespace:IModule.FDLPT.Converter"
              xmlns:hc="https://handyorg.github.io/handycontrol"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
@@ -16,186 +17,233 @@
             <RowDefinition/>
             <RowDefinition Height="80"/>
         </Grid.RowDefinitions>
-        <WrapPanel>
-            <GroupBox Header="衔接设置" Width="400" Height="150" Background="White" Style="{StaticResource BaseStyle}" VerticalAlignment="Top">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="进片距离(mm):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InProductDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="0" hc:InfoElement.Title="进片速度(mm/s):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InProductSpeed,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="接炉距离(mm):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.FurnaceDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="1" hc:InfoElement.Title="接炉速度(mm/s):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.FurnaceSpeed,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Header="印刷相关" Background="White" Style="{StaticResource BaseStyle}" Width="600" Height="150">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="转台转动时间(ms):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TurntableActionTime,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="0" hc:InfoElement.Title="回墨速度上限:" Maximum="2000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkReturnSpeedTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="0" hc:InfoElement.Title="印刷速度上限:" Maximum="350" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintSpeedTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="印刷起始位置上限:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintStartPositionTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="1" hc:InfoElement.Title="印刷结束位置上限:" Maximum="270" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintEndPositionTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Style="{StaticResource BaseStyle}" Width="180">
-                <GroupBox.Header>
-                    <CheckBox Content="刮墨刀预动作" IsChecked="{Binding MoveParameter.IsScraperInkBladePreAction}"/>
-                </GroupBox.Header>
-                <Grid IsEnabled="{Binding MoveParameter.IsScraperInkBladePreAction}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="起刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeDownPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="收刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeUpPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Header="加减速控制参数" Background="White" Style="{StaticResource BaseStyle}" Width="800" Height="200">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="刮刀前进加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperForwardACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="0" hc:InfoElement.Title="刮刀前进减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperForwardDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="0" hc:InfoElement.Title="刮刀返回加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperBackACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="3" Grid.Row="0" hc:InfoElement.Title="刮刀返回减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperBackDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="墨刀前进加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeForwardACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="1" hc:InfoElement.Title="墨刀前进减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeForwardDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="1" hc:InfoElement.Title="墨刀返回加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeBackACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="3" Grid.Row="1" hc:InfoElement.Title="墨刀返回减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeBackDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="2" hc:InfoElement.Title="平移轴前进加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHForwardACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="1" Grid.Row="2" hc:InfoElement.Title="平移轴前进减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHForwardDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="2" hc:InfoElement.Title="平移轴返回加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHBackACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="3" Grid.Row="2" hc:InfoElement.Title="平移轴返回减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHBackDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Header="印刷控制" Background="White" Style="{StaticResource BaseStyle}" Width="380" Height="200">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="3*"/>
-                        <ColumnDefinition Width="20"/>
-                        <ColumnDefinition Width="2*"/>
-                    </Grid.ColumnDefinitions>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="印刷X范围:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetXBottomLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <TextBlock Grid.Column="1" Grid.Row="0" Text="--" VerticalAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="0" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetXTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="印刷Y范围:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetYBottomLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <TextBlock Grid.Column="1" Grid.Row="1" Text="--" VerticalAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="1" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetYTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="0" Grid.Row="2" hc:InfoElement.Title="印刷T范围:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetTBottomLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <TextBlock Grid.Column="1" Grid.Row="2" Text="--" VerticalAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Column="2" Grid.Row="2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetTTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Style="{StaticResource BaseStyle}" Width="250" Height="180">
-                <GroupBox.Header>
-                    <CheckBox Content="分开曝光启用" IsChecked="{Binding MoveParameter.IsDifferentExposureTimeDelay}"/>
-                </GroupBox.Header>
-                <Grid IsEnabled="{Binding MoveParameter.IsDifferentExposureTimeDelay}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="轮廓相机曝光延时:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.LayoutCamExposureTimeDelay,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="上光源开光延时延时:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TopLightOpenDelay,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="Mark相机曝光延时:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.MarkCamExposureTimeDelay,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <Grid Height="180">
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                <GroupBox Style="{StaticResource BaseStyle}" Grid.Row="0" Width="200">
-                    <GroupBox.Header>
-                        <CheckBox Content="印刷数量提醒" IsChecked="{Binding MoveParameter.IsWarnPrintNum}"/>
-                    </GroupBox.Header>
-                    <Grid IsEnabled="{Binding MoveParameter.IsWarnPrintNum}">
+        <TabControl>
+            <TabItem Header="运动设置">
+                <WrapPanel>
+                    <GroupBox Header="衔接设置" Width="400" Height="150" Background="White" Style="{StaticResource BaseStyle}" VerticalAlignment="Top">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="进片距离(mm):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InProductDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="0" hc:InfoElement.Title="进片速度(mm/s):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InProductSpeed,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="接炉距离(mm):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.FurnaceDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="1" hc:InfoElement.Title="接炉速度(mm/s):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.FurnaceSpeed,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="印刷相关" Background="White" Style="{StaticResource BaseStyle}" Width="600" Height="150">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="转台转动时间(ms):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TurntableActionTime,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="0" hc:InfoElement.Title="回墨速度上限:" Maximum="2000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkReturnSpeedTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="0" hc:InfoElement.Title="印刷速度上限:" Maximum="350" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintSpeedTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="印刷起始位置上限:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintStartPositionTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="1" hc:InfoElement.Title="印刷结束位置上限:" Maximum="270" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintEndPositionTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Style="{StaticResource BaseStyle}" Width="180">
+                        <GroupBox.Header>
+                            <CheckBox Content="刮墨刀预动作" IsChecked="{Binding MoveParameter.IsScraperInkBladePreAction}"/>
+                        </GroupBox.Header>
+                        <Grid IsEnabled="{Binding MoveParameter.IsScraperInkBladePreAction}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="起刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeDownPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="收刀位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperInkBladeUpPosition,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="加减速控制参数" Background="White" Style="{StaticResource BaseStyle}" Width="800" Height="200">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="刮刀前进加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperForwardACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="0" hc:InfoElement.Title="刮刀前进减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperForwardDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="0" hc:InfoElement.Title="刮刀返回加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperBackACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="3" Grid.Row="0" hc:InfoElement.Title="刮刀返回减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.ScraperBackDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="墨刀前进加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeForwardACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="1" hc:InfoElement.Title="墨刀前进减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeForwardDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="1" hc:InfoElement.Title="墨刀返回加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeBackACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="3" Grid.Row="1" hc:InfoElement.Title="墨刀返回减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.InkBladeBackDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="2" hc:InfoElement.Title="平移轴前进加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHForwardACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="1" Grid.Row="2" hc:InfoElement.Title="平移轴前进减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHForwardDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="2" hc:InfoElement.Title="平移轴返回加速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHBackACC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="3" Grid.Row="2" hc:InfoElement.Title="平移轴返回减速度:" Minimum="0" Maximum="20000" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintHBackDEC,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="印刷控制" Background="White" Style="{StaticResource BaseStyle}" Width="380" Height="200">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="0" hc:InfoElement.Title="印刷X范围:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetXBottomLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock Grid.Column="1" Grid.Row="0" Text="--" VerticalAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="0" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetXTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="1" hc:InfoElement.Title="印刷Y范围:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetYBottomLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock Grid.Column="1" Grid.Row="1" Text="--" VerticalAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="1" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetYTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="0" Grid.Row="2" hc:InfoElement.Title="印刷T范围:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetTBottomLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <TextBlock Grid.Column="1" Grid.Row="2" Text="--" VerticalAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Column="2" Grid.Row="2" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.PrintOffsetTTopLimited,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Style="{StaticResource BaseStyle}" Width="250" Height="180">
+                        <GroupBox.Header>
+                            <CheckBox Content="分开曝光启用" IsChecked="{Binding MoveParameter.IsDifferentExposureTimeDelay}"/>
+                        </GroupBox.Header>
+                        <Grid IsEnabled="{Binding MoveParameter.IsDifferentExposureTimeDelay}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="轮廓相机曝光延时:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.LayoutCamExposureTimeDelay,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="上光源开光延时延时:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TopLightOpenDelay,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="Mark相机曝光延时:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.MarkCamExposureTimeDelay,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <Grid Height="180">
                         <Grid.RowDefinitions>
                             <RowDefinition/>
-                        </Grid.RowDefinitions>
-                        <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="提醒阈值(产能):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.WarnPrintNum,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    </Grid>
-                </GroupBox>
-                <GroupBox Style="{StaticResource BaseStyle}" Grid.Row="1" Width="200">
-                    <GroupBox.Header>
-                        <CheckBox Content="印刷机自维护" IsChecked="{Binding MoveParameter.IsMachineSelfMaintenance}"/>
-                    </GroupBox.Header>
-                    <Grid IsEnabled="{Binding MoveParameter.IsMachineSelfMaintenance}">
-                        <Grid.RowDefinitions>
                             <RowDefinition/>
                         </Grid.RowDefinitions>
-                        <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="提醒阈值(产量):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.MachineSelfMaintenancePrintNum,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <GroupBox Style="{StaticResource BaseStyle}" Grid.Row="0" Width="200">
+                            <GroupBox.Header>
+                                <CheckBox Content="印刷数量提醒" IsChecked="{Binding MoveParameter.IsWarnPrintNum}"/>
+                            </GroupBox.Header>
+                            <Grid IsEnabled="{Binding MoveParameter.IsWarnPrintNum}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="提醒阈值(产能):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.WarnPrintNum,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            </Grid>
+                        </GroupBox>
+                        <GroupBox Style="{StaticResource BaseStyle}" Grid.Row="1" Width="200">
+                            <GroupBox.Header>
+                                <CheckBox Content="印刷机自维护" IsChecked="{Binding MoveParameter.IsMachineSelfMaintenance}"/>
+                            </GroupBox.Header>
+                            <Grid IsEnabled="{Binding MoveParameter.IsMachineSelfMaintenance}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="提醒阈值(产量):" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.MachineSelfMaintenancePrintNum,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            </Grid>
+                        </GroupBox>
                     </Grid>
-                </GroupBox>
-            </Grid>
-            <GroupBox Header="夹片距离设置" Style="{StaticResource BaseStyle}" Width="200">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="夹片1张开位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductPosition}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="夹片1夹片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductDistance}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Header="设置" Style="{StaticResource BaseStyle}" Width="200">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <CheckBox Grid.Row="0" Content="显示WaferId" IsChecked="{Binding MoveParameter.IsShowWaferId}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="转台进片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TurntableInProductDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="台面进片速度:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TableInProductSpeed,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
-            <GroupBox Style="{StaticResource BaseStyle}" Grid.Row="0" Width="200">
-                <GroupBox.Header>
-                    <CheckBox Content="自动卷纸控制" IsChecked="{Binding MoveParameter.IsAutoRollPaper}"/>
-                </GroupBox.Header>
-                <Grid IsEnabled="{Binding MoveParameter.IsAutoRollPaper}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="自动卷纸距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.AutoRollPaperDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="卷纸复位次数:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.AutoRollPaperTimes,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                    <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="卷纸间隔片数:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.AutoRollPaperInterval,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
-                </Grid>
-            </GroupBox>
+                    <GroupBox Header="夹片距离设置" Style="{StaticResource BaseStyle}" Width="200">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="夹片1张开位置:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductPosition}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="夹片1夹片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.Picker1PickProductDistance}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Header="设置" Style="{StaticResource BaseStyle}" Width="200">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <CheckBox Grid.Row="0" Content="显示WaferId" IsChecked="{Binding MoveParameter.IsShowWaferId}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="转台进片距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TurntableInProductDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="台面进片速度:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.TableInProductSpeed,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
+                    <GroupBox Style="{StaticResource BaseStyle}" Grid.Row="0" Width="200">
+                        <GroupBox.Header>
+                            <CheckBox Content="自动卷纸控制" IsChecked="{Binding MoveParameter.IsAutoRollPaper}"/>
+                        </GroupBox.Header>
+                        <Grid IsEnabled="{Binding MoveParameter.IsAutoRollPaper}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <hc:NumericUpDown Grid.Row="0" hc:InfoElement.Title="自动卷纸距离:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.AutoRollPaperDistance,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="1" hc:InfoElement.Title="卷纸复位次数:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.AutoRollPaperTimes,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                            <hc:NumericUpDown Grid.Row="2" hc:InfoElement.Title="卷纸间隔片数:" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource NumericUpDownExtend}" Value="{Binding MoveParameter.AutoRollPaperInterval,Delay=500}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        </Grid>
+                    </GroupBox>
 
-        </WrapPanel>
+                </WrapPanel>
+
+            </TabItem>
+            <TabItem Header="点位运动">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="3*"/>
+                        <RowDefinition Height="2*"/>
+                    </Grid.RowDefinitions>
+                    <ItemsControl ItemsSource="{Binding AxisPositions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <GroupBox Style="{StaticResource BaseStyle}" Header="{Binding Label}">
+                                    <DataGrid ItemsSource="{Binding Data}" Background="White" CanUserAddRows="False" CanUserSortColumns="False" CanUserDeleteRows="False" AutoGenerateColumns="False" SelectedItem="{Binding DataContext.SelectedAxisPosition, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Width="*">
+                                                <DataGridTemplateColumn.Header>
+                                                    <TextBlock Text="状态" HorizontalAlignment="Center" Width="100"/>
+                                                </DataGridTemplateColumn.Header>
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Rectangle HorizontalAlignment="Left" Width="60" Height="20" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="位置" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="{Binding Label}" Command="{Binding WriteCommand}" HorizontalAlignment="Left" Width="100"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </GroupBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </TabItem>
+        </TabControl>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="保存参数" Command="{Binding SaveParamCommand}" Margin="10, 5" Width="100" Height="40"/>
             <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Margin="10, 5" Width="100" Height="40"/>

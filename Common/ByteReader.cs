@@ -28,8 +28,8 @@ namespace IModule.FDLPT.Common
                 T value = default(T);
                 if (typeof(T) == typeof(bool))
                 {
-                    value = (T)(object)byteTransform.TransBool(buffer, offset);
-                    offset += 0;
+                    value = (T)(object)((buffer[offset] & (1 << bit)) != 0);
+                    offset += bit == 7 ? 1 : 0;
                     return value;
                 }
                 if (typeof(T) == typeof(short))

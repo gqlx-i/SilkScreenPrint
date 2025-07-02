@@ -85,7 +85,7 @@ namespace IModule.FDLPT.Common
         {
             SystemConfig = SqlSugarHelper.DB.Queryable<SystemConfig>().Single();
             CameraParamList = SqlSugarHelper.DB.Queryable<CameraParam>().OrderBy(it => it.ParamID).ToList();
-            PrintParamSet = SqlSugarHelper.DB.Queryable<PrintParamSet>().First();//.Includes(o => o.PrintOffsetList.OrderBy(o => o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
+            PrintParamSet = SqlSugarHelper.DB.Queryable<PrintParamSet>().Includes(o => o.PrintOffsetList.OrderBy(o => o.Mode).ToList()).First(o => o.Side == CommonInfo.ProcessSide);
             CurrentProduct = SqlSugarHelper.DB.Queryable<ProductPrimaryParam>()
                .Includes(x => x.VisionParams.OrderBy(y => y.ParamID).ToList())
                .Includes(x => x.ProductParams.OrderBy(y => y.ParamID).ToList())
@@ -94,43 +94,20 @@ namespace IModule.FDLPT.Common
             CurrentHProduct = CurrentProduct.ToHProductPrimaryParam();
 
             #region 轴
-            //禁止在构造函数中初始化AxisPositions（子集合）,否则导航查询拿不到子集合。
-            //为了使用ObservableCollection,必须加ToList();
-            Axes = SqlSugarHelper.DB.Queryable<Axis>().Includes(t => t.AxisPositions.ToList()).ToList();
-            //Axes = SqlSugarHelper.DB.Queryable<Axis>().ToList();
-            //foreach (Axis axis in Axes)
-            //{
-            //    var positions = SqlSugarHelper.DB.Queryable<AxisPosition>().Where(o => o.AxisId == axis.AxisId).ToList();
-            //    axis.AxisPositions = new ObservableCollection<AxisPosition>(positions);
-            //}
-            //当查询到的集合与现有轴数量不符时重新添加轴
+            Axes = SqlSugarHelper.DB.Queryable<Axis>().ToList();
             if (Axes.Count != Enum.GetValues<EAxisName>().Length)
             {
                 Axes = new List<Axis>();
                 //清空表
                 SqlSugarHelper.DB.DbMaintenance.TruncateTable("Axis");
-                SqlSugarHelper.DB.DbMaintenance.TruncateTable("AxisPosition");
                 foreach (var item in Enum.GetValues<EAxisName>())
                 {
                     Axis axis = new Axis();
-                    axis.AxisPositions = new ObservableCollection<AxisPosition>();
                     axis.AxisId = (int)item;
                     axis.AxisName = item.GetDescription();
-                    AxisPosition position = new AxisPosition();
-                    position.AxisId = (int)item;
-                    position.Id = (int)item * 10000;
-                    position.Name = "原点偏移";
-                    position.IsInPosition = true;
-                    axis.AxisPositions.Add(position);
                     Axes.Add(axis);
                 }
-                //为了使用ObservableCollection所以不使用导航查询，因为ObservableCollection会找不到主键(更新到5.1.4.188-preview11后可用)
-                SqlSugarHelper.DB.InsertNav<Axis>(Axes).Include(z => z.AxisPositions.ToList()).ExecuteCommand();
-                //SqlSugarHelper.DB.Insertable(Axes).ExecuteCommand();
-                //foreach (var item in Axes)
-                //{
-                //    SqlSugarHelper.DB.Insertable<AxisPosition>(item.AxisPositions).ExecuteCommand();
-                //}
+                SqlSugarHelper.DB.Storageable<Axis>(Axes).ExecuteCommand();
             }
             #endregion
         }

@@ -17,52 +17,129 @@
             <RowDefinition Height="5"/>
             <RowDefinition Height="80"/>
         </Grid.RowDefinitions>
-        <UniformGrid Columns="6">
-            <TextBlock VerticalAlignment="Center" Text="CV1_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV1AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV1_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV1AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV1_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV1BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV1_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV1BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+        <TabControl>
+            <TabItem Header="进片">
+                <UniformGrid Columns="8">
+                    <TextBlock VerticalAlignment="Center" Text="CV速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.CVTransSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV加速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.CVTransAcceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV减速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.CVTransDeceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock/>
+                    <TextBlock/>
 
-            <TextBlock VerticalAlignment="Center" Text="CV2_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV2_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV2_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV2_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV2BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV0进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[0][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV0进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[0][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV1进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[1][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV1进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[1][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV2进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[2][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV2进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[2][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV3进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[3][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV3进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.InSheetDistance[3][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
 
-            <TextBlock VerticalAlignment="Center" Text="CV3_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV3_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV3_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV3_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV3BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV0停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[0][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV0停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[0][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV1停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[1][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV1停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[1][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV2停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[2][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV2停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[2][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV3停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[3][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV3停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.StopSheetDistance[3][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
 
-            <TextBlock VerticalAlignment="Center" Text="CV4_A侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4AOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV4_A停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4AEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV4_B侧出片距离" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4BOutProductDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV4_B停片位置" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CV4BEndPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            
-            <TextBlock VerticalAlignment="Center" Text="CV传送速度" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CVTransSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV停片速度" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CVStopSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV传送加速度" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CVTransAcceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-            <TextBlock VerticalAlignment="Center" Text="CV传送减速度" HorizontalAlignment="Right" Margin="5, 2"/>
-            <hc:NumericUpDown Value="{Binding BeltParameter.CVTransDeceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-        </UniformGrid>
+                    <TextBlock VerticalAlignment="Center" Text="CV3夹紧位置" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.CV3ClampingPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV3松开位置" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding InSheetBeltParameter.CV3ReleasedPosition}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                </UniformGrid>
+            </TabItem>
+            <TabItem Header="出片">
+                <UniformGrid Columns="8">
+                    <TextBlock VerticalAlignment="Center" Text="CV速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.CVTransSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV加速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.CVTransAcceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV减速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.CVTransDeceleration}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock/>
+                    <TextBlock/>
+
+                    <TextBlock VerticalAlignment="Center" Text="CV4进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[0][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV4进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[0][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV5进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[1][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV5进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[1][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV6进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[2][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV6进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[2][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV7进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[3][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV7进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[3][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV8进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[4][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV8进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[4][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV9进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[5][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV9进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[5][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV10进片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[6][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV10进片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.InSheetDistance[6][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+
+                    <TextBlock VerticalAlignment="Center" Text="CV4停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[0][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV4停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[0][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV5停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[1][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV5停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[1][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV6停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[2][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV6停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[2][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV7停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[3][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV7停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[3][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV8停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[4][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV8停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[4][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV9停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[5][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV9停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[5][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV10停片距离1" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[6][0]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                    <TextBlock VerticalAlignment="Center" Text="CV10停片距离2" HorizontalAlignment="Right" Margin="5, 2"/>
+                    <hc:NumericUpDown Value="{Binding OutSheetBeltParameter.StopSheetDistance[6][1]}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="80" VerticalContentAlignment="Center" Margin="5, 2"/>
+                </UniformGrid>
+            </TabItem>
+        </TabControl>
         <Separator Grid.Row="1"  Width="750"/>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="保存参数" Command="{Binding SaveParamCommand}" Margin="10, 5" Width="100" Height="40"/>

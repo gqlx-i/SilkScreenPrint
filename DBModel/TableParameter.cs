@@ -85,6 +85,10 @@ namespace IModule.FDLPT.DBModel
 
         public void ParseSource(byte[] Content)
         {
+            if (Content == null)
+            {
+                return;
+            }
             ByteReader reader = new ByteReader(Content);
             InProductDistance = reader.Read<float>();
             StopProductDistance = reader.Read<float>();

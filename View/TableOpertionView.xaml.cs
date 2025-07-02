@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.CustomAttribute;
+using IModule.FDLPT.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +26,16 @@ namespace IModule.FDLPT.View
         public TableOpertionView()
         {
             InitializeComponent();
+        }
+
+        private async void ForwordPaperChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            await ((TableOpertionViewModel)DataContext).ForwardPaper((bool)e.NewValue);
+        }
+
+        private async void BackPaperChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            await ((TableOpertionViewModel)DataContext).BackPaper((bool)e.NewValue);
         }
     }
 }

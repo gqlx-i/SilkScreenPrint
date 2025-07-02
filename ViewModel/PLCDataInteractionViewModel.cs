@@ -44,7 +44,7 @@ namespace IModule.FDLPT.ViewModel
             }
             PLCDatas.Add(axis_staus);
             //皮带参数
-            var belt = SqlSugarHelper.DB.Queryable<BeltParameter>().Single();
+            var belt = SqlSugarHelper.DB.Queryable<InSheetBeltParameter>().Single();
             var belt_param = new LabelData<List<LabelDataBase>>();
             belt_param.Label = "皮带参数";
             belt_param.Data = new List<LabelDataBase>();
@@ -345,7 +345,7 @@ namespace IModule.FDLPT.ViewModel
             {
                 foreach (var item in PLCDatas[i].Data)
                 {
-                    item.Read(false);
+                    //item.Read(false);
                 }
             }
         }

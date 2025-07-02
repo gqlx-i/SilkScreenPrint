@@ -27,9 +27,13 @@ namespace IModule.FDLPT.Model
     /// </summary>
     public enum WorkPos
     {
+        [Description("进片位置")]
         Pos1,
+        [Description("印刷位置")]
         Pos2,
+        [Description("出片位置")]
         Pos3,
+        [Description("待机位置")]
         Pos4,
     }
 }

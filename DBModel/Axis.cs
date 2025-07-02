@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
+using Master.ProtocolHub;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Automation;
 
 namespace IModule.FDLPT.DBModel
 {
@@ -16,7 +18,7 @@ namespace IModule.FDLPT.DBModel
     /// 轴
     /// </summary>
     [SugarTable(TableName = nameof(Axis))]
-    public class Axis : ObservableObjectWithLog
+    public partial class Axis : ObservableObjectWithLog, IDataTransfer
     {
         #region Property
         private int _axisId;
@@ -38,69 +40,9 @@ namespace IModule.FDLPT.DBModel
             get => _axisName;
             set => SetProperty(ref _axisName, value);
         }
-        private double _currentPosition;
-        /// <summary>
-        /// 轴当前位置
-        /// </summary>
-        public double CurrentPosition
-        {
-            get => _currentPosition;
-            set => SetProperty(ref _currentPosition, value);
-        }
-        private double _currentSpeed;
-        /// <summary>
-        /// 轴当前速度
-        /// </summary>
-        public double CurrentSpeed
-        {
-            get => _currentSpeed;
-            set => SetProperty(ref _currentSpeed, value);
-        }
-        private double _absolutePositon;
-        /// <summary>
-        /// 绝对位置
-        /// </summary>
-        public double AbsolutePosition
-        {
-            get => _absolutePositon;
-            set => SetProperty(ref _absolutePositon, value);
-        }
-        private double _relativeDistance;
-        /// <summary>
-        /// 相对距离
-        /// </summary>
-        public double RelativeDistance
-        {
-            get => _relativeDistance;
-            set => SetProperty(ref _relativeDistance, value);
-        }
-        private double _jogSpeed;
-        /// <summary>
-        /// Jog速度
-        /// </summary>
-        public double JogSpeed
-        {
-            get => _jogSpeed;
-            set => SetProperty(ref _jogSpeed, value);
-        }
-        private double _moveSpeed;
-        /// <summary>
-        /// 移动速度
-        /// </summary>
-        public double MoveSpeed
-        {
-            get => _moveSpeed;
-            set => SetProperty(ref _moveSpeed, value);
-        }
-        private bool _isMoving = false;
-        /// <summary>
-        /// 是否正在移动
-        /// </summary>
-        public bool IsMoving
-        {
-            get => _isMoving;
-            set => SetProperty(ref _isMoving, value);
-        }
+
+        [ObservableProperty]
+        private bool _mainPower;
         private bool _isEnabled = false;
         /// <summary>
         /// 是否具有使能
@@ -109,7 +51,9 @@ namespace IModule.FDLPT.DBModel
         {
             get => _isEnabled;
             set => SetProperty(ref _isEnabled, value);
-        }
+        } 
+        [ObservableProperty]
+        private bool _isReady;
         private bool _isHomed = false;
         /// <summary>
         /// 是否回零
@@ -137,28 +81,72 @@ namespace IModule.FDLPT.DBModel
             get => _isNegativeLimit;
             set => SetProperty(ref _isNegativeLimit, value);
         }
-
-        private ObservableCollection<AxisPosition> _axisPositions;
+        [ObservableProperty]
+        private bool _discrete;
+        [ObservableProperty]
+        private bool _continuous;
+        [ObservableProperty]
+        private bool _synchronized;
+        [ObservableProperty]
+        private bool _coordinated;
+        [ObservableProperty]
+        private bool _homing;
+        [ObservableProperty]
+        private bool _stopping;
+        [ObservableProperty]
+        private bool _cSP;
+        [ObservableProperty]
+        private bool _cSV;
+        [ObservableProperty]
+        private bool _cST;
+        [ObservableProperty]
+        private bool _error;
+        [ObservableProperty]
+        private float _cmdPos;
+        private float _currentPosition;
         /// <summary>
-        /// 轴点位集合
+        /// 轴当前位置
         /// </summary>
-        [Navigate(NavigateType.OneToMany, nameof(AxisPosition.AxisId))]
-        public ObservableCollection<AxisPosition> AxisPositions
+        public float CurrentPosition
         {
-            get => _axisPositions;
-            set => SetProperty(ref _axisPositions, value);
+            get => _currentPosition;
+            set => SetProperty(ref _currentPosition, value);
+        }
+        private float _currentSpeed;
+        /// <summary>
+        /// 轴当前速度
+        /// </summary>
+        public float CurrentSpeed
+        {
+            get => _currentSpeed;
+            set => SetProperty(ref _currentSpeed, value);
+        }
+        [ObservableProperty]
+        private float _actTrq;
+        [ObservableProperty]
+        private short _errorID;
+        
+        private float _positon;
+        /// <summary>
+        /// 绝对位置
+        /// </summary>
+        public float Position
+        {
+            get => _positon;
+            set => SetProperty(ref _positon, value);
+        }
+
+        private float _speed;
+        /// <summary>
+        /// 速度
+        /// </summary>
+        public float Speed
+        {
+            get => _speed;
+            set => SetProperty(ref _speed, value);
         }
         #endregion
-        private AxisPosition _selectedAxisPosition;
-        /// <summary>
-        /// 所选点位
-        /// </summary>
-        [SugarColumn(IsIgnore = true)]
-        public AxisPosition SelectedAxisPosition
-        {
-            get => _selectedAxisPosition;
-            set => SetProperty(ref _selectedAxisPosition, value);
-        }
+
         /// <summary>
         /// 构造函数
         /// </summary>
@@ -172,6 +160,44 @@ namespace IModule.FDLPT.DBModel
         /// </summary>
         public Axis()
         {
+        }
+
+        [SugarColumn(IsIgnore = true)]
+        public ushort ReadCount => 1;
+
+        public void ParseSource(byte[] Content)
+        {
+            if (Content == null)
+            {
+                return;
+            }
+            ByteReader reader = new ByteReader(Content);
+            MainPower = reader.Read<bool>(0);
+            IsEnabled = reader.Read<bool>(1);
+            IsReady = reader.Read<bool>(2);
+            IsHomed = reader.Read<bool>(3);
+            IsPositiveLimit = reader.Read<bool>(4);
+            IsNegativeLimit = reader.Read<bool>(5);
+            Discrete = reader.Read<bool>(6);
+            Continuous = reader.Read<bool>(7);
+            Synchronized = reader.Read<bool>(0);
+            Coordinated = reader.Read<bool>(1);
+            Homing = reader.Read<bool>(2);
+            Stopping = reader.Read<bool>(3);
+            CSP = reader.Read<bool>(4);
+            CSV = reader.Read<bool>(5);
+            CST = reader.Read<bool>(6);
+            Error = reader.Read<bool>(7);
+            CmdPos = reader.Read<float>();
+            CurrentPosition = reader.Read<float>();
+            CurrentSpeed = reader.Read<float>();
+            ActTrq = reader.Read<float>();
+            ErrorID = reader.Read<short>();
+        }
+
+        public byte[] ToSource()
+        {
+            throw new NotImplementedException();
         }
     }
 }

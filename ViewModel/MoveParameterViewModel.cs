@@ -5,7 +5,10 @@ using IModule.FDLPT.PLC;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -16,6 +19,11 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private MoveParameter _moveParameter;
         private IPLCOperation _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
+
+        [ObservableProperty]
+        private List<LabelData<List<LabelData<bool>>>> _axisPositions;
+        [ObservableProperty]
+        private LabelData<bool> _selectedAxisPosition;
         public void PreLoad()
         {
             try
@@ -83,7 +91,39 @@ namespace IModule.FDLPT.ViewModel
         public MoveParameterViewModel()
         {
             MoveParameter = SqlSugarHelper.DB.Queryable<MoveParameter>().Single() ?? new MoveParameter();
+
+            AxisPositions = new List<LabelData<List<LabelData<bool>>>>();
+            foreach (var property in typeof(PositionStatus).GetProperties())
+            {
+                // 获取 DisplayAttribute
+                var displayAttr = property.GetCustomAttribute<DisplayAttribute>();
+                if (displayAttr != null)
+                {
+                    string groupName = displayAttr.GroupName;
+
+                    // 查找是否有 AxisPosition 的 Label 与 DisplayName 匹配
+                    var positionGroup = AxisPositions.FirstOrDefault(o => o.Label == groupName);
+                    if (positionGroup == null)
+                    {
+                        positionGroup = new LabelData<List<LabelData<bool>>>(groupName, new List<LabelData<bool>>());
+                        AxisPositions.Add(positionGroup);
+                    }
+                    
+                    string description = displayAttr.Description;
+                    positionGroup.Data.Add(new LabelData<bool>(description, false)
+                    {
+                        Address = PLCLabel.BuildLabel("印刷", "下发", "印刷头", groupName, description)
+                    });
+                }
+            }
         }
+
+        [RelayCommand]
+        public void MoveToPosition()
+        {
+            Debug.WriteLine(SelectedAxisPosition.Label);
+        }
+
         /// <summary>
         /// 保存参数
         /// </summary>

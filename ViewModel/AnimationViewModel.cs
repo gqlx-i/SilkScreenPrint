@@ -35,6 +35,9 @@ namespace IModule.FDLPT.ViewModel
         private double _value = 0;
         public AnimationViewModel()
         {
+            _timer = new Timer();
+            _timer.Elapsed += _timer_Elapsed;
+            _timer.Interval = 1000 * 2;
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             for (int i = 0; i < posNum; i++)
             {
@@ -94,9 +97,6 @@ namespace IModule.FDLPT.ViewModel
 
         public void Load()
         {
-            _timer = new Timer();
-            _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 1000 * 2;
             _timer.Start();
         }
 
@@ -115,19 +115,19 @@ namespace IModule.FDLPT.ViewModel
                 else
                 {
                     int id = 0;
-                    //foreach (var item in PLCLabel.TableLabels["进片位置"])
-                    //{
-                    //    var op = _plc.Read<bool>(item);
-                    //    if (op.IsSuccess && op.Content)
-                    //    {
-                    //        break;
-                    //    }
-                    //    id++;
-                    //}
-                    //for (int k = 0; k < TableProductInfo.Count; k++)
-                    //{
-                    //    TableProductInfo[k].Pos = table[(id + k) % table.Count];
-                    //}
+                    foreach (var item in PLCLabel.TableLabels["进片位置"])
+                    {
+                        var op = _plc.Read<bool>(item);
+                        if (op.IsSuccess && op.Content)
+                        {
+                            break;
+                        }
+                        id++;
+                    }
+                    for (int k = 0; k < TableProductInfo.Count; k++)
+                    {
+                        TableProductInfo[k].Pos = table[(id + k) % table.Count];
+                    }
                 }
                 //刷新参数
                 //var tag = _plc.GetTagInfoByGroup("Display").FirstOrDefault();
@@ -183,8 +183,6 @@ namespace IModule.FDLPT.ViewModel
         public void Unload()
         {
             _timer.Stop();
-            _timer.Elapsed -= _timer_Elapsed;
-            _timer.Dispose();
         }
     }
 }

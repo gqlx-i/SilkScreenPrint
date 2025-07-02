@@ -45,8 +45,8 @@ namespace IModule.FDLPT.MotionControl
             try
             {
                 op.IsSuccess = true;
-                EAxisName axis = (EAxisName)axisId;
-                MessageBox.Show("未实现");
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".PowerOff");
+                _plc.Write(label, false);
                 return op;
             }
             catch (Exception ex)
@@ -67,8 +67,8 @@ namespace IModule.FDLPT.MotionControl
             try
             {
                 op.IsSuccess = true;
-                EAxisName axis = (EAxisName)axisId;
-                MessageBox.Show("未实现");
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".PowerOff");
+                _plc.Write(label, true);
                 return op;
             }
             catch (Exception ex)
@@ -89,8 +89,8 @@ namespace IModule.FDLPT.MotionControl
             try
             {
                 op.IsSuccess = true;
-                EAxisName axis = (EAxisName)axisId;
-                MessageBox.Show("未实现");
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".Home");
+                _plc.Write(label, true);
                 return op;
             }
             catch (Exception ex)
@@ -111,8 +111,8 @@ namespace IModule.FDLPT.MotionControl
             try
             {
                 op.IsSuccess = true;
-                EAxisName axis = (EAxisName)axisId;
-                MessageBox.Show("未实现");
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".Reset");
+                _plc.Write(label, true);
                 return op;
             }
             catch (Exception ex)
@@ -275,17 +275,9 @@ namespace IModule.FDLPT.MotionControl
             switch (side)
             {
                 case TableSide.Left:
-                    Axis x = new Axis();
-                    Axis y = new Axis();
-                    Axis t = new Axis();
-                    //基准位置加上偏移
-                    x.AbsolutePosition = 0 + (double)offset.X; 
-                    y.AbsolutePosition = 0 + (double)offset.Y;
-                    t.AbsolutePosition = 0 + (double)offset.R;
                     
-                    var taskx = AbsoluteMoveAsync(x.AxisId, x.AbsolutePosition, x.MoveSpeed);
-                    var tasky = AbsoluteMoveAsync(y.AxisId, y.AbsolutePosition, y.MoveSpeed);
-                    var taskt = AbsoluteMoveAsync(t.AxisId, t.AbsolutePosition, t.MoveSpeed);
+                    //基准位置加上偏移加上固定偏移
+                    
                     //Task.WaitAll(taskx, tasky, taskt);
                     break;
                 case TableSide.Right:
@@ -329,19 +321,40 @@ namespace IModule.FDLPT.MotionControl
         }
 
         /// <summary>
-        /// 设置Jog速度
+        /// 设置速度
         /// </summary>
         /// <param name="axisId">轴Id</param>
-        /// <param name="speed">Jog速度</param>
+        /// <param name="speed">速度</param>
         /// <returns></returns>
-        public OperateResult SetJogSpeed(int axisId, double speed)
+        public async Task<OperateResult> SetSpeedAsync(int axisId, float speed)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".参数", ".Vel");
+                return await _plc.WriteAsync(label, speed);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
+            }
+        }
+        /// <summary>
+        /// 设置位置
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <param name="speed">位置</param>
+        /// <returns></returns>
+        public async Task<OperateResult> SetPositionAsync(int axisId, float position)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".参数", ".Pos");
+                return await _plc.WriteAsync(label, position);
             }
             catch (Exception ex)
             {
@@ -361,8 +374,8 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
-                return op;
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".JogPos");
+                return await _plc.WriteAsync(label, status);
             }
             catch (Exception ex)
             {
@@ -383,8 +396,8 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
-                return op;
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".JogNeg");
+                return await _plc.WriteAsync(label, status);
             }
             catch (Exception ex)
             {
@@ -409,32 +422,12 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
-                return op;
-                //// 获取控制标签
-                //var ctlTag = _plc.GetTagInfoByGroup("Axis").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
-                //// 获取参数标签
-                //var paramTag = _plc.GetTagInfoByGroup("AxisParam").FirstOrDefault(o => o.Description == ((EAxisName)axisId).GetDescription());
-
-                //if (ctlTag == null || paramTag == null)
-                //{
-                //    op.SetFailure("未找到对应标签");
-                //    return op;
-                //}
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".Abs");
+                
                 //// 写入位置和速度
-                //var positionTag = paramTag.Members[1].Members[posId + 1];   //因为第0位是绝对运动位置的数据，应该从1开始，所以加1
-                //var speedTag = paramTag.Members[2].Members[posId + 1];   //因为第0位是绝对运动速度的数据，应该从1开始，所以加1
-                //// 选择点位
-                //var posSelected = ctlTag.Members[14];
-
-                //var op_pos = _plc.WriteAsync(positionTag.TT, position);
-                //var op_speed = _plc.WriteAsync(speedTag.TT, speed);
-                //var op_posId = _plc.WriteAsync(posSelected.TT, (short)(posId + 2));  //因为第1位是绝对运动的选择，应该从2开始，所以加2
-                //await Task.WhenAll(op_pos, op_speed, op_posId);
-
+                
                 ////触发绝对运动
-                //var absCmd = ctlTag.Members[4];
-                //await _plc.WriteAsync(absCmd.TT, true);
+                return await _plc.WriteAsync(label, true);
 
                 //if (wait)
                 //{
@@ -472,34 +465,12 @@ namespace IModule.FDLPT.MotionControl
 
         public async Task<OperateResult> RelativeMoveAsync(int axisId, double distance, double speed, bool wait = true, int timeOut = 1000 * 10)
         {
-            var pos = (await GetCurrentPositionAsync(axisId)).GetValue() + distance;
-            return await AbsoluteMoveAsync(axisId, pos, speed, wait: wait, timeOut: timeOut);
-        }
+            string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".下发", ".Abs");
 
-        public async Task<OperateResult> MoveToAxisPostion(string axisName, string posName)
-        {
-            OperateResult op = new OperateResult();
-            try
-            {
-                MessageBox.Show("未实现");
-                return op;
-                //var tag = _plc.GetTagInfoByGroup("AxisPosition").FirstOrDefault();
-                //foreach (var member in tag.Members)
-                //{
-                //    if (member.Description == $"{axisName}_{posName}")
-                //    {
-                //        return await _plc.WriteAsync(member.TT, true);
-                //    }
-                //}
+            //// 写入位置和速度
 
-                //op.SetFailure("未找到该点位，请确认参数或PLC文件");
-                //return op;
-            }
-            catch (Exception ex)
-            {
-                op.SetFailure($"点位运动失败{ex.Message}");
-                return op;
-            }
+            ////触发绝对运动
+            return await _plc.WriteAsync(label, true);
         }
 
         OperateResult<double> IMotionController.GetActualPositionAsync(int axisId)
@@ -527,7 +498,6 @@ namespace IModule.FDLPT.MotionControl
             OperateResult<bool> op = new OperateResult<bool>();
             try
             {
-                MessageBox.Show("未实现");
                 return op;
             }
             catch (Exception ex)
@@ -547,8 +517,8 @@ namespace IModule.FDLPT.MotionControl
             OperateResult<bool> op = new OperateResult<bool>();
             try
             {
-                MessageBox.Show("未实现");
-                return op;
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".状态", ".ServoOn");
+                return await _plc.ReadAsync<bool>(label);
             }
             catch (Exception ex)
             {
@@ -558,18 +528,39 @@ namespace IModule.FDLPT.MotionControl
         }
 
         /// <summary>
-        /// 获取限位状态
+        /// 获取正极限状态
         /// </summary>
         /// <param name="axisId">轴Id</param>
         /// <returns></returns>
-        public async Task<OperateResult<bool, bool>> GetLimitStatusAsync(int axisId)
+        public async Task<OperateResult<bool>> GetPosLimitStatusAsync(int axisId)
         {
-            OperateResult<bool, bool> op = new OperateResult<bool, bool>();
+            OperateResult<bool> op = new OperateResult<bool>();
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".状态", ".PositiveLimitInput");
+                return await _plc.ReadAsync<bool>(label);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
                 return op;
+            }
+        }
+
+        /// <summary>
+        /// 获取负极限状态
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <returns></returns>
+        public async Task<OperateResult<bool>> GetNegLimitStatusAsync(int axisId)
+        {
+            OperateResult<bool> op = new OperateResult<bool>();
+            op.IsSuccess = true;
+            try
+            {
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".状态", ".NegativeLimitInput");
+                return await _plc.ReadAsync<bool>(label);
             }
             catch (Exception ex)
             {
@@ -588,8 +579,8 @@ namespace IModule.FDLPT.MotionControl
             OperateResult<float> op = new OperateResult<float>();
             try
             {
-                MessageBox.Show("未实现");
-                return op;
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".状态", ".ActPos");
+                return await _plc.ReadAsync<float>(label);
             }
             catch (Exception ex)
             {
@@ -608,8 +599,8 @@ namespace IModule.FDLPT.MotionControl
             OperateResult<float> op = new OperateResult<float>();
             try
             {
-                MessageBox.Show("未实现");
-                return op;
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".状态", ".ActVel");
+                return await _plc.ReadAsync<float>(label);
             }
             catch (Exception ex)
             {
@@ -628,18 +619,18 @@ namespace IModule.FDLPT.MotionControl
                 var axisY = _service.Axes.FirstOrDefault(o => o.AxisName == EAxisName.PrintY.GetDescription());
                 var axisT = _service.Axes.FirstOrDefault(o => o.AxisName == EAxisName.PrintT.GetDescription());
 
-                var taskX = AbsoluteMoveAsync(axisX.AxisId, (double)(offset.X), axisX.MoveSpeed);
-                var taskY = AbsoluteMoveAsync(axisY.AxisId, (double)(offset.Y), axisY.MoveSpeed);
-                var taskT = AbsoluteMoveAsync(axisT.AxisId, (double)(offset.R), axisT.MoveSpeed);
+                //var taskX = AbsoluteMoveAsync(axisX.AxisId, (double)(offset.X), axisX.MoveSpeed);
+                //var taskY = AbsoluteMoveAsync(axisY.AxisId, (double)(offset.Y), axisY.MoveSpeed);
+                //var taskT = AbsoluteMoveAsync(axisT.AxisId, (double)(offset.R), axisT.MoveSpeed);
 
-                var ret = await Task.WhenAll(taskX, taskY, taskT);
+                //var ret = await Task.WhenAll(taskX, taskY, taskT);
 
-                if (ret.Any(o=>!o.IsSuccess))
-                {
-                    var message = ret.Where(o => !o.IsSuccess).Select(o => o.Message);
-                    op.SetFailure(message.ToJsonString());
-                    return op;
-                }
+                //if (ret.Any(o=>!o.IsSuccess))
+                //{
+                //    var message = ret.Where(o => !o.IsSuccess).Select(o => o.Message);
+                //    op.SetFailure(message.ToJsonString());
+                //    return op;
+                //}
                 return op;
             }
             catch (Exception ex)
@@ -654,13 +645,24 @@ namespace IModule.FDLPT.MotionControl
         /// </summary>
         /// <param name="workPos"></param>
         /// <returns></returns>
-        public async Task<OperateResult<TableId>> GetTableIdByWorkPos(WorkPos workPos = WorkPos.Pos2)
+        public async Task<OperateResult<TableId>> GetTableIdByWorkPosAsync(WorkPos workPos = WorkPos.Pos2)
         {
             OperateResult<TableId> op = new OperateResult<TableId>();
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
+                int id = 0;
+                foreach (var item in PLCLabel.TableLabels[workPos.GetDescription()])
+                {
+                    var isInSheetPos_op = await _plc.ReadAsync<bool>(item);
+                    if (isInSheetPos_op.IsSuccess && isInSheetPos_op.Content)
+                    {
+                        op.Content = (TableId)id;
+                        return op;
+                    }
+                    id++;
+                }
+                op.SetFailure("未找到该工位台盘号");
                 return op;
             }
             catch (Exception ex)
@@ -710,7 +712,7 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
-                var ret = await GetTableIdByWorkPos(workPos);
+                var ret = await GetTableIdByWorkPosAsync(workPos);
                 if (!ret.IsSuccess)
                 {
                     op.SetFailure(ret.Message);
@@ -738,8 +740,8 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
-                return op;
+                string label = PLCLabel.GetVacuumLabel(id, side, status);
+                return _plc.Write(label, status);
             }
             catch (Exception ex)
             {
@@ -767,6 +769,77 @@ namespace IModule.FDLPT.MotionControl
             catch (Exception ex)
             {
                 op.SetFailure("检查真空失败\n" + ex.Message);
+                return op;
+            }
+        }
+
+        public async Task RefreshStatus(Axis axis)
+        {
+            string label = PLCLabel.BuildLabel("Axis", "[", axis.AxisId.ToString(), "]", ".状态");
+            await ((CIP)_plc).ReadStructAsync<Axis>(label, axis);
+        }
+
+        public async Task<OperateResult> MoveXYTWithOffset(TableId tableId, HPointXY offset, bool isCalib = false)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                string preLabel = PLCLabel.BuildLabel("纠偏", ".下发", "[", tableId.GetDescription(), "]");
+                string xLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
+                string yLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
+                string tLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
+                string cmdLabel = PLCLabel.BuildLabel(preLabel, isCalib ? "校正触发" : "相机触发");
+
+                Task taskX = _plc.WriteAsync(xLabel, offset.X);
+                Task taskY = _plc.WriteAsync(xLabel, offset.Y);
+                Task taskT = _plc.WriteAsync(xLabel, offset.R);
+                await Task.WhenAll(taskX, taskY, taskT);
+
+                await _plc.WriteAsync(cmdLabel, true);
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"写入偏移失败,IsCalib:{isCalib}\n{ex.Message}");
+                return op;
+            }
+        }
+        public async Task<OperateResult> MoveXYTWithOffset(WorkPos workPos, HPointXY offset, bool isCalib = false)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var getTableId = await GetTableIdByWorkPosAsync(workPos);
+                TableId tableId = TableId.A;
+                if (getTableId.IsSuccess)
+                {
+                    tableId = getTableId.Content;
+                }
+                else
+                {
+                    op.SetFailure(getTableId.Message);
+                    return op;
+                }
+
+                    string preLabel = PLCLabel.BuildLabel("纠偏", ".下发", "[", tableId.GetDescription(), "]");
+                string xLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
+                string yLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
+                string tLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
+                string cmdLabel = PLCLabel.BuildLabel(preLabel, isCalib ? "校正触发" : "相机触发");
+
+                Task taskX = _plc.WriteAsync(xLabel, offset.X);
+                Task taskY = _plc.WriteAsync(xLabel, offset.Y);
+                Task taskT = _plc.WriteAsync(xLabel, offset.R);
+                await Task.WhenAll(taskX, taskY, taskT);
+
+                await _plc.WriteAsync(cmdLabel, true);
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"写入偏移失败,IsCalib:{isCalib}\n{ex.Message}");
                 return op;
             }
         }

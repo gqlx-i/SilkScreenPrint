@@ -66,18 +66,16 @@ namespace IModule.FDLPT.ViewModel
         /// <summary>
         /// 进纸
         /// </summary>
-        [RelayCommand]
-        public async Task ForwardPaper()
+        public async Task ForwardPaper(bool status)
         {
-            await _plc.WriteAsync<bool>(PLCLabel.GetTableLabel("进纸", _pos), true);
+            await _plc.WriteAsync<bool>(PLCLabel.GetTableLabel("进纸", _pos), status);
         }
         /// <summary>
         /// 退纸
         /// </summary>
-        [RelayCommand]
-        public async Task BackPaper()
+        public async Task BackPaper(bool status)
         {
-            await _plc.WriteAsync<bool>(PLCLabel.GetTableLabel("退纸", _pos), true);
+            await _plc.WriteAsync<bool>(PLCLabel.GetTableLabel("退纸", _pos), status);
         }
         /// <summary>
         /// 卷纸复位
@@ -168,11 +166,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task ReadParamFromPLC()
         {
-            var op = await ((CIP)_plc).ReadStructAsync<TableParameter>(PLCLabel.BuildLabel(PLCLabel.Turntable_Param_Struct, "[", _pos.GetDescription(), "]"));
-            if (op.IsSuccess && op.Content != null)
-            {
-                TableParameter = op.Content;
-            }
+            await ((CIP)_plc).ReadStructAsync<TableParameter>(PLCLabel.BuildLabel(PLCLabel.Turntable_Param_Struct, "[", _pos.GetDescription(), "]"), TableParameter);
 
             TableParameter.FrontAxis = _plc.Read<float>(PLCLabel.GetTableLabel("内轴当前卷径", _pos)).GetValue();
             TableParameter.RearAxis = _plc.Read<float>(PLCLabel.GetTableLabel("外轴当前卷径", _pos)).GetValue();
@@ -180,6 +174,8 @@ namespace IModule.FDLPT.ViewModel
             TableParameter.RightVacuumStatus = false;   //1吸2破
             TableParameter.LightStatus = false; // 1打开0关闭
             TableParameter.TableStatus = false;   // 0启用1禁用
+
+            SqlSugarHelper.DB.Storageable(TableParameter).ExecuteCommand();
         }
         [RelayCommand]
         public async Task WriteParamToPLC()

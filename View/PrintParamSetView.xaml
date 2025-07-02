@@ -34,8 +34,8 @@
                 <ha:NumericUpDown Value="{Binding StartPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="印刷结束位置:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="回墨速度:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <!--<TextBlock VerticalAlignment="Center" Text="回墨速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
                 <TextBlock VerticalAlignment="Center" Text="墨刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding InkBladeTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="墨刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
@@ -54,8 +54,8 @@
                 <ha:NumericUpDown Value="{Binding SilkPrintHeight_C}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台D:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding SilkPrintHeight_D}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="丝网图像检测高度:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding SilkImageDetectionHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <!--<TextBlock VerticalAlignment="Center" Text="丝网图像检测高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding SilkImageDetectionHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
                 <TextBlock VerticalAlignment="Center" Text="丝网待机高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding SilkReadyHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="丝网测高高度:" HorizontalAlignment="Right" Margin="5, 2"/>
@@ -68,8 +68,8 @@
                 <ha:NumericUpDown Value="{Binding TableZeroHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="印刷升降高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding PrintLiftHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="平移轴更换刮墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ReplaceInkBladeScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <!--<TextBlock VerticalAlignment="Center" Text="平移轴更换刮墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ReplaceInkBladeScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
             </UniformGrid>
         </GroupBox>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">

@@ -9,6 +9,16 @@ namespace IModule.FDLPT.Common
 {
     public static class PLCLabel
     {
+
+        //印刷参数结构体标签
+        public const string Print_Param_Struct = "印刷.参数";
+        // 转台台面参数结构体标签
+        public const string Turntable_Param_Struct = "转台.台面参数";
+        // 进片参数结构体标签
+        public const string InSheet_Param_Struct = "进片.参数";
+        // 出片参数结构体标签
+        public const string OutSheet_Param_Struct = "出片.参数";
+
         // 系统下发
         public const string System_Issue_AllowOutUnPrint = "系统.下发.未印刷允许出片";
         public const string System_Issue_SqueegeeAdvanceAction = "系统.下发.刮墨刀提前动作";
@@ -186,8 +196,7 @@ namespace IModule.FDLPT.Common
         public const string Turntable_Issue_Valve3 = "转台.台面下发[3].大小气";
         public const string Turntable_Issue_Valve4 = "转台.台面下发[4].大小气";
 
-        // 转台台面参数
-        public const string Turntable_Param_Struct = "转台.台面参数";
+       
 
         // 转台转台状态
         public const string Turntable_Status_CTTime = "转台.转台状态.CT时间";
@@ -280,6 +289,8 @@ namespace IModule.FDLPT.Common
         public const string Print_Issue_ChangeSqueegeeInk = "印刷.下发.更换刮刀墨刀";
         public const string Print_Issue_SqueegeeInkReturn = "印刷.下发.刮刀墨刀回位";
         public const string Print_Issue_SqueegeeCompressionCalib = "印刷.下发.刮刀压缩量标定";
+
+        
 
         // 印刷报警
         public const string Print_Alarm_LwWord = "印刷.报警.lwWORD";

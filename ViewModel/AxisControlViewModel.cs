@@ -113,7 +113,7 @@ namespace IModule.FDLPT.ViewModel
             }
             if (status)
             {
-                _motionController.SetJogSpeed(SelectedAxis.AxisId, SelectedAxis.JogSpeed);
+                _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
             }
             await _motionController.JogPositiveAsync(SelectedAxis.AxisId, status);
         }
@@ -121,7 +121,7 @@ namespace IModule.FDLPT.ViewModel
         {
             if (status)
             {
-                _motionController.SetJogSpeed(SelectedAxis.AxisId, SelectedAxis.JogSpeed);
+                _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
             }
             await _motionController.JogNegativeAsync(SelectedAxis.AxisId, status);
         }
@@ -133,7 +133,7 @@ namespace IModule.FDLPT.ViewModel
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.AbsolutePosition, SelectedAxis.MoveSpeed); 
+            await _motionController.AbsoluteMoveAsync(SelectedAxis.AxisId, SelectedAxis.Position, SelectedAxis.Speed); 
 
         }
         [RelayCommand]
@@ -144,98 +144,7 @@ namespace IModule.FDLPT.ViewModel
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            await _motionController.RelativeMoveAsync(SelectedAxis.AxisId, SelectedAxis.RelativeDistance, SelectedAxis.MoveSpeed);
-        }
-        [RelayCommand]
-        public async Task MoveToPositionAsync(object param)
-        {
-            if (!(param is string posName))
-            {
-                MessageBox.Show("请确认参数");
-                return;
-            }
-            if (SelectedAxis == null)
-            {
-                MessageBox.Show("请先选中轴");
-                return;
-            }
-            if (SelectedAxis.SelectedAxisPosition == null)
-            {
-                MessageBox.Show("请先选中轴点位");
-                return;
-            }
-            await _motionController.MoveToAxisPostion(SelectedAxis.AxisName, posName);
-        }
-
-        [RelayCommand]
-        public async Task AddPositionAsync()
-        {
-            if (SelectedAxis == null)
-            {
-                MessageBox.Show("请先选中轴");
-                return;
-            }
-            var axisPosition = new AxisPosition()
-            {
-                Id = SelectedAxis.AxisPositions.Select(o => o.Id).Max() + 1,
-                AxisId = SelectedAxis.AxisId
-            };
-
-            var res = await HelperWindowModel.GetInstance().ShowDialog<ModifyAxisPositionView, AxisPosition>("新建点位", ECustomWindowSize.S, new ModifyAxisPositionViewModel(axisPosition));
-            if (res.IsConfirmed)
-            {
-                //数据库中添加
-                SqlSugarHelper.DB.Insertable<AxisPosition>(res.Result).ExecuteCommand();
-                //集合中添加
-                SelectedAxis.AxisPositions.Add(res.Result);
-            }
-        }
-        [RelayCommand]
-        public async Task ModifyPositionAsync()
-        {
-            if (SelectedAxis == null)
-            {
-                MessageBox.Show("请先选中轴");
-                return;
-            }
-            if (SelectedAxis.SelectedAxisPosition == null)
-            {
-                MessageBox.Show("请先选中轴点位");
-                return;
-            }
-            var axisPosition = new AxisPosition()
-            {
-                Id = SelectedAxis.SelectedAxisPosition.Id,
-                AxisId = SelectedAxis.AxisId,
-                Name = SelectedAxis.SelectedAxisPosition.Name,
-                Position = SelectedAxis.SelectedAxisPosition.Position,
-                Velocity = SelectedAxis.SelectedAxisPosition.Velocity,
-                Tolerance = SelectedAxis.SelectedAxisPosition.Tolerance
-            };
-            var res = await HelperWindowModel.GetInstance().ShowDialog<ModifyAxisPositionView, AxisPosition>("修改点位", ECustomWindowSize.S, new ModifyAxisPositionViewModel(axisPosition));
-            if (res.IsConfirmed)
-            {
-                SqlSugarHelper.DB.Updateable<AxisPosition>(res.Result).Where(o => o.Id == res.Result.Id).ExecuteCommand();
-                int index = SelectedAxis.AxisPositions.ToList().FindIndex(o => o.Id == res.Result.Id);
-                SelectedAxis.AxisPositions[index] = res.Result;
-            }
-        }
-
-        [RelayCommand]
-        public void DeletePosition()
-        {
-            if (SelectedAxis == null)
-            {
-                MessageBox.Show("请先选中轴");
-                return;
-            }
-            if (SelectedAxis.SelectedAxisPosition == null)
-            {
-                MessageBox.Show("请先选中轴点位");
-                return;
-            }
-            SqlSugarHelper.DB.Deleteable<AxisPosition>().Where(o => o.Id == SelectedAxis.SelectedAxisPosition.Id).ExecuteCommand();
-            SelectedAxis.AxisPositions.Remove(SelectedAxis.SelectedAxisPosition);
+            await _motionController.RelativeMoveAsync(SelectedAxis.AxisId, SelectedAxis.Position, SelectedAxis.Speed);
         }
 
         /// <summary>
@@ -257,36 +166,14 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
+                List<Task> tasks = new List<Task>();
                 //Stopwatch sw = new Stopwatch();
                 //sw.Start();
                 foreach (var item in Axes)
                 {
-                    //使能状态
-                    var enable = _motionController.GetIsEnabledAsync(item.AxisId);
-
-                    //正负限位状态
-                    var status = _motionController.GetLimitStatusAsync(item.AxisId);
-
-                    //回零状态
-                    //解析轴参数中的homed
-                    var homed = _motionController.GetIsHomedAsync(item.AxisId);
-
-                    //当前位置
-                    var pos = _motionController.GetCurrentPositionAsync(item.AxisId);
-
-                    //当前速度
-                    var speed = _motionController.GetCururentSpeedAsync(item.AxisId);
-
-                    await Task.WhenAll(enable, status, homed, pos, speed).WaitAsync(TimeSpan.FromMilliseconds(800));
-
-                    item.IsEnabled = enable.Result.GetValue();
-                    item.IsHomed = homed.Result.GetValue();
-                    item.IsPositiveLimit = status.Result.Content2;
-                    item.IsNegativeLimit = status.Result.Content1;
-                    item.CurrentPosition = pos.Result.GetValue();
-                    item.CurrentSpeed = speed.Result.GetValue();
+                    tasks.Add(_motionController.RefreshStatus(item));
                 }
-                //sw.Stop();
+                await Task.WhenAll(tasks);
                 //Debug.WriteLine(sw.ElapsedMilliseconds);
             }
             catch (Exception ex)

@@ -64,8 +64,8 @@
         <GroupBox Grid.Row="1" Grid.Column="0" Header="卷纸操作" Style="{StaticResource GroupBoxTab}" Background="White">
             <UniformGrid Columns="2">
                 <Button Command="{Binding ReplacePaperCommand}" Content="更换卷纸" Width="100"/>
-                <Button Command="{Binding ForwardPaperCommand}" Content="进纸" Width="100"/>
-                <Button Command="{Binding BackPaperCommand}" Content="退纸" Width="100"/>
+                <Button IsMouseCapturedChanged="ForwordPaperChanged" Content="进纸" Width="100"/>
+                <Button IsMouseCapturedChanged="BackPaperChanged" Content="退纸" Width="100"/>
                 <Button Command="{Binding ResetPaperCommand}" Content="复位" Width="100"/>
                 <Button Command="{Binding ForwardExcerptParperCommand}" Content="进一段纸" Width="100"/>
             </UniformGrid>

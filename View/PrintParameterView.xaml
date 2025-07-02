@@ -27,8 +27,8 @@
                     <UniformGrid Columns="4" Grid.Column="0">
                         <TextBlock VerticalAlignment="Center" Text="印刷速度" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                        <TextBlock VerticalAlignment="Center" Text="回墨速度" HorizontalAlignment="Right" Margin="5, 2"/>
-                        <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <!--<TextBlock VerticalAlignment="Center" Text="回墨速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
                         <TextBlock VerticalAlignment="Center" Text="印刷高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding PrintHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="印刷压力" HorizontalAlignment="Right" Margin="5, 2"/>
@@ -46,7 +46,7 @@
                         <TextBlock VerticalAlignment="Center" Text="印刷结束位置" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="刮刀气缸压缩量" HorizontalAlignment="Right" Margin="5, 2"/>
-                        <ha:NumericUpDown Value="{Binding ScraperCylinderCompression}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperCylinderCompression}" IsReadOnly="True" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                     </UniformGrid>
                     <!--补偿设置-->
                     <!--2工位设置的时印刷头1与台盘左台面-->
@@ -94,7 +94,7 @@
                 <UniformGrid Columns="4">
                     <Button Command="{Binding PrintOnceCommand}" Width="80" Content="单次印刷"/>
                     <Button Command="{Binding ScrapingOnceCommand}" Width="80" Content="单次刮"/>
-                    <Button Command="{Binding ImproveInkPowerCommand}" Width="80" Content="墨力提升"/>
+                    <!--<Button Command="{Binding CompressionCalibCommand}" Width="80" Content="压缩量标定"/>-->
                     <Button Command="{Binding InkReturnOnceCommand}" Width="80" Content="单次回墨"/>
                 </UniformGrid>
             </GroupBox>

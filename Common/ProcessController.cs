@@ -215,7 +215,7 @@ namespace IModule.FDLPT.Common
 
                 await Task.WhenAll(tasks);
 
-                var tableId_op = await _motion.GetTableIdByWorkPos();
+                var tableId_op = await _motion.GetTableIdByWorkPosAsync();
                 if (!tableId_op.IsSuccess)
                 {
                     throw new Exception($"获取台盘号失败\n{tableId_op.Message}");
@@ -298,7 +298,7 @@ namespace IModule.FDLPT.Common
                     throw new Exception($"{id.GetDescription()}相机获取Mark失败\n{mark_op.Message}");
                 }
 
-                var tableId_op = await _motion.GetTableIdByWorkPos();
+                var tableId_op = await _motion.GetTableIdByWorkPosAsync();
                 if (!tableId_op.IsSuccess)
                 {
                     throw new Exception($"获取台盘号失败\n{tableId_op.Message}");

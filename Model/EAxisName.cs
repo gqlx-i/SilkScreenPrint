@@ -13,7 +13,7 @@ namespace IModule.FDLPT.Model
     public enum EAxisName
     {
         [Description("矫正X轴")]
-        PrintX = 1,
+        PrintX,
         [Description("矫正Y轴")]
         PrintY,
         [Description("矫正T轴")]

@@ -34,9 +34,12 @@
   <ItemGroup>
     <Compile Remove="Camera\DaHuaCamera.cs" />
     <Compile Remove="Class1.cs" />
+    <Compile Remove="DBModel\AxisPosition.cs" />
     <Compile Remove="PLC\CIPCompolet.cs" />
     <Compile Remove="PLC\EIP.cs" />
     <Compile Remove="PLC\OPC.cs" />
+    <Compile Remove="ViewModel\ModifyAxisPositionViewModel.cs" />
+    <Compile Remove="View\ModifyAxisPositionView.xaml.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -144,6 +147,10 @@
 
   <ItemGroup>
     <EditorConfigFiles Remove="D:\hpc\NewPlate\IModule.FDLPT\ViewModel\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="View\ModifyAxisPositionView.xaml" />
   </ItemGroup>
 
   <ItemGroup>
