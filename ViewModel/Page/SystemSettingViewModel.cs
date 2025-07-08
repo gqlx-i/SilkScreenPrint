@@ -12,6 +12,7 @@ using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
 using NPOI.SS.Formula.Functions;
 using Opc.Ua;
 using OpenTK.Audio.OpenAL;
@@ -24,6 +25,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Shapes;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace IModule.FDLPT.ViewModel.Page
@@ -255,7 +257,7 @@ namespace IModule.FDLPT.ViewModel.Page
             SqlSugarHelper.DB.Updateable<SystemConfig>(Service.SystemConfig).Where(o => o.Id == Service.SystemConfig.Id).ExecuteCommand();
 
             //写入PLC
-            WriteParameterToPLC();
+            //WriteParameterToPLC();
         }
 
         public void WriteParameterToPLC()
@@ -582,6 +584,27 @@ namespace IModule.FDLPT.ViewModel.Page
 
         }
 
+        /// <summary>
+        /// 选择图像保存路径
+        /// </summary>
+        [RelayCommand]
+        void SelectPath()
+        {
+            OpenFolderDialog dialog = new OpenFolderDialog()
+            {
+                Multiselect = false,
+                InitialDirectory = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestImg")
+            };
+            if ((bool)dialog.ShowDialog())
+            {
+                if (string.IsNullOrWhiteSpace(dialog.FolderName))
+                {
+                    IPlatformService.Default.ShowToastMessage("路径不存在或不合法,请重新选择");
+                    return;
+                }
+                Service.SystemConfig.ImagePath = dialog.FolderName;
+            }
+        }
 
         /// <summary>
         /// 打开图像保存路径
@@ -596,7 +619,7 @@ namespace IModule.FDLPT.ViewModel.Page
             }
             try
             {
-                if (Directory.Exists(Path.GetDirectoryName(path)))
+                if (Directory.Exists(System.IO.Path.GetDirectoryName(path)))
                 {
                     System.Diagnostics.Process.Start("explorer.exe", $"/e,/select,{path}");
 

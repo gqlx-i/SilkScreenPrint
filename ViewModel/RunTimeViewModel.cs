@@ -25,7 +25,7 @@ namespace IModule.FDLPT.ViewModel
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             _timer = new Timer();
             _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 1000 * 1;
+            _timer.Interval = CommonInfo.RefreshInterval;
             RunTimeList = new List<LabelDataBase>();
             RunTimeList.Add(new LabelData<double>() { Label = "CTTime", Description = "CT时间" });
             RunTimeList.Add(new LabelData<double>() { Label = "TurntableInProductTime", Description = "转台进片时间" });

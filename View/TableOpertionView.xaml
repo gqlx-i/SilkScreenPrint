@@ -55,9 +55,9 @@
                 <ha:NumericUpDown Value="{Binding TakeImageDelay}" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="进段纸距离(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding InExcerptParperDistance}" VerticalAlignment="Center" Margin="5,0"/>
-                <TextBlock Text="前轴(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
+                <TextBlock Text="内轴(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding FrontAxis}" VerticalAlignment="Center" Margin="5,0"/>
-                <TextBlock Text="后轴(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
+                <TextBlock Text="外轴(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding RearAxis}" VerticalAlignment="Center" Margin="5,0"/>
             </UniformGrid>
         </GroupBox>
@@ -90,6 +90,11 @@
                 <Button Command="{Binding SwitchTableCommand}" Width="100" Background="{Binding TableParameter.TableStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
                     <Button.Content>
                         <Run Text="{Binding TableParameter.TableStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}台面禁用{0}}"/>
+                    </Button.Content>
+                </Button>
+                <Button Command="{Binding SwitchValveCommand}" Width="100" Background="{Binding TableParameter.ValveStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
+                    <Button.Content>
+                        <Run Text="{Binding TableParameter.ValveStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}大小气{0}}"/>
                     </Button.Content>
                 </Button>
             </UniformGrid>

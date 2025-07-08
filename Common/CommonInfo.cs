@@ -36,7 +36,7 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// Alarm数据刷新间隔，单位：毫秒ms
         /// </summary>
-        public static int RefreshInterval { get; set; } = 100 * 5;
+        public static int RefreshInterval { get; set; } = 10 * 10;
 
         /// <summary>
         /// 标定文件数据存放目录

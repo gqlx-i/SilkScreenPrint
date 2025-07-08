@@ -80,6 +80,9 @@ namespace IModule.FDLPT.DBModel
         [Display(Name = "台盘禁用")]
         [ObservableProperty]
         private bool _tableStatus;
+        [Display(Name = "大小气")]
+        [ObservableProperty]
+        private bool _valveStatus;
 
         public ushort ReadCount => 1;
 

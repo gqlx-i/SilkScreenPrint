@@ -204,8 +204,8 @@
             <TabItem Header="点位运动">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="5*"/>
                         <RowDefinition Height="3*"/>
-                        <RowDefinition Height="2*"/>
                     </Grid.RowDefinitions>
                     <ItemsControl ItemsSource="{Binding AxisPositions}">
                         <ItemsControl.ItemsPanel>
@@ -216,7 +216,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <GroupBox Style="{StaticResource BaseStyle}" Header="{Binding Label}">
-                                    <DataGrid ItemsSource="{Binding Data}" Background="White" CanUserAddRows="False" CanUserSortColumns="False" CanUserDeleteRows="False" AutoGenerateColumns="False" SelectedItem="{Binding DataContext.SelectedAxisPosition, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                    <DataGrid ItemsSource="{Binding Data}" Background="White" CanUserAddRows="False" ScrollViewer.CanContentScroll="False" CanUserSortColumns="False" CanUserDeleteRows="False" AutoGenerateColumns="False" SelectedItem="{Binding DataContext.SelectedAxisPosition, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
                                         <DataGrid.Columns>
                                             <DataGridTemplateColumn Width="*">
                                                 <DataGridTemplateColumn.Header>

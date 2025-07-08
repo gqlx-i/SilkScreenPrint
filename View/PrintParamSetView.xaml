@@ -20,30 +20,6 @@
             <UniformGrid Columns="8">
                 <TextBlock VerticalAlignment="Center" Text="印刷压力:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding PrintPressure}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="印刷速度:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="刮刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ScraperTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="刮刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ScraperBottomHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="刮刀印刷延迟:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ScraperPrintDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="印刷起始位置:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding StartPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="印刷结束位置:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <!--<TextBlock VerticalAlignment="Center" Text="回墨速度:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
-                <TextBlock VerticalAlignment="Center" Text="墨刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding InkBladeTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="墨刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding InkBladeBottomHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="墨刀回墨延迟:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding InkBladeReturnDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="印刷高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding PrintHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台A" HorizontalAlignment="Right" Margin="5, 2"/>
@@ -54,22 +30,74 @@
                 <ha:NumericUpDown Value="{Binding SilkPrintHeight_C}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="丝网印刷高度-平台D:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding SilkPrintHeight_D}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <!--<TextBlock VerticalAlignment="Center" Text="丝网图像检测高度:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding SilkImageDetectionHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
+                <TextBlock VerticalAlignment="Center" Text="丝网标定高度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding SilkCalibHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="丝网待机高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding SilkReadyHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="丝网测高高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding SilkHeightDetectPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="更换刮刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ReplaceScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <TextBlock VerticalAlignment="Center" Text="更换墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ReplaceInkBladePos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="台面零点高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding TableZeroHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                 <TextBlock VerticalAlignment="Center" Text="印刷升降高度:" HorizontalAlignment="Right" Margin="5, 2"/>
                 <ha:NumericUpDown Value="{Binding PrintLiftHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                <!--<TextBlock VerticalAlignment="Center" Text="平移轴更换刮墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
-                <ha:NumericUpDown Value="{Binding ReplaceInkBladeScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
+                <TextBlock VerticalAlignment="Center" Text="测高补偿:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding MeansureHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="印刷速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="印刷延时:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperPrintDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="印刷起始位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding StartPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="印刷终止位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding EndPrintPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="回墨速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="回墨延时:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeReturnDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="更换刮墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ReplaceInkBladeScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="提前下刀距离:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding PreDownDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="提前收刀距离:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding PreUpDistance}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="印刷加速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding PrintAcc}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="印刷减速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding PrintDec}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="回墨加速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkReturnAcc}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="回墨减速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkReturnDec}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+
+                <TextBlock VerticalAlignment="Center" Text="刮刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="刮刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperBottomHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="更换刮刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ReplaceScraperPos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="刮刀速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="刮刀加速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperAcc}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="刮刀减速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ScraperDec}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+
+                <TextBlock VerticalAlignment="Center" Text="墨刀高度-上(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeTopHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="墨刀高度-下(mm):" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeBottomHeight}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="更换墨刀位置:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding ReplaceInkBladePos}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="墨刀速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="墨刀加速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeAcc}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                <TextBlock VerticalAlignment="Center" Text="墨刀减速度:" HorizontalAlignment="Right" Margin="5, 2"/>
+                <ha:NumericUpDown Value="{Binding InkBladeDec}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
             </UniformGrid>
         </GroupBox>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">

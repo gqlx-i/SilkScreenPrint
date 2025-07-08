@@ -146,13 +146,20 @@ namespace IModule.FDLPT.ViewModel
                             double x = CurrentNineCalibrationData.StartX + i * CurrentNineCalibrationData.IntervalX;
                             double y = CurrentNineCalibrationData.StartY + j * CurrentNineCalibrationData.IntervalY;
                             HPointXY targetPos = new HPointXY(x, y);
-                            Task move = motion.MoveXYTWithOffset(WorkPos.Pos2, targetPos, true);
-                            Task time = Task.Delay(1000 * 10);
+                            var move = motion.MoveXYTWithOffset(WorkPos.Pos2, targetPos, true);
+                            var time = Task.Delay(1000 * 10);
                             var taskFinish = await Task.WhenAny(move, time);
                             if (taskFinish == time)
                             {
                                 LogManager.GetInstance().LogError($"轴{index}位置运动失败");
                                 return;
+                            }
+                            if (!move.Result.IsSuccess)
+                            {
+                                string info = "轴".Build(index.ToString(), "位置运动失败\n", move.Result.Message);
+                                LogManager.GetInstance().LogError(info);
+                                //MessageBox.Show(info);
+                                //return;
                             }
 
                             // 获取图像点和物理坐标
@@ -220,7 +227,7 @@ namespace IModule.FDLPT.ViewModel
             }
             finally
             {
-                await motion.SwitchLight(0);
+                //await motion.SwitchLightAsync(0);
             }
         }
         [RelayCommand]
@@ -262,7 +269,6 @@ namespace IModule.FDLPT.ViewModel
                     return;
                 }
 
-                // 准备标定数据
                 // 准备标定数据
                 var pixelRows = CurrentNineCalibrationData.CalibrationPoints
                     .Select(p => (double)p.PointRC.Row!)

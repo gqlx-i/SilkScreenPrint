@@ -68,7 +68,7 @@ namespace IModule.FDLPT.PLC
                 if (existing.Length == 0)
                 {
                     _consoleProcess = new Process();
-                    _consoleProcess.StartInfo.FileName = @"D:\hpc\NewPlate\ConsoleApp1\bin\Debug\PlcBridge.exe";
+                    _consoleProcess.StartInfo.FileName = @"D:\NewPlate\ConsoleApp1\bin\Debug\PlcBridge.exe";
                     _consoleProcess.StartInfo.UseShellExecute = false;
                     _consoleProcess.StartInfo.CreateNoWindow = false;
                     //_consoleProcess.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
@@ -98,7 +98,7 @@ namespace IModule.FDLPT.PLC
             }
         }
 
-        public async Task<OperateResult<T>> ReadStructAsync<T>(string address, T obj) where T : IDataTransfer, new()
+        public async Task<OperateResult<T>> ReadStructAsync<T>(string address) where T : IDataTransfer, new()
         {
             OperateResult<T> op = new OperateResult<T>();
             op.IsSuccess = true;
@@ -110,9 +110,9 @@ namespace IModule.FDLPT.PLC
                 using var stream = client.GetStream();
 
                 byte[] send = Encoding.UTF8.GetBytes(command);
-                await stream.WriteAsync(send, 0, send.Length);
+                await stream.WriteAsync(send);
 
-                //T obj = new T();
+                T obj = new T();
                 byte[] buffer = new byte[1024];
                 int len = await stream.ReadAsync(buffer, 0, buffer.Length);
                 string result = Encoding.UTF8.GetString(buffer, 0, len);
@@ -123,7 +123,39 @@ namespace IModule.FDLPT.PLC
             }
             catch (Exception ex)
             {
-                op.SetFailure($"读取标签{address}失败{ex.Message}");
+                op.SetFailure($"读取标签{address}失败\n{ex.Message}");
+                return op;
+            }
+        }
+        public async Task<OperateResult> ReadStructAsync<T>(string address, T obj) where T : IDataTransfer, new()
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                string command = $"read {address}";
+
+                using var client = new TcpClient("127.0.0.1", 9000);
+                using var stream = client.GetStream();
+
+                byte[] send = Encoding.UTF8.GetBytes(command);
+                await stream.WriteAsync(send);
+
+                byte[] buffer = new byte[1024];
+                int len = await stream.ReadAsync(buffer, 0, buffer.Length);
+                string result = Encoding.UTF8.GetString(buffer, 0, len);
+                if (result.StartsWith("ERR"))
+                {
+                    op.SetFailure(result);
+                    return op;
+                }
+                var bytes = result.FromJSON<byte[]>();
+                obj.ParseSource(bytes);
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"读取标签{address}失败\n{ex.Message}");
                 return op;
             }
         }
@@ -142,11 +174,16 @@ namespace IModule.FDLPT.PLC
                 var datas = bytes.ToJsonString();
                 string command = $"write {address} {datas}";
                 byte[] send = Encoding.UTF8.GetBytes(command);
-                await stream.WriteAsync(send, 0, send.Length);
+                await stream.WriteAsync(send);
 
                 byte[] buffer = new byte[1024];
                 int len = await stream.ReadAsync(buffer, 0, buffer.Length);
                 string result = Encoding.UTF8.GetString(buffer, 0, len);
+                if (result.StartsWith("ERR"))
+                {
+                    op.SetFailure(result);
+                    return op;
+                }
                 op.IsSuccess = result == "OK";
                 return op;
             }
@@ -168,7 +205,7 @@ namespace IModule.FDLPT.PLC
             using var stream = client.GetStream();
 
             byte[] send = Encoding.UTF8.GetBytes(command);
-            await stream.WriteAsync(send, 0, send.Length);
+            await stream.WriteAsync(send);
         }
     }
 }

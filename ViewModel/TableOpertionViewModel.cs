@@ -103,31 +103,11 @@ namespace IModule.FDLPT.ViewModel
             string label;
             //破真空
             label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, false);
-            Task close = _plc.WriteAsync(label, !TableParameter.LeftVacuumStatus);
+            var close = _plc.WriteAsync(label, !TableParameter.LeftVacuumStatus);
             //吸真空
             label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, true);
-            Task open = _plc.WriteAsync(label, TableParameter.LeftVacuumStatus);
+            var open = _plc.WriteAsync(label, TableParameter.LeftVacuumStatus);
             await Task.WhenAll(close, open);
-            //if (TableParameter.LeftVacuumStatus)
-            //{
-            //    //破真空false
-            //    label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, false);
-            //    Task close = _plc.WriteAsync(label, !TableParameter.LeftVacuumStatus);
-            //    //吸真空On
-            //    label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, true);
-            //    Task open = _plc.WriteAsync(label, TableParameter.LeftVacuumStatus);
-            //    await Task.WhenAll(close, open);
-            //}
-            //else
-            //{
-            //    //吸真空false
-            //    label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, false);
-            //    Task close = _plc.WriteAsync(label, true);
-            //    //破真空On
-            //    label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, true);
-            //    Task open = _plc.WriteAsync(label, false);
-            //    await Task.WhenAll(close, open);
-            //}
         }
         /// <summary>
         /// 切换右侧真空状态
@@ -138,11 +118,11 @@ namespace IModule.FDLPT.ViewModel
             TableParameter.RightVacuumStatus = !TableParameter.RightVacuumStatus;
             string label;
             //破真空
-            label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, false);
-            Task close = _plc.WriteAsync(label, !TableParameter.RightVacuumStatus);
+            label = PLCLabel.GetVacuumLabel(_pos, TableSide.Right, false);
+            var close = _plc.WriteAsync(label, !TableParameter.RightVacuumStatus);
             //吸真空
-            label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, true);
-            Task open = _plc.WriteAsync(label, TableParameter.RightVacuumStatus);
+            label = PLCLabel.GetVacuumLabel(_pos, TableSide.Right, true);
+            var open = _plc.WriteAsync(label, TableParameter.RightVacuumStatus);
             await Task.WhenAll(close, open);
         }
         /// <summary>
@@ -151,8 +131,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task SwitchLight()
         {
-            MessageBox.Show("未实现");
-            await _plc.WriteAsync("开台面光源", TableParameter.LightStatus); // 1打开0关闭
+            TableParameter.LightStatus = !TableParameter.LightStatus;
+            await _plc.WriteAsync(PLCLabel.GetTableLabel("开台面光源", _pos), TableParameter.LightStatus); // 1打开0关闭
         }
         /// <summary>
         /// 切换台盘禁用状态
@@ -160,7 +140,17 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task SwitchTable()
         {
+            TableParameter.TableStatus = !TableParameter.TableStatus;
             await _plc.WriteAsync(PLCLabel.GetTableLabel("禁用", _pos), TableParameter.TableStatus);
+        }
+        /// <summary>
+        /// 切换台盘大小气状态
+        /// </summary>
+        [RelayCommand]
+        public async void SwitchValve()
+        {
+            TableParameter.ValveStatus = !TableParameter.ValveStatus;
+            await _plc.WriteAsync(PLCLabel.GetTableLabel("大小气", _pos), TableParameter.ValveStatus);
         }
 
         [RelayCommand]

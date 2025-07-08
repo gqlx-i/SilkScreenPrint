@@ -59,7 +59,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="回零" Width="2*">
+                    <DataGridTemplateColumn Header="原点" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsHomed, Converter={x:Static converter:Bool2ColorConverter.Instance}}">
@@ -116,7 +116,7 @@
                         Command="{Binding DisableCommand}"
                         Width="80" Height="30" Margin="5"/>
                     <Button Content="回零" 
-                        Command="{Binding HomeCommand}" IsEnabled="{Binding IsCanHome}"
+                        Command="{Binding HomeCommand}"
                         Width="80" Height="30" Margin="5"/>
                     <Button Content="复位" 
                         Command="{Binding ResetCommand}"
@@ -146,6 +146,10 @@
                         <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Center">
                             <TextBlock Text="位置:" VerticalAlignment="Center"/>
                             <hc:NumericUpDown Value="{Binding Position}" Width="80" Margin="5,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Center">
+                            <TextBlock Text="到位补偿:" VerticalAlignment="Center"/>
+                            <hc:NumericUpDown Value="{Binding Compensation}" Width="80" Margin="5,0"/>
                         </StackPanel>
                     </UniformGrid>
 

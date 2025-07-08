@@ -3,8 +3,11 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Master.Core.Module;
+using MathNet.Numerics;
+using MathNet.Numerics.Interpolation;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using NPOI.SS.Formula.Functions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -24,7 +27,7 @@ namespace IModule.FDLPT.Common
 {
     public partial class CameraCalibrationData : ObservableObject
     {
-       public Dictionary<CameraId, IntrinsicData> IntrinsicDatas { get; set; }
+        public Dictionary<CameraId, IntrinsicData> IntrinsicDatas { get; set; }
 
         // 旋转中心标定（仅相机4）
         public RotateCalibrationData CamToRotateCalibration { get; set; }
@@ -193,6 +196,10 @@ namespace IModule.FDLPT.Common
         private double _endAngle = 0;
         [ObservableProperty]
         private double _intervalAngle = 0;
+
+        // 插值器
+        public double[] RowFit { get; set; }
+        public double[] ColumnFit { get; set; }
     }
 
     /// <summary>

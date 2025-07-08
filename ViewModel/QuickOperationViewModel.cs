@@ -83,7 +83,7 @@ namespace IModule.FDLPT.ViewModel
             IsNeedProduct = _plc.Read<bool>(PLCLabel.System_Issue_NoSheet).GetValue();
             //_timer = new Timer();
             //_timer.Elapsed += _timer_Elapsed;
-            //_timer.Interval = 1000 * 2;
+            //_timer.Interval = CommonInfo.RefreshInterval;
             //_timer.Start();
         }
 

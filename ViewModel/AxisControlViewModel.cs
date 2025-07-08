@@ -35,10 +35,6 @@ namespace IModule.FDLPT.ViewModel
 
         [ObservableProperty]
         private Axis _selectedAxis;
-        partial void OnSelectedAxisChanged(Axis value)
-        {
-            IsCanHome = value.AxisId < (int)EAxisName.CV1_A || value.AxisId > (int)EAxisName.DReelOut;
-        }
         [ObservableProperty]
         private bool _isCanHome;
 
@@ -49,60 +45,60 @@ namespace IModule.FDLPT.ViewModel
         {
             Axes = IPlatformService.Default.GetSingleton<GlobalService>().Axes;
             _timer = new Timer();
-            _timer.Interval = 1000 * 1;
+            _timer.Interval = CommonInfo.RefreshInterval;
             _timer.Elapsed += _timer_Elapsed;
         }
 
         #region Command Binding
         [RelayCommand]
-        public void Enable()
+        public async void Enable()
         {
             if (SelectedAxis == null)
             {
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            _motionController.Enable(SelectedAxis.AxisId);
+            await _motionController.EnableAsync(SelectedAxis.AxisId);
         }
         [RelayCommand]
-        public void Disable()
+        public async void Disable()
         {
             if (SelectedAxis == null)
             {
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            _motionController.Disable(SelectedAxis.AxisId);
+            await _motionController.DisableAsync(SelectedAxis.AxisId);
         }
         [RelayCommand]
-        public void Home()
+        public async void Home()
         {
             if (SelectedAxis == null)
             {
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            _motionController.Home(SelectedAxis.AxisId); 
+            await _motionController.HomeAsync(SelectedAxis.AxisId); 
         }
         [RelayCommand]
-        public void Reset()
+        public async void Reset()
         {
             if (SelectedAxis == null)
             {
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            _motionController.Reset(SelectedAxis.AxisId);
+            await _motionController.ResetAsync(SelectedAxis.AxisId);
         }
         [RelayCommand]
-        public void Stop()
+        public async void Stop()
         {
             if (SelectedAxis == null)
             {
                 MessageBox.Show("请先选中轴");
                 return;
             }
-            _motionController.Stop(SelectedAxis.AxisId);
+            await _motionController.StopAsync(SelectedAxis.AxisId);
         }
         public async Task JogPositiveAsync(bool status)
         {
@@ -113,7 +109,7 @@ namespace IModule.FDLPT.ViewModel
             }
             if (status)
             {
-                _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
+                await _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
             }
             await _motionController.JogPositiveAsync(SelectedAxis.AxisId, status);
         }
@@ -121,7 +117,7 @@ namespace IModule.FDLPT.ViewModel
         {
             if (status)
             {
-                _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
+                await _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
             }
             await _motionController.JogNegativeAsync(SelectedAxis.AxisId, status);
         }
@@ -171,7 +167,7 @@ namespace IModule.FDLPT.ViewModel
                 //sw.Start();
                 foreach (var item in Axes)
                 {
-                    tasks.Add(_motionController.RefreshStatus(item));
+                    tasks.Add(_motionController.UpdateAxisStatusAsync(item));
                 }
                 await Task.WhenAll(tasks);
                 //Debug.WriteLine(sw.ElapsedMilliseconds);

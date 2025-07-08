@@ -18,6 +18,10 @@ namespace IModule.FDLPT.Common
         public const string InSheet_Param_Struct = "进片.参数";
         // 出片参数结构体标签
         public const string OutSheet_Param_Struct = "出片.参数";
+        // 点位状态结构体标签
+        public const string Position_Status_Struct = "印刷.状态.印刷头";
+        // 点位下发结构体标签
+        public const string Position_Issue_Struct = "印刷.下发.印刷头";
 
         // 系统下发
         public const string System_Issue_AllowOutUnPrint = "系统.下发.未印刷允许出片";
@@ -196,7 +200,10 @@ namespace IModule.FDLPT.Common
         public const string Turntable_Issue_Valve3 = "转台.台面下发[3].大小气";
         public const string Turntable_Issue_Valve4 = "转台.台面下发[4].大小气";
 
-       
+        public const string Turntable_Issue_Light1 = "转台.台面下发[1].开台面光源";
+        public const string Turntable_Issue_Light2 = "转台.台面下发[2].开台面光源";
+        public const string Turntable_Issue_Light3 = "转台.台面下发[3].开台面光源";
+        public const string Turntable_Issue_Light4 = "转台.台面下发[4].开台面光源";
 
         // 转台转台状态
         public const string Turntable_Status_CTTime = "转台.转台状态.CT时间";
@@ -250,6 +257,7 @@ namespace IModule.FDLPT.Common
         public const string Print_Status_Printing = "印刷.状态.正在印刷";
         public const string Print_Status_InkReturning = "印刷.状态.正在回墨";
         public const string Print_Status_UnprintedCount = "印刷.状态.未印刷计数";
+        public const string Print_Status_SqueegeeCompression = "印刷.状态.刮刀压缩量";
 
         // 印刷下发
         public const string Print_Issue_PrintHead_LiftAxis_StandbyPos = "印刷.下发.印刷头.升降轴.待机位置";
@@ -286,7 +294,7 @@ namespace IModule.FDLPT.Common
         public const string Print_Issue_SingleInkReturn = "印刷.下发.单次回墨";
         public const string Print_Issue_ChangeScreen = "印刷.下发.更换丝网";
         public const string Print_Issue_ClampScreen = "印刷.下发.夹紧丝网";
-        public const string Print_Issue_ChangeSqueegeeInk = "印刷.下发.更换刮刀墨刀";
+        public const string Print_Issue_ChangeSqueegeeInk = "印刷.下发.刮刀墨刀更换";
         public const string Print_Issue_SqueegeeInkReturn = "印刷.下发.刮刀墨刀回位";
         public const string Print_Issue_SqueegeeCompressionCalib = "印刷.下发.刮刀压缩量标定";
 
@@ -398,6 +406,7 @@ namespace IModule.FDLPT.Common
             { "吸真空", new string[] { PLCLabel.Turntable_Issue_SetVaccum1, PLCLabel.Turntable_Issue_SetVaccum2, PLCLabel.Turntable_Issue_SetVaccum3, PLCLabel.Turntable_Issue_SetVaccum4 } },
             { "破真空", new string[] { PLCLabel.Turntable_Issue_ResetVaccum1, PLCLabel.Turntable_Issue_ResetVaccum2, PLCLabel.Turntable_Issue_ResetVaccum3, PLCLabel.Turntable_Issue_ResetVaccum4 } },
             { "大小气", new string[] { PLCLabel.Turntable_Issue_Valve1, PLCLabel.Turntable_Issue_Valve2, PLCLabel.Turntable_Issue_Valve3, PLCLabel.Turntable_Issue_Valve4 } },
+            { "开台面光源", new string[] { PLCLabel.Turntable_Issue_Light1, PLCLabel.Turntable_Issue_Light2, PLCLabel.Turntable_Issue_Light3, PLCLabel.Turntable_Issue_Light4 } },
         };
 
         public static string GetTableLabel(string info, TableId tableId)
@@ -422,7 +431,7 @@ namespace IModule.FDLPT.Common
         public static string GetVacuumLabel(TableId tableId, TableSide side, bool flag)
         {
             string info = flag ? "吸真空" : "破真空";
-            return BuildLabel(GetTableLabel(info, tableId), ((int)side + 1).ToString());
+            return BuildLabel(GetTableLabel(info, tableId), "[", ((int)side + 1).ToString(), "]");
         }
     }
 }

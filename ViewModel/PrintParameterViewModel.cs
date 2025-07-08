@@ -76,9 +76,10 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task ReadParamFromPLC()
         {
-            await((CIP)_plc).ReadStructAsync<PrintParamSet>(PLCLabel.Print_Param_Struct, PrintParamSet);
-
+            await ((CIP)_plc).ReadStructAsync<PrintParamSet>(PLCLabel.Print_Param_Struct, PrintParamSet);
             //压缩量
+            var op = await _plc.ReadAsync<float>(PLCLabel.Print_Status_SqueegeeCompression);
+            PrintParamSet.ScraperCylinderCompression = op.Content;
             //偏移
            
             //保存参数
@@ -90,7 +91,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async void WriteParamToPLC()
         {
-            //压缩量
+            //压缩量(只读)
+
             //偏移
 
             SqlSugarHelper.DB.Storageable<PrintParamSet>(PrintParamSet).ExecuteCommand();

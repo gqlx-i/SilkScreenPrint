@@ -159,12 +159,19 @@ namespace IModule.FDLPT.ViewModel
                         {
                             R = startAngle + (index - 1) * intervalAngle
                         };
-                        Task move = motion.MoveXYTWithOffset(WorkPos.Pos2, targetPos, true);
-                        Task time = Task.Delay(1000 * 10);
+                        var move = motion.MoveXYTWithOffset(WorkPos.Pos2, targetPos, true);
+                        var time = Task.Delay(1000 * 10);
                         var taskFinish = await Task.WhenAny(move, time);
                         if (taskFinish == time)
                         {
                             LogManager.GetInstance().LogError($"轴{index}位置运动失败");
+                            return;
+                        }
+                        if (!move.Result.IsSuccess)
+                        {
+                            string info = "轴".Build(index.ToString(), "位置运动失败\n", move.Result.Message);
+                            LogManager.GetInstance().LogError(info);
+                            MessageBox.Show(info);
                             return;
                         }
 
@@ -226,7 +233,7 @@ namespace IModule.FDLPT.ViewModel
             }
             finally
             {
-                await motion.SwitchLight(0);
+                await motion.SwitchLightAsync(0);
             }
         }
 
@@ -274,7 +281,17 @@ namespace IModule.FDLPT.ViewModel
                 var columns = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointRC.Column).ToArray();
                 var angles = CurrentRotateCalibrationData.CalibrationPoints.Select(p => (double)p.PointXY.R).ToArray();
 
-                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalRotateCenter(rows, columns, angles, out HTuple radius, out HTuple distances, out HTuple intervalAngles);
+                var vision = IPlatformService.Default.GetSingleton<VisionHelper>();
+                
+                //构造插值器
+                var get_interpolate = vision.CreateInterpolate(rows, columns, angles);
+                if (get_interpolate.IsSuccess)
+                {
+                    CurrentRotateCalibrationData.RowFit = get_interpolate.Content1;
+                    CurrentRotateCalibrationData.ColumnFit = get_interpolate.Content2;
+                }
+
+                var op = vision.CalRotateCenter(rows, columns, angles, out HTuple radius, out HTuple distances, out HTuple intervalAngles);
                 if (!op.IsSuccess)
                 {
                     IPlatformService.Default.ShowToastMessage("中心点计算失败");

@@ -3,6 +3,7 @@ using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using Master.Core.Module;
+using NPOI.SS.UserModel;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,55 +20,241 @@ namespace IModule.FDLPT.ViewModel
     public partial class IOViewModel : ObservableRecipient, ILoad
     {
         [ObservableProperty]
-        private List<LabelDataBase> _output = new List<LabelDataBase>();
+        private List<LabelData<bool>> _output = new List<LabelData<bool>>();
         [ObservableProperty]
-        private List<LabelDataBase> _input = new List<LabelDataBase>();
-        [ObservableProperty]
-        private List<LabelDataBase> _rollPaperIO = new List<LabelDataBase>();
+        private List<LabelData<bool>> _input = new List<LabelData<bool>>();
 
         System.Timers.Timer timer;
-        IPLCOperation plc;
+        CIP plc;
         private static readonly object _locker = new object();
+
+        private IOStatus _ioStatus;
 
         public IOViewModel()
         {
-            //plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
-            //plc.BitDescriptionHashTable.TryGetValue("Input", out List<string> InDescList);
-            //foreach (var desc in InDescList)
-            //{
-            //    if (desc == "备用")
-            //    {
-            //        continue;
-            //    }
-            //    var input = new LabelData<bool> { Label = desc, Data = false };
-            //    Input.Add(input);
-            //}
-            //plc.BitDescriptionHashTable.TryGetValue("Output", out List<string> outDescList);
-            //foreach (var desc in outDescList)
-            //{
-            //    if (desc == "备用")
-            //    {
-            //        continue;
-            //    }
-            //    var output = new LabelData<bool> { Label = desc, Data = false };
-            //    Output.Add(output);
-            //}
-            //plc.BitDescriptionHashTable.TryGetValue("RollPaperIO", out List<string> rollPaperIODescList);
-            //int i = 0;
-            //foreach (var desc in rollPaperIODescList)
-            //{
-            //    if (desc == "备用")
-            //    {
-            //        i++;
-            //        continue;
-            //    }
-            //    var io = new LabelData<bool> { Label = desc, Data = false};
-            //    if (i++ % 32 < 16)
-            //    {
-            //        io.IsReadOnly = true;
-            //    }
-            //    RollPaperIO.Add(io);
-            //}
+            plc = IPlatformService.Default.GetSingleton<IPLCOperation, CIP>();
+            timer = new System.Timers.Timer();
+            timer.Elapsed += Timer_Elapsed;
+            timer.Interval = CommonInfo.RefreshInterval;
+
+            _ioStatus = new IOStatus()
+            {
+                IOItems =
+                [
+                    new ()
+                    {
+                        Name = "系统",
+                        Input =
+                        [
+                            new ("START按钮",false),
+                            new ("STOP按钮",false),
+                            new ("READY按钮",false),
+                            new ("手自动开关",false),
+                            new ("前开始按钮",false),
+                            new ("前停止按钮",false),
+                            new ("后停止按钮",false),
+                            new ("CDA检测",false),
+                            new ("冷水机报警",false),
+                            new ("断路器报警",false),
+                            new ("分配器报警1",false),
+                            new ("分配器报警2",false),
+                            new ("浪涌保护器报警",false),
+                            new ("MP1电柜温度报警",false),
+                            new ("MP1烟雾报警检测",false),
+                            new ("MP2电柜温度报警",false),
+                            new ("MP2烟雾报警检测",false)
+                        ],
+                        Output =
+                        [
+                            new ("START按钮灯",false),
+                            new ("STOP按钮灯",false),
+                            new ("READY按钮灯",false),
+                            new ("前开始按钮灯",false),
+                            new ("前停止按钮灯",false),
+                            new ("后停止按钮灯",false),
+                            new ("三色灯绿",false),
+                            new ("三色灯红",false),
+                            new ("三色灯黄",false),
+                            new ("三色灯蓝",false),
+                            new ("蜂鸣器",false),
+                            new ("分配器报警清除",false),
+                            new ("断路器报警清除",false),
+                            new ("伺服主供电",false)
+                        ]
+                    },
+                    new ()
+                    {
+                        Name = "安全",
+                        Input =
+                        [
+                            new ("前左急停",false),
+                            new ("后左急停",false),
+                            new ("面板急停",false),
+                            new ("前左门左侧门磁1",false),
+                            new ("前左门右侧门磁1",false),
+                            new ("前右门左侧门磁1",false),
+                            new ("前右门右侧门磁1",false),
+                            new ("前门安全光幕",false),
+                            new ("后左门左侧门磁1",false),
+                            new ("后左门右侧门磁1",false),
+                            new ("后右门左侧门磁1",false),
+                            new ("后右门右侧门磁1",false),
+                            new ("后门安全光幕",false)
+                        ],
+                        Output =
+                        [
+                            new ("P1",false)
+                        ]
+                    },
+                    new ()
+                    {
+                        Name = "进片工位",
+                        Input =
+                        [
+                            new ("CV0A有片",false),
+                            new ("CV0B有片",false),
+                            new ("CV1A有片",false),
+                            new ("CV1B有片",false),
+                            new ("CV2A有片",false),
+                            new ("CV2B有片",false),
+                            new ("CV3A有片",false),
+                            new ("CV3B有片",false)
+                        ],
+                        Output =
+                        [
+                            new ("平台风刀阀",false)
+                        ]
+                    },
+                    new ()
+                    {
+                        Name = "出片工位",
+                        Input =
+                        [
+                            new ("CV4A有片",false),
+                            new ("CV4B有片",false),
+                            new ("CV5A有片",false),
+                            new ("CV5B有片",false),
+                            new ("CV6A有片",false),
+                            new ("CV6B有片",false),
+                            new ("CV7A有片",false),
+                            new ("CV7B有片",false),
+                            new ("CV8A有片",false),
+                            new ("CV8B有片",false),
+                            new ("CV9A有片",false),
+                            new ("CV9B有片",false),
+                            new ("CV10A有片",false),
+                            new ("CV10B有片",false),
+                            new ("出片检测A",false),
+                            new ("出片检测B",false)
+                        ],
+                        Output =
+                        [
+                            new ("出片顶片气缸",false),
+                            new ("AOI相机触发",false),
+                            new ("AOI相机光源",false)
+                        ]
+                    },
+                    new ()
+                    {
+                        Name = "印刷工位",
+                        Input =
+                        [
+                            new ("丝网有无检测",false),
+                            new ("丝网升降按钮",false)
+                        ],
+                        Output =
+                        [
+                            new ("丝网固定气缸伸出",false),
+                            new ("丝网固定气缸缩回",false),
+                            new ("刮刀下压气缸",false),
+                            new ("丝网升降按钮灯",false)
+                        ]
+                    },
+                    new ()
+                    {
+                        Name = "纠偏工位",
+                        Input =
+                        [
+                           new ("P1",false),
+                           new ("P2",false)
+                        ],
+                        Output =
+                        [
+                            new ("相机1触发",false),
+                            new ("相机2触发",false),
+                            new ("相机3触发",false),
+                            new ("相机4触发",false),
+                            new ("相机5触发",false),
+                            new ("相机6触发",false),
+                            new ("相机7触发",false),
+                            new ("相机8触发",false),
+                            new ("相机9触发",false),
+                            new ("相机10触发",false),
+                            new ("相机1光源",false),
+                            new ("相机2光源",false),
+                            new ("相机3光源",false),
+                            new ("相机4光源",false),
+                            new ("相机5光源",false),
+                            new ("相机6光源",false),
+                            new ("相机7光源",false),
+                            new ("相机8光源",false),
+                            new ("相机9光源",false),
+                            new ("相机10光源",false),
+                            new ("丝网Mark1相机触发",false),
+                            new ("丝网Mark2相机触发",false),
+                            new ("丝网Mark1相机光源",false),
+                            new ("丝网Mark2相机光源",false)
+                        ]
+                    },
+                    new ()
+                    {
+                        Name = "转台工位",
+                        Input =
+                        [
+                            new ("台面1真空度A",false),
+                            new ("台面1真空度B",false),
+                            new ("台面2真空度A",false),
+                            new ("台面2真空度B",false),
+                            new ("台面3真空度A",false),
+                            new ("台面3真空度B",false),
+                            new ("台面4真空度A",false),
+                            new ("台面4真空度B",false),
+                            new ("转台保护",false),
+                            new ("进片激光A",false),
+                            new ("进片激光B",false)
+
+                        ],
+                        Output =
+                        [
+                            new ("台面1A吸真空",false),
+                            new ("台面1B吸真空",false),
+                            new ("台面2A吸真空",false),
+                            new ("台面2B吸真空",false),
+                            new ("台面3A吸真空",false),
+                            new ("台面3B吸真空",false),
+                            new ("台面4A吸真空",false),
+                            new ("台面4B吸真空",false),
+                            new ("台面1A破真空",false),
+                            new ("台面1B破真空",false),
+                            new ("台面2A破真空",false),
+                            new ("台面2B破真空",false),
+                            new ("台面3A破真空",false),
+                            new ("台面3B破真空",false),
+                            new ("台面4A破真空",false),
+                            new ("台面4B破真空",false),
+                            new ("台面1大小气",false),
+                            new ("台面2大小气",false),
+                            new ("台面3大小气",false),
+                            new ("台面4大小气",false),
+                            new ("台面1光源",false),
+                            new ("台面2光源",false),
+                            new ("台面3光源",false),
+                            new ("台面4光源",false),
+                            new ("卷纸吹气阀",false)
+                        ]
+                    }
+                ]
+            };
         }
 
         /// <summary>
@@ -148,63 +335,24 @@ namespace IModule.FDLPT.ViewModel
 
         public void PreLoad()
         {
-            timer = new System.Timers.Timer();
-            timer.Elapsed += Timer_Elapsed;
-            timer.Interval = 1000 * 2;
             timer.Start();
         }
 
-        private void Timer_Elapsed(object? sender, ElapsedEventArgs e)
+        private async void Timer_Elapsed(object? sender, ElapsedEventArgs e)
         {
             try
             {
-                ////刷新Input状态
-                //BitArray inBits;
-                //var inTag = plc.GetTagInfoByGroup("Input").FirstOrDefault();
-                //var op1 = ((IPLCOperation)plc).ReadArray<byte>(inTag.TT);
-                //if (op1.IsSuccess)
-                //{
-                //    inBits = new BitArray(op1.Content);
-                //    foreach (var item in Input)
-                //    {
-                //        //找到对应的描述语句
-                //        var index = plc.BitDescriptionHashTable["Input"].FindIndex(o => o == item.Label);
-                //        ((LabelData<bool>)item).Data = inBits[index];
-                //    }
-                //}
+                //读取IO状态
+                List<Task> tasks = new List<Task>();
+                for (int i = 0; i < _ioStatus.IOItems.Count; i++)
+                {
+                    tasks.Add(plc.ReadStructAsync(PLCLabel.BuildLabel("IO显示.", _ioStatus.IOItems[i].Name), _ioStatus.IOItems[i]));
+                }
 
+                //刷新Input状态
+                Input = [.. _ioStatus.IOItems.SelectMany(o => o.Input)];
                 ////刷新Output状态
-                //BitArray outBits;
-                //var outTag = plc.GetTagInfoByGroup("Output").FirstOrDefault();
-                //var op2 = ((IPLCOperation)plc).ReadArray<byte>(outTag.TT);
-                //if (op2.IsSuccess)
-                //{
-                //    outBits = new BitArray(op2.Content);
-                //    foreach (var item in Output)
-                //    {
-                //        //找到对应的描述语句
-                //        var index = plc.BitDescriptionHashTable["Output"].FindIndex(o => o == item.Label);
-                //        ((LabelData<bool>)item).Data = outBits[index];
-                //    }
-                //}
-
-                ////刷新RollPaperIO状态
-                //var rollPaperIOTag = plc.GetTagInfoByGroup("RollPaperIO").FirstOrDefault();
-                //List<BitArray> rollPaperIOBits = new List<BitArray>();
-                //var op3 = ((IPLCOperation)plc).ReadArray<uint>(rollPaperIOTag.TT);
-                //if (op3.IsSuccess)
-                //{
-                //    op3.Content.ForEach(o =>
-                //    {
-                //        rollPaperIOBits.Add(new BitArray(BitConverter.GetBytes(o)));
-                //    });
-                //}
-                //foreach (var item in RollPaperIO)
-                //{
-                //    //找到对应的描述语句
-                //    var index = plc.BitDescriptionHashTable["RollPaperIO"].FindIndex(o => o == item.Label);
-                //    ((LabelData<bool>)item).Data = rollPaperIOBits[index / 32][index % 32];
-                //}
+                Output = [.. _ioStatus.IOItems.SelectMany(o => o.Output)];
             }
             catch (Exception ex)
             {

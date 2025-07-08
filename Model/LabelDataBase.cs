@@ -1,16 +1,21 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.Interface;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.PLC;
 using Master.Core;
 using Master.Core.Module;
 using NPOI.SS.Formula.Functions;
 using SqlSugar.Extensions;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using System.Windows;
 
 namespace IModule.FDLPT.Model
 {
     public partial class LabelDataBase : ObservableObject
     {
+        protected IPLCOperation _plc;
+
         private string _label;
         public string Label
         {
@@ -30,18 +35,19 @@ namespace IModule.FDLPT.Model
         [RelayCommand]
         public virtual void Read(object param)
         {
-            
+            throw new NotImplementedException();
         }
 
         [RelayCommand]
         public virtual void Write()
         {
-            
+            throw new NotImplementedException();
         }
 
         public LabelDataBase()
         {
             Description = Label;
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         }
     }
 
@@ -74,12 +80,28 @@ namespace IModule.FDLPT.Model
         {
 
         }
+
+        public override async void Write()
+        {
+            try
+            {
+                var op = await _plc.WriteAsync(Address, true);
+                if (!op.IsSuccess)
+                {
+                    LogManager.GetInstance().LogError("写入失败,Address:{0}\n{1}", Address, op.Message);
+                    MessageBox.Show(op.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().LogError("写入失败,Address:{0}\n{1}", Address, ex.Message);
+                MessageBox.Show(ex.Message);
+            }
+        }
     }
 
     public class PLCDataInteractionModel<T> : LabelData<T>
     {
-        IPLCOperation _plc;
-
         private T _remoteData;
         public T RemoteData
         {
@@ -100,7 +122,6 @@ namespace IModule.FDLPT.Model
         {
             Data = data;
             RemoteData = dataRemote;
-            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         }
 
         public override void Read(object param)

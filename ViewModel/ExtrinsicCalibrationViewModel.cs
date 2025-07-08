@@ -207,11 +207,11 @@ namespace IModule.FDLPT.ViewModel
                 LogManager.GetInstance().Log(ELogType.Debug, $"开始采集");
                 if (SelectedCameraId == CameraId.Camera4)
                 {
-                    await motion.SwitchLight(2);
+                    await motion.SwitchLightAsync(2);
                 }
                 else
                 {
-                    await motion.SwitchLight(1);
+                    await motion.SwitchLightAsync(1);
                 }
 
                 try
@@ -298,7 +298,7 @@ namespace IModule.FDLPT.ViewModel
             }
             finally
             {
-                await motion.SwitchLight(0);
+                await motion.SwitchLightAsync(0);
             }
         }
 

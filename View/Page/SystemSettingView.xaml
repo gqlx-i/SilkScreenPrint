@@ -559,6 +559,31 @@
             <GroupBox
                 Margin="5"
                 Background="White"
+                Header="路径设置"
+                IsEnabled="{Binding AdminAuthority, RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}, Mode=OneWay}"
+                Style="{StaticResource GroupBoxTab}">       
+                <StackPanel>
+                    <TextBox
+                        Width="auto"
+                        Margin="5"
+                        hc:InfoElement.Title="图像存储路径"
+                        hc:InfoElement.TitlePlacement="Left"
+                        hc:InfoElement.TitleWidth="130"
+                        Style="{StaticResource TextBoxExtend}"
+                        Text="{Binding Service.SystemConfig.ImagePath}"
+                        TextWrapping="Wrap" />
+                    <Button
+                        Width="100"
+                        Margin="5,5,10,5"
+                        Background="#213A5A"
+                        Command="{Binding SelectPathCommand}"
+                        Content="路径选择"
+                        Foreground="White" />
+                </StackPanel>
+            </GroupBox>
+            <GroupBox
+                Margin="5"
+                Background="White"
                 Header="数据导入"
                 IsEnabled="{Binding AdminAuthority, Mode=OneWay}"
                 Style="{StaticResource GroupBoxTab}">

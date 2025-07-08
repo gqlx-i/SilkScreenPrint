@@ -140,7 +140,7 @@ namespace IModule.FDLPT.ViewModel
         public WeightingViewModel()
         {
             _timer = new Timer();
-            _timer.Interval = 1000 * 1;
+            _timer.Interval = CommonInfo.RefreshInterval;
             _timer.Elapsed += _timer_Elapsed;
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
 

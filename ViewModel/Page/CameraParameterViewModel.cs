@@ -135,7 +135,7 @@ namespace IModule.FDLPT.ViewModel.Page
         [ObservableProperty]
         HRegion? displayCrossLine = null;
 
-        bool Caexcute => SaveCameraParmCaexcute && !IsVideMode;
+        bool Caexcute => SaveCameraParmCaexcute;// && !IsVideMode;
 
         bool SaveCameraParmCaexcute => IPlatformService.Default.CurrentLoginInfo.Role >= Role.Engineer || CommonInfo.Demo;
 
@@ -229,6 +229,7 @@ namespace IModule.FDLPT.ViewModel.Page
             try
             {
                 img = hWindow.GetWindowBackgroundImage();
+                img.WriteImage("bmp", 0, _service.SystemConfig.ImagePath.Build(cameraParamList[SelectedCameraParmID].Name, "_", DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss_fff")));
             }
             catch
             {
@@ -240,31 +241,31 @@ namespace IModule.FDLPT.ViewModel.Page
 
 
 
-            try
-            {
+            //try
+            //{
 
-                Microsoft.Win32.SaveFileDialog dlg = new Microsoft.Win32.SaveFileDialog();
-                dlg.Title = "加载本地图像文件";
-                dlg.DefaultExt = ".png"; // Default file extension
-                dlg.RestoreDirectory = true;
-                // Process open file dialog box results
-                if (dlg.ShowDialog() == true)
-                {
-                    if (img is not null && img.IsInitialized())
-                    {
-                        await HalconHelper.SaveImageAsync(img, dlg.FileName);
-                        IPlatformService.Default.ShowToastMessage("图像保存成功！");
-                    }
-                    else
-                    {
-                        IPlatformService.Default.ShowToastMessage("图像保存失败,请重新采集！");
-                    }
-                }
-            }
-            catch (Exception ee)
-            {
-                IPlatformService.Default.ShowToastMessage($"Error: {ee}");
-            }
+            //    Microsoft.Win32.SaveFileDialog dlg = new Microsoft.Win32.SaveFileDialog();
+            //    dlg.Title = "加载本地图像文件";
+            //    dlg.DefaultExt = ".png"; // Default file extension
+            //    dlg.RestoreDirectory = true;
+            //    // Process open file dialog box results
+            //    if (dlg.ShowDialog() == true)
+            //    {
+            //        if (img is not null && img.IsInitialized())
+            //        {
+            //            await HalconHelper.SaveImageAsync(img, dlg.FileName);
+            //            IPlatformService.Default.ShowToastMessage("图像保存成功！");
+            //        }
+            //        else
+            //        {
+            //            IPlatformService.Default.ShowToastMessage("图像保存失败,请重新采集！");
+            //        }
+            //    }
+            //}
+            //catch (Exception ee)
+            //{
+            //    IPlatformService.Default.ShowToastMessage($"Error: {ee}");
+            //}
         }
 
 

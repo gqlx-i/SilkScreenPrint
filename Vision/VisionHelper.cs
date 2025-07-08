@@ -48,6 +48,26 @@ namespace IModule.FDLPT.Vision
             }
         }
 
+        public OperateResult<double[], double[]> CreateInterpolate(double[] rows, double[] columns, double[] angles)
+        {
+            OperateResult<double[], double[]> op = new OperateResult<double[], double[]>();
+            op.IsSuccess = true;
+            try
+            {
+                // 构建插值器
+                IInterpolation rowInterp = Interpolate.CubicSpline(angles, rows);
+                IInterpolation columnInterp = Interpolate.CubicSpline(angles, columns);
+                op.Content1 = [.. angles.Select(angle => rowInterp.Interpolate(angle))];
+                op.Content2 = [.. angles.Select(angle => columnInterp.Interpolate(angle))];
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"构建插值器失败\n{ex.Message}");
+                return op;
+            }
+        }
+
         /// <summary>
         /// 计算旋转中心
         /// </summary>
@@ -67,19 +87,7 @@ namespace IModule.FDLPT.Vision
             intervalAngles = null;
             try
             {
-                // 构建插值器
-                IInterpolation rowInterp = Interpolate.CubicSpline(angles, rows);
-                IInterpolation columnInterp = Interpolate.CubicSpline(angles, columns);
-                WriteInterpolationToFile(rowInterp, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res_HalconSourceCode", "Row-Interpolation.hdict"));
-                WriteInterpolationToFile(columnInterp, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res_HalconSourceCode", "Column-Interpolation.hdict"));
-
-                var rowFit = angles.Select(angle => rowInterp.Interpolate(angle)).ToArray();
-                var columnFit = angles.Select(angle => columnInterp.Interpolate(angle)).ToArray();
-                var rowMax = Enumerable.Range(0, rowFit.Length).Select(i => Math.Abs(rowFit[i] - rows[i])).Max();
-                var columnMax = Enumerable.Range(0, columnFit.Length).Select(i => Math.Abs(columnFit[i] - columns[i])).Max();
-                LogManager.GetInstance().LogInfo("行列拟合误差最大值------rowMax:{0}\tcolumnMax{1}", rowMax, columnMax);
-
-                HalconSourceCode.cal_rotate_center(new HTuple(rows), new HTuple(columns), out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out intervalAngles);
+                HalconSourceCode.cal_rotate_center(rows, columns, out HTuple centerRow, out HTuple centerColumn, out radius, out distances, out intervalAngles);
                 if (centerRow.Length == 0)
                 {
                     op.SetFailure("计算旋转中心失败");
@@ -112,7 +120,8 @@ namespace IModule.FDLPT.Vision
             error = null;
             try
             {
-                HalconSourceCode.cal_camera_pose(camParam, new HTuple(worldXs), new HTuple(worldYs), new HTuple(rows), new HTuple(columns), out HTuple pose, out error);
+                HOperatorSet.VectorToPose(worldXs, worldYs, null, rows, columns, camParam, "planar_analytic", "error", out HTuple pose, out error);
+                //HalconSourceCode.cal_camera_pose(camParam, worldXs, worldYs, rows, columns, out HTuple pose, out error);
                 if (pose.Length == 0)
                 {
                     op.SetFailure("计算Pose失败");
@@ -120,6 +129,7 @@ namespace IModule.FDLPT.Vision
                 }
                 if (isTop)
                 {
+                    //图案在标定板下面，上相机需要添加偏移0.95/1000，因为方向相反，所以为负
                     HOperatorSet.SetOriginPose(pose, 0, 0, -0.95 / 1000, out var newPose);
                     op.Content = newPose.ToOArr();
                 }
@@ -152,7 +162,14 @@ namespace IModule.FDLPT.Vision
             op.IsSuccess = true;
             try
             {
-                HalconSourceCode.cal_calib_axis_homMat2d(new HTuple(xs), new HTuple(ys), new HTuple(rows), new HTuple(columns), camParam, pose, out HTuple homMat2D, out HTuple message);
+                HOperatorSet.ImagePointsToWorldPlane(camParam, pose, rows, columns, 'm', out var calibXs, out var calibYs);
+                HOperatorSet.VectorToHomMat2d(calibXs, calibYs, xs, ys, out HTuple homMat2D);
+                //验证变化
+                HOperatorSet.AffineTransPoint2d(homMat2D, calibXs, calibYs, out var qx, out var qy);
+                var sumX = Enumerable.Range(0, xs.Length).Select(i => qx.DArr[i] - xs[i]).Sum();
+                var sumY = Enumerable.Range(0, ys.Length).Select(i => qy.DArr[i] - ys[i]).Sum();
+                var message = "位置差异值(轴坐标系),X:".Build(sumX.ToString(), "  Y:", sumY.ToString());
+                //HalconSourceCode.cal_calib_axis_homMat2d(xs, ys, rows, columns, camParam, pose, out HTuple homMat2D, out HTuple message);
                 if (homMat2D.Length == 0)
                 {
                     op.SetFailure("计算HomMat2D失败");
@@ -179,18 +196,35 @@ namespace IModule.FDLPT.Vision
         /// <param name="rotateCenter">旋转中心</param>
         /// <param name="homMat2D">转换矩阵</param>
         /// <returns></returns>
-        public OperateResult<HPointXY> CalOffsetAngle(HPointRC[] baseRCs, HPointRC[] curRCs,
-            HTupleVector camParams, HTupleVector poses, HPointRC rotateCenter, HTuple homMat2D)
+        public OperateResult<HPointXY> CalOffsetAngle(double[] baseRows, double[] baseColumns, double[] curRows, double[] curColumns,
+                        HTupleVector camParams, HTupleVector poses, HPointRC rotateCenter, HTuple homMat2D)
         {
             OperateResult<HPointXY> op = new OperateResult<HPointXY>();
             op.IsSuccess = true;
             try
             {
-                var baseRows = baseRCs.Select(o => (double)(o.Row)).ToArray();
-                var baseColumns = baseRCs.Select(o => (double)(o.Column)).ToArray();
-                var curRows = curRCs.Select(o => (double)(o.Row)).ToArray();
-                var curColumns = curRCs.Select(o => (double)(o.Column)).ToArray();
-                HalconSourceCode.cal_offset_angle(new HTuple(baseRows), new HTuple(baseColumns), new HTuple(curRows), new HTuple(curColumns), camParams, poses,
+                //double[] modelCalibX = new double[camParams.Length];
+                //double[] modelCalibY = new double[camParams.Length];
+                //double[] currentCalibX = new double[camParams.Length];
+                //double[] currentCalibY = new double[camParams.Length];
+                //for (int i = 0; i < camParams.Length; i++)
+                //{
+                //    //每个相机的Mark点坐标，从像素坐标系转到标定板坐标系
+                //    var rowArr = new double[2] { baseRows[i], curRows[i] };
+                //    var columnArr = new double[2] { baseColumns[i], curColumns[i] };
+                //    HOperatorSet.ImagePointsToWorldPlane(camParams[i].T, poses[i].T, rowArr, columnArr, 'm', out var x0s, out var y0s);
+                //    //4基准点，在标定板上的坐标
+                //    modelCalibX[i] = x0s[0];
+                //    modelCalibX[i] = y0s[0];
+                //    //4当前点，在标定板上的坐标
+                //    currentCalibX[i] = x0s[1];
+                //    currentCalibY[i] = y0s[1];
+                //}
+                ////在标定板坐标系下，从模板点到当前点的变换矩阵
+                //HOperatorSet.VectorToHomMat2d(modelCalibX, modelCalibY, currentCalibX, currentCalibY, out var homMat2DModelToCurrent);
+                //HOperatorSet.HomMat2dToAffinePar(homMat2DModelToCurrent, out var sx, out var sy, out var phi, out var theta, out var tx, out var ty);
+
+                HalconSourceCode.cal_offset_angle(baseRows, baseColumns, curRows, curColumns, camParams, poses,
                 rotateCenter.HRow, rotateCenter.HColumn, homMat2D, out HTuple x, out HTuple y, out HTuple angle, out HTuple info);
 
                 if (x.Length == 0)
@@ -329,23 +363,6 @@ namespace IModule.FDLPT.Vision
                 return op;
             }
             return op;
-        }
-
-        private void WriteInterpolationToFile(IInterpolation xInterp, string filename)
-        {
-            var _x = (double[])xInterp.GetType().GetField("_x", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
-            var _c0 = (double[])xInterp.GetType().GetField("_c0", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
-            var _c1 = (double[])xInterp.GetType().GetField("_c1", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
-            var _c2 = (double[])xInterp.GetType().GetField("_c2", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
-            var _c3 = (double[])xInterp.GetType().GetField("_c3", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xInterp);
-
-            HOperatorSet.CreateDict(out var dictHandle);
-            HOperatorSet.SetDictTuple(dictHandle, "x", new HTuple(_x));
-            HOperatorSet.SetDictTuple(dictHandle, "c0", new HTuple(_c0));
-            HOperatorSet.SetDictTuple(dictHandle, "c1", new HTuple(_c1));
-            HOperatorSet.SetDictTuple(dictHandle, "c2", new HTuple(_c2));
-            HOperatorSet.SetDictTuple(dictHandle, "c3", new HTuple(_c3));
-            HOperatorSet.WriteDict(dictHandle, filename, null, null);
         }
     }
 }

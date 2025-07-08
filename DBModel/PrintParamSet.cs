@@ -164,7 +164,7 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀印刷延迟
         /// </summary>
-        [Display(Name = "刮刀印刷延迟")]
+        [Display(Name = "印刷延时")]
         public short ScraperPrintDelay
         {
             get => _scraperPrintDelay;
@@ -185,42 +185,41 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷结束位置
         /// </summary>
-        [Display(Name = "印刷结束位置")]
+        [Display(Name = "印刷终止位置")]
         public float EndPrintPos
         {
             get => _endPrintPos;
             set => SetProperty(ref _endPrintPos, value);
         }
+        private float _inkReturnSpeed;
+        /// <summary>
+        /// 回墨速度
+        /// </summary>
+        [Display(Name = "回墨速度")]
+        public float InkReturnSpeed
+        {
+            get => _inkReturnSpeed;
+            set => SetProperty(ref _inkReturnSpeed, value);
+        }
         private short _inkBladeReturnDelay;
         /// <summary>
         /// 墨刀回墨延迟
         /// </summary>
-        [Display(Name = "墨刀回墨延迟")]
+        [Display(Name = "回墨延时")]
         public short InkBladeReturnDelay
         {
             get => _inkBladeReturnDelay;
             set => SetProperty(ref _inkBladeReturnDelay, value);
         }
-        private float _replaceScraperPos;
+        private float _replaceInkBladeScraperPos;
         /// <summary>
-        /// 更换刮刀位置
+        /// 更换刮刀墨刀位置
         /// </summary>
-        [Display(Name = "更换刮刀位置")]
-        public float ReplaceScraperPos
+        [Display(Name = "更换刮刀墨刀位置")]
+        public float ReplaceInkBladeScraperPos
         {
-            get => _replaceScraperPos;
-            set => SetProperty(ref _replaceScraperPos, value);
-        }
-
-        private float _replaceInkBladePos;
-        /// <summary>
-        /// 更换墨刀位置
-        /// </summary>
-        [Display(Name = "更换墨刀位置")]
-        public float ReplaceInkBladePos
-        {
-            get => _replaceInkBladePos;
-            set => SetProperty(ref _replaceInkBladePos, value);
+            get => _replaceInkBladeScraperPos;
+            set => SetProperty(ref _replaceInkBladeScraperPos, value);
         }
         private float _preDownDistance;
         /// <summary>
@@ -242,6 +241,47 @@ namespace IModule.FDLPT.DBModel
             get => _preUpDistance;
             set => SetProperty(ref _preUpDistance, value);
         }
+        private float _printAcc;
+        /// <summary>
+        /// 印刷加速度
+        /// </summary>
+        [Display(Name = "印刷加速度")]
+        public float PrintAcc
+        {
+            get => _printAcc;
+            set => SetProperty(ref _printAcc, value);
+        }
+        private float _printDec;
+        /// <summary>
+        /// 印刷减速度
+        /// </summary>
+        [Display(Name = "印刷减速度")]
+        public float PrintDec
+        {
+            get => _printDec;
+            set => SetProperty(ref _printDec, value);
+        }
+        private float _inkReturnAcc;
+        /// <summary>
+        /// 回墨加速度
+        /// </summary>
+        [Display(Name = "回墨加速度")]
+        public float InkReturnAcc
+        {
+            get => _inkReturnAcc;
+            set => SetProperty(ref _inkReturnAcc, value);
+        }
+        private float _inkReturnDec;
+        /// <summary>
+        /// 回墨减速度
+        /// </summary>
+        [Display(Name = "回墨减速度")]
+        public float InkReturnDec
+        {
+            get => _inkReturnDec;
+            set => SetProperty(ref _inkReturnDec, value);
+        }
+        
         private float _scraperTopHeight;
         /// <summary>
         /// 刮刀高度（在上面的时候） 单位：mm
@@ -275,20 +315,47 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _scraperHeightOffset, value);
         }
 
-        
+        private float _replaceScraperPos;
+        /// <summary>
+        /// 更换刮刀位置
+        /// </summary>
+        [Display(Name = "更换刮刀位置")]
+        public float ReplaceScraperPos
+        {
+            get => _replaceScraperPos;
+            set => SetProperty(ref _replaceScraperPos, value);
+        }
 
-        
-
-        //private float _inkReturnSpeed;
-        ///// <summary>
-        ///// 回墨速度
-        ///// </summary>
-        //[Display(Name = "回墨速度")]
-        //public float InkReturnSpeed
-        //{
-        //    get => _inkReturnSpeed;
-        //    set => SetProperty(ref _inkReturnSpeed, value);
-        //}
+        private float _scraperSpeed;
+        /// <summary>
+        /// 刮刀速度
+        /// </summary>
+        [Display(Name = "刮刀速度")]
+        public float ScraperSpeed
+        {
+            get => _scraperSpeed;
+            set => SetProperty(ref _scraperSpeed, value);
+        }
+        private float _scraperAcc;
+        /// <summary>
+        /// 刮刀加速度
+        /// </summary>
+        [Display(Name = "刮刀加速度")]
+        public float ScraperAcc
+        {
+            get => _scraperAcc;
+            set => SetProperty(ref _scraperAcc, value);
+        }
+        private float _scraperDec;
+        /// <summary>
+        /// 刮刀减速度
+        /// </summary>
+        [Display(Name = "刮刀减速度")]
+        public float ScraperDec
+        {
+            get => _scraperDec;
+            set => SetProperty(ref _scraperDec, value);
+        }
 
         private float _inkBladeTopHeight;
         /// <summary>
@@ -322,6 +389,47 @@ namespace IModule.FDLPT.DBModel
             get => _inkBladeHeightOffset;
             set => SetProperty(ref _inkBladeHeightOffset, value);
         }
+        private float _replaceInkBladePos;
+        /// <summary>
+        /// 更换墨刀位置
+        /// </summary>
+        [Display(Name = "更换墨刀位置")]
+        public float ReplaceInkBladePos
+        {
+            get => _replaceInkBladePos;
+            set => SetProperty(ref _replaceInkBladePos, value);
+        }
+        private float _inkBladeSpeed;
+        /// <summary>
+        /// 墨刀速度
+        /// </summary>
+        [Display(Name = "墨刀速度")]
+        public float InkBladeSpeed
+        {
+            get => _inkBladeSpeed;
+            set => SetProperty(ref _inkBladeSpeed, value);
+        }
+        private float _inkBladeAcc;
+        /// <summary>
+        /// 墨刀加速度
+        /// </summary>
+        [Display(Name = "墨刀加速度")]
+        public float InkBladeAcc
+        {
+            get => _inkBladeAcc;
+            set => SetProperty(ref _inkBladeAcc, value);
+        }
+        private float _inkBladeDec;
+        /// <summary>
+        /// 墨刀减速度
+        /// </summary>
+        [Display(Name = "墨刀减速度")]
+        public float InkBladeDec
+        {
+            get => _inkBladeDec;
+            set => SetProperty(ref _inkBladeDec, value);
+        }
+
 
         public ushort ReadCount => 1;
 
@@ -349,22 +457,34 @@ namespace IModule.FDLPT.DBModel
             ScraperPrintDelay = reader.Read<short>();
             StartPrintPos = reader.Read<float>();
             EndPrintPos = reader.Read<float>();
+            InkReturnSpeed = reader.Read<float>();
             InkBladeReturnDelay = reader.Read<short>();
-            ReplaceScraperPos = reader.Read<float>();
-            ReplaceInkBladePos = reader.Read<float>();
+            ReplaceInkBladeScraperPos = reader.Read<float>();
             PreDownDistance = reader.Read<float>();
             PreUpDistance = reader.Read<float>();
+            PrintAcc = reader.Read<float>();
+            PrintDec = reader.Read<float>();
+            InkReturnAcc = reader.Read<float>();
+            InkReturnDec = reader.Read<float>();
             ScraperTopHeight = reader.Read<float>();
             ScraperBottomHeight = reader.Read<float>();
             ScraperHeightOffset = reader.Read<float>();
+            ReplaceScraperPos = reader.Read<float>();
+            ScraperSpeed = reader.Read<float>();
+            ScraperAcc = reader.Read<float>();
+            ScraperDec = reader.Read<float>();
             InkBladeTopHeight = reader.Read<float>();
             InkBladeBottomHeight = reader.Read<float>();
             InkBladeHeightOffset = reader.Read<float>();
+            ReplaceInkBladePos = reader.Read<float>();
+            InkBladeSpeed = reader.Read<float>();
+            InkBladeAcc = reader.Read<float>();
+            InkBladeDec = reader.Read<float>();
         }
 
         public byte[] ToSource()
         {
-            ByteWriter writer = new ByteWriter(102);
+            ByteWriter writer = new ByteWriter(150);
             writer.Write(PrintPressure);
             writer.Write(PrintHeightOffset);
             writer.Write(SilkPrintHeight_A);
@@ -381,30 +501,32 @@ namespace IModule.FDLPT.DBModel
             writer.Write(ScraperPrintDelay);
             writer.Write(StartPrintPos);
             writer.Write(EndPrintPos);
+            writer.Write(InkReturnSpeed);
             writer.Write(InkBladeReturnDelay);
-            writer.Write(ReplaceScraperPos);
-            writer.Write(ReplaceInkBladePos);
+            writer.Write(ReplaceInkBladeScraperPos);
             writer.Write(PreDownDistance);
             writer.Write(PreUpDistance);
+            writer.Write(PrintAcc);
+            writer.Write(PrintDec);
+            writer.Write(InkReturnAcc);
+            writer.Write(InkReturnDec);
             writer.Write(ScraperTopHeight);
             writer.Write(ScraperBottomHeight);
             writer.Write(ScraperHeightOffset);
+            writer.Write(ReplaceScraperPos);
+            writer.Write(ScraperSpeed);
+            writer.Write(ScraperAcc);
+            writer.Write(ScraperDec);
             writer.Write(InkBladeTopHeight);
             writer.Write(InkBladeBottomHeight);
             writer.Write(InkBladeHeightOffset);
+            writer.Write(ReplaceInkBladePos);
+            writer.Write(InkBladeSpeed);
+            writer.Write(InkBladeAcc);
+            writer.Write(InkBladeDec);
             return writer.GetBytes();
         }
 
-        //private double _silkImageDetectionHeight;
-        ///// <summary>
-        ///// 丝网图像检测高度
-        ///// </summary>
-        //[Display(Name = "丝网图像检测高度")]
-        //public double SilkImageDetectionHeight
-        //{
-        //    get => _silkImageDetectionHeight;
-        //    set => SetProperty(ref _silkImageDetectionHeight, value);
-        //}
 
 
         private double _scraperCylinderCompression;

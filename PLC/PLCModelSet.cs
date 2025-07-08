@@ -1,15 +1,18 @@
 ﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Model;
 using Master.ProtocolHub;
 using Master.ProtocolHub.Core;
 using Master.ProtocolHub.Reflection;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace IModule.FDLPT.PLC
 {
@@ -99,31 +102,78 @@ namespace IModule.FDLPT.PLC
             {
                 return;
             }
-            Debug.WriteLine(bytes.ToJsonString());
             ByteReader reader = new ByteReader(bytes);
             IsVAxisReadyPos = reader.Read<bool>(0);
             IsVAxisPrintReadyPos = reader.Read<bool>(1);
             IsVAxisPrintPos = reader.Read<bool>(2);
             IsVAxisSilkCalibPos = reader.Read<bool>(3);
             IsVAxisMeansureHeightPos = reader.Read<bool>(4);
-            IsHAxisReadyPos = reader.Read<bool>(5);
-            IsHAxisStartPos = reader.Read<bool>(6);
-            IsHAxisEndPos = reader.Read<bool>(7);
-            IsHAxisReplaceScraperInkPos = reader.Read<bool>(0);
-            IsHAxisReplaceSilkPos = reader.Read<bool>(1);
-            IsScraperAxisReadyPos = reader.Read<bool>(2);
-            IsScraperAxisPrintReadyPos = reader.Read<bool>(3);
-            IsScraperAxisPrintPos = reader.Read<bool>(4);
-            IsScraperAxisReplacePos = reader.Read<bool>(5);
-            IsInkAxisReadyPos = reader.Read<bool>(6);
-            IsInkAxisReturnReadyPos = reader.Read<bool>(7);
-            IsInkAxisReturnPos = reader.Read<bool>(0);
-            IsInkAxisReplacePos = reader.Read<bool>(1);
+            IsHAxisReadyPos = reader.Read<bool>(0, 2);
+            IsHAxisStartPos = reader.Read<bool>(1);
+            IsHAxisEndPos = reader.Read<bool>(2);
+            IsHAxisReplaceScraperInkPos = reader.Read<bool>(3);
+            IsHAxisReplaceSilkPos = reader.Read<bool>(4);
+            IsScraperAxisReadyPos = reader.Read<bool>(0, 2);
+            IsScraperAxisPrintReadyPos = reader.Read<bool>(1);
+            IsScraperAxisPrintPos = reader.Read<bool>(2);
+            IsScraperAxisReplacePos = reader.Read<bool>(3);
+            IsInkAxisReadyPos = reader.Read<bool>(0, 2);
+            IsInkAxisReturnReadyPos = reader.Read<bool>(1);
+            IsInkAxisReturnPos = reader.Read<bool>(2);
+            IsInkAxisReplacePos = reader.Read<bool>(3);
         }
 
         public byte[] ToSource()
         {
             throw new NotImplementedException();
         }
+    }
+
+    public class IOItem : IDataTransfer
+    {
+        public string Name { get; set; }
+        public List<LabelData<bool>> Input { get; set; }
+        public List<LabelData<bool>> Output { get; set; }
+
+        public ushort ReadCount => 1;
+
+        public void ParseSource(byte[] Content)
+        {
+            ByteReader reader = new ByteReader(Content);
+            int i;
+            for (i = 0; i < Input.Count; i++)
+            {
+                Input[i].Data = reader.Read<bool>(i % 8);
+            }
+            var Offset = (i % 16) < 8 ? 2 : 1;
+            for (i = 0; i < Output.Count; i++)
+            {
+                if (i == 0)
+                {
+                    Output[i].Data = reader.Read<bool>(i % 8, Offset);
+                }
+                else
+                {
+                    Output[i].Data = reader.Read<bool>(i % 8);
+                }
+            }
+        }
+
+        public byte[] ToSource()
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public class IOStatus
+    {
+        public List<IOItem> IOItems { get; set; }
+        //public IOItem System { get; set; }
+        //public IOItem Safety { get; set; }
+        //public IOItem InSheet { get; set; }
+        //public IOItem OutSheet { get; set; }
+        //public IOItem Print { get; set; }
+        //public IOItem Correction { get; set; }
+        //public IOItem Turntable { get; set; }
     }
 }

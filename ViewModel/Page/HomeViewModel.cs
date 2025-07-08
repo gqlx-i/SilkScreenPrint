@@ -180,14 +180,21 @@ namespace IModule.FDLPT.ViewModel.Page
         //只有连续模式、SoftTriiger才会触发回调
         private void ImageReviced(string arg1, object arg2, HImage? arg3)
         {
-            if (arg3 != null)
+            try
             {
-                HOperatorSet.DispImage(arg3, HWindows[((CameraId)arg2)]);
-                arg3.Dispose();
+                if (arg3 != null && HWindows.TryGetValue((CameraId)arg2, out var hWindow))
+                {
+                    HOperatorSet.DispImage(arg3, hWindow);
+                    arg3.Dispose();
+                }
+                else
+                {
+                    LogManager.GetInstance().LogError("相机回调图像为空");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                LogManager.GetInstance().LogError("相机回调图像为空");
+                LogManager.GetInstance().LogError(ex.Message);
             }
         }
 

@@ -1519,5 +1519,15 @@ namespace IModule.FDLPT.Common
             var attr = prop.GetCustomAttribute<DisplayAttribute>();
             return attr?.Name ?? prop.Name;
         }
+
+        public static string Build(this string obj, params string[] strs)
+        {
+            StringBuilder builder = new StringBuilder(obj ?? "");
+            foreach (var item in strs)
+            {
+                builder.Append(item ?? "");
+            }
+            return builder.ToString();
+        }
     }
 }

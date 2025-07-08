@@ -11,6 +11,8 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using System.Timers;
+using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.ViewModel
 {
@@ -24,10 +26,12 @@ namespace IModule.FDLPT.ViewModel
         private List<LabelData<List<LabelData<bool>>>> _axisPositions;
         [ObservableProperty]
         private LabelData<bool> _selectedAxisPosition;
+        Timer _timer;
         public void PreLoad()
         {
             try
             {
+                _timer.Start();
                 var tag = new PlcTag();
                 var data = _plc.Read<float>(tag.TT, 10).GetValue();
                 if (data != null)
@@ -90,6 +94,10 @@ namespace IModule.FDLPT.ViewModel
 
         public MoveParameterViewModel()
         {
+            _timer = new Timer();
+            _timer.Interval = CommonInfo.RefreshInterval;
+            _timer.Elapsed += _timer_Elapsed;
+
             MoveParameter = SqlSugarHelper.DB.Queryable<MoveParameter>().Single() ?? new MoveParameter();
 
             AxisPositions = new List<LabelData<List<LabelData<bool>>>>();
@@ -112,9 +120,40 @@ namespace IModule.FDLPT.ViewModel
                     string description = displayAttr.Description;
                     positionGroup.Data.Add(new LabelData<bool>(description, false)
                     {
-                        Address = PLCLabel.BuildLabel("印刷", "下发", "印刷头", groupName, description)
+                        Address = PLCLabel.BuildLabel(PLCLabel.Position_Issue_Struct, ".", groupName, ".", description)
                     });
                 }
+            }
+        }
+
+        private async void _timer_Elapsed(object? sender, ElapsedEventArgs e)
+        {
+            try
+            {
+                //Stopwatch sw = Stopwatch.StartNew();
+                var op = await ((CIP)_plc).ReadStructAsync<PositionStatus>(PLCLabel.Position_Status_Struct);
+                if (!op.IsSuccess)
+                {
+                    return;
+                }
+                //Debug.WriteLine(sw.ElapsedMilliseconds);
+                //sw.Restart();
+                int i = 0;
+                var status = typeof(PositionStatus).GetProperties()
+                            .Where(o=>o.Name != "ReadCount")
+                            .Select(o => (bool)o.GetValue(op.Content)).ToArray();
+                foreach (var group in AxisPositions)
+                {
+                    foreach (var pos in group.Data)
+                    {
+                        pos.Data = status[i++];
+                    }
+                }
+                //Debug.WriteLine("反射：" + sw.ElapsedMilliseconds);
+            }
+            catch (Exception ex)
+            {
+
             }
         }
 
@@ -192,6 +231,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
+            _timer.Stop();
             HelperWindowModel.GetInstance().HideWindow();
         }
     }

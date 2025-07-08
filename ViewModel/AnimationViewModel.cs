@@ -37,7 +37,7 @@ namespace IModule.FDLPT.ViewModel
         {
             _timer = new Timer();
             _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 1000 * 2;
+            _timer.Interval = CommonInfo.RefreshInterval;
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             for (int i = 0; i < posNum; i++)
             {

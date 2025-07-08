@@ -239,9 +239,14 @@ namespace IModule.FDLPT.Common
                     cv[i].T = cam;
                     i++;
                 }
+
+                var baseRows = baseRCs.Select(o => (double)(o.Row)).ToArray();
+                var baseColumns = baseRCs.Select(o => (double)(o.Column)).ToArray();
+                var curRows = curRCs.Select(o => (double)(o.Row)).ToArray();
+                var curColumns = curRCs.Select(o => (double)(o.Column)).ToArray();
                 var center = rotateCalibData.CenterPoint;
                 var hommat2D = tableCalibData.HResult;
-                var offset_op = _vision.CalOffsetAngle(baseRCs, curRCs, cv, pv, center, hommat2D);
+                var offset_op = _vision.CalOffsetAngle(baseRows, baseColumns, curRows, curColumns, cv, pv, center, hommat2D);
                 if (!offset_op.IsSuccess)
                 {
                     LogManager.GetInstance().LogError($"计算偏移失败\n{offset_op.Message}");
@@ -249,7 +254,7 @@ namespace IModule.FDLPT.Common
                 }
 
                 //偏移写入PLC
-                await _motion.MoveToPrintPosition(offset_op.Content);
+                await _motion.MoveXYTWithOffset(tableId_op.Content, offset_op.Content);
             }
             catch (Exception ex)
             {

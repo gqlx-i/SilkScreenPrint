@@ -99,7 +99,7 @@ namespace IModule.FDLPT.Common
             {
                 Axes = new List<Axis>();
                 //清空表
-                SqlSugarHelper.DB.DbMaintenance.TruncateTable("Axis");
+                SqlSugarHelper.DB.DbMaintenance.TruncateTable(nameof(Axis));
                 foreach (var item in Enum.GetValues<EAxisName>())
                 {
                     Axis axis = new Axis();

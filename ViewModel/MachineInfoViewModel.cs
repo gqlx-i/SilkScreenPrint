@@ -22,7 +22,7 @@ namespace IModule.FDLPT.ViewModel
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
             _timer = new Timer();
             _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 1000 * 1;
+            _timer.Interval = CommonInfo.RefreshInterval;
         }
 
         [ObservableProperty]

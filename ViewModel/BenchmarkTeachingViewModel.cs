@@ -138,7 +138,7 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-               await motion.SwitchLight(1);
+               await motion.SwitchLightAsync(1);
 
                 Parallel.ForEach(CurrentTableBenchmarkTeachingData.BenchmarkTeachingDatas, o =>
                 {
@@ -177,7 +177,7 @@ namespace IModule.FDLPT.ViewModel
             }
             finally
             {
-                await motion.SwitchLight(0);
+                await motion.SwitchLightAsync(0);
             }
         }
 

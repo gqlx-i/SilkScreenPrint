@@ -169,7 +169,7 @@ namespace IModule.FDLPT.ViewModel
         {
             _timer = new System.Timers.Timer();
             _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = 300;
+            _timer.Interval = CommonInfo.RefreshInterval;
             SelectedInkSpeed = Speeds[0];
             SelectedScraperSpeed = Speeds[0];
             SelectedPrintSpeed = Speeds[0];

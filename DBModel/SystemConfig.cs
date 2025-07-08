@@ -581,5 +581,14 @@ namespace IModule.FDLPT.DBModel
             set => SetProperty(ref _isCanUnprintOut, value);
         }
         #endregion
+
+        #region 路径设置
+        private string _imagePath;
+        public string ImagePath
+        {
+            get => _imagePath;
+            set => SetProperty(ref _imagePath, value);
+        }
+        #endregion
     }
 }

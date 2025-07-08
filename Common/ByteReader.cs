@@ -21,10 +21,11 @@ namespace IModule.FDLPT.Common
         }
         public void SetTransform(IByteTransform transform) => byteTransform = transform;
 
-        public T Read<T>(int bit = 0) where T : unmanaged
+        public T Read<T>(int bit = 0, int byteOffset = 0) where T : unmanaged
         {
             try
             {
+                offset += byteOffset;
                 T value = default(T);
                 if (typeof(T) == typeof(bool))
                 {
