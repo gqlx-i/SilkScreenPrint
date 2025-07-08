@@ -593,7 +593,7 @@ namespace IModule.FDLPT.ViewModel.Page
             OpenFolderDialog dialog = new OpenFolderDialog()
             {
                 Multiselect = false,
-                InitialDirectory = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestImg")
+                //InitialDirectory = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestImg")
             };
             if ((bool)dialog.ShowDialog())
             {

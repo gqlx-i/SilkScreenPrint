@@ -583,7 +583,7 @@ namespace IModule.FDLPT.DBModel
         #endregion
 
         #region 路径设置
-        private string _imagePath;
+        private string _imagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestImg");
         public string ImagePath
         {
             get => _imagePath;

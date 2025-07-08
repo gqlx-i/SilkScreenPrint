@@ -6,6 +6,8 @@ using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using System.DirectoryServices.ActiveDirectory;
+using System.IO;
 
 namespace IModule.FDLPT.ViewModel.Page
 {
@@ -32,7 +34,8 @@ namespace IModule.FDLPT.ViewModel.Page
         [ObservableProperty]
         bool? isShowCorssLine = false;
 
-        HWindow hWindow;
+        HWindow _hWindow;
+        bool _isfirst = true;
 
         /// <summary>
         /// 是否是视频模式
@@ -123,7 +126,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     ExposureValueList[i].Value = _service.CameraParamList[value].ExposureList[i];
                 }
             }
-            hWindow?.DetachBackgroundFromWindow();
+            _hWindow?.DetachBackgroundFromWindow();
 
         }
 
@@ -202,9 +205,7 @@ namespace IModule.FDLPT.ViewModel.Page
                 var res = _service.Cameras![SelectedCameraParmID].GetOneFrameWithExposure((float)exposure);
                 if (res.IsSuccess)
                 {
-                    hWindow?.DetachBackgroundFromWindow();
-                    hWindow?.AttachBackgroundToWindow(res.Content1);
-                    res.Content1?.Dispose();
+                    ShowImage(res.Content1);
                     //DisplayImage = res.Content1;
                 }
                 else
@@ -228,8 +229,12 @@ namespace IModule.FDLPT.ViewModel.Page
             HImage img;
             try
             {
-                img = hWindow.GetWindowBackgroundImage();
-                img.WriteImage("bmp", 0, _service.SystemConfig.ImagePath.Build(cameraParamList[SelectedCameraParmID].Name, "_", DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss_fff")));
+                if (!Directory.Exists(_service.SystemConfig.ImagePath))
+                {
+                    Directory.CreateDirectory(_service.SystemConfig.ImagePath);
+                }
+                img = _hWindow.GetWindowBackgroundImage();
+                img.WriteImage("bmp", 0, _service.SystemConfig.ImagePath.Build("/", cameraParamList[SelectedCameraParmID].Name, "_", DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss_fff")));
             }
             catch
             {
@@ -329,9 +334,7 @@ namespace IModule.FDLPT.ViewModel.Page
                     if (res.IsSuccess)
                     {
                         //hWindow.GetPart(out HTuple row1, out HTuple column1, out HTuple row2, out HTuple column2);
-                        hWindow.DetachBackgroundFromWindow();
-                        hWindow.AttachBackgroundToWindow(res.Content1);
-                        res.Content1.Dispose();
+                        ShowImage(res.Content1);
                         //hWindow.DispImage(res.Content1);
                         //hWindow.SetPart(row1,  column1,  row2, column2);
                         // hWindow.SetPartStyle
@@ -357,11 +360,23 @@ namespace IModule.FDLPT.ViewModel.Page
 
         }
 
+        public void ShowImage(HImage image)
+        {
+            _hWindow?.DetachBackgroundFromWindow();
+            _hWindow?.AttachBackgroundToWindow(image);
+            if (_isfirst)
+            {
+                _hWindow?.SetPart(0, 0, -1, -1);
+                _isfirst = false;
+            }
+            image.Dispose();
+        }
+
         [RelayCommand]
         private void HInitWindow(HSmartWindowControlWPF e)
         {
 
-            hWindow = e.HalconWindow;
+            _hWindow = e.HalconWindow;
             HImage initImage = new HImage();
             initImage.GenImageConst("byte", (int)_service.CameraParamList[SelectedCameraParmID].Width, (int)_service.CameraParamList[SelectedCameraParmID].Height);
             //该算子可以使图像默认居中显示
