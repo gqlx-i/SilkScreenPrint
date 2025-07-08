@@ -92,10 +92,10 @@
 
   <ItemGroup>
     <Reference Include="halcondotnet">
-      <HintPath>C:\Users\Lenovo\AppData\Local\Programs\MVTec\HALCON-22.05-Progress\bin\dotnet35\halcondotnet.dll</HintPath>
+      <HintPath>C:\Users\user1\AppData\Local\Programs\MVTec\HALCON-22.05-Progress\bin\dotnet35\halcondotnet.dll</HintPath>
     </Reference>
     <Reference Include="hdevenginedotnet">
-      <HintPath>C:\Users\Lenovo\AppData\Local\Programs\MVTec\HALCON-22.05-Progress\bin\dotnet35\hdevenginedotnet.dll</HintPath>
+      <HintPath>C:\Users\user1\AppData\Local\Programs\MVTec\HALCON-22.05-Progress\bin\dotnet35\hdevenginedotnet.dll</HintPath>
     </Reference>
     <Reference Include="Master.Core">
       <HintPath>..\Libs\Master.Core.dll</HintPath>

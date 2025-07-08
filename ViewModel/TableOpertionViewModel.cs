@@ -101,13 +101,13 @@ namespace IModule.FDLPT.ViewModel
         {
             TableParameter.LeftVacuumStatus = !TableParameter.LeftVacuumStatus;
             string label;
-            //破真空
-            label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, false);
-            var close = _plc.WriteAsync(label, !TableParameter.LeftVacuumStatus);
+            ////破真空
+            //label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, false);
+            //var close = _plc.WriteAsync(label, !TableParameter.LeftVacuumStatus);
             //吸真空
             label = PLCLabel.GetVacuumLabel(_pos, TableSide.Left, true);
-            var open = _plc.WriteAsync(label, TableParameter.LeftVacuumStatus);
-            await Task.WhenAll(close, open);
+            var open = await _plc.WriteAsync(label, true);
+            //await Task.WhenAll(close, open);
         }
         /// <summary>
         /// 切换右侧真空状态
@@ -118,12 +118,12 @@ namespace IModule.FDLPT.ViewModel
             TableParameter.RightVacuumStatus = !TableParameter.RightVacuumStatus;
             string label;
             //破真空
-            label = PLCLabel.GetVacuumLabel(_pos, TableSide.Right, false);
-            var close = _plc.WriteAsync(label, !TableParameter.RightVacuumStatus);
+            //label = PLCLabel.GetVacuumLabel(_pos, TableSide.Right, false);
+            //var close = _plc.WriteAsync(label, !TableParameter.RightVacuumStatus);
             //吸真空
             label = PLCLabel.GetVacuumLabel(_pos, TableSide.Right, true);
-            var open = _plc.WriteAsync(label, TableParameter.RightVacuumStatus);
-            await Task.WhenAll(close, open);
+            var open = await _plc.WriteAsync(label, true);
+            //await Task.WhenAll(close, open);
         }
         /// <summary>
         /// 切换灯状态
@@ -150,7 +150,7 @@ namespace IModule.FDLPT.ViewModel
         public async void SwitchValve()
         {
             TableParameter.ValveStatus = !TableParameter.ValveStatus;
-            await _plc.WriteAsync(PLCLabel.GetTableLabel("大小气", _pos), TableParameter.ValveStatus);
+            await _plc.WriteAsync(PLCLabel.GetTableLabel("大小气", _pos), true);
         }
 
         [RelayCommand]
