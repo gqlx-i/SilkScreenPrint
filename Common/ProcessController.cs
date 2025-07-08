@@ -93,7 +93,7 @@ namespace IModule.FDLPT.Common
 
         public void Initial()
         {
-            _service.MainTaskRunStatus = RunStatus.Run;
+            _service.MainTaskRunStatus = RunStatus.Stop;
             _cts = new CancellationTokenSource();
             _monitorTask = Task.Run(MonitorSignalLoop, _cts.Token);
             if (CommonInfo.Demo)

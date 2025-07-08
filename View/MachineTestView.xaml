@@ -25,6 +25,12 @@
                             <TextBox Text="{Binding StaticInterval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
                         </StackPanel>
                     </TabItem>
+                    <TabItem Header="动态拍照">
+                        <StackPanel>
+                            <TextBox Text="{Binding DynamicTimes}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照次数" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
+                            <TextBox Text="{Binding DynamicInterval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
+                        </StackPanel>
+                    </TabItem>
                 </TabControl>
                 <StackPanel Grid.Row="1" Orientation="Horizontal">
                     <Button Content="开始" Width="100" Height="40" Command="{Binding StartCommand}"/>
