@@ -127,8 +127,7 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 //var op3 = await plc.WriteStructAsync<test>("转台.台面参数", obj);
                 //Debug.WriteLine(sw.ElapsedMilliseconds);
 
-                var x = await plc.ReadStructAsync<Axis>("Axis[0].状态", new Axis());
-                var x1 = await plc.WriteStructAsync<PrintParamSet>("印刷.参数", new PrintParamSet());
+                HelperWindowModel.GetInstance().Show<MachineTestView>();
 
                 //sw.Restart();
                 //Debug.WriteLine(op.IsFailure);
