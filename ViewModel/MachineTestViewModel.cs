@@ -25,19 +25,15 @@ namespace IModule.FDLPT.ViewModel
     public partial class MachineTestViewModel : ObservableRecipient
     {
         [ObservableProperty]
-        private int _staticTimes;
+        private int _times;
         [ObservableProperty]
-        private int _staticInterval;
+        private int _interval;
 
         [ObservableProperty]
-        private int _dynamicTimes;
-        [ObservableProperty]
-        private int _dynamicInterval;
+        private int _selectedIndex;
 
         [ObservableProperty]
-        private int _selectedIndex1;
-        [ObservableProperty]
-        private int _selectedIndex2;
+        private bool _isNeedTurn;
 
 
         private CancellationTokenSource _cts;
@@ -53,25 +49,17 @@ namespace IModule.FDLPT.ViewModel
         }
 
         [RelayCommand]
-        public void Start()
+        public async Task Start()
         {
             _cts = new CancellationTokenSource();
 
-            //静态
-            if (_selectedIndex2 == 0)
-            {
-                Run("D:/精度验证/静态", StaticTimes, StaticInterval , false);
-            }
-            //动态
-            else
-            {
-                Run("D:/精度验证/动态", DynamicTimes, DynamicInterval, true);
-            }
+            string path = IsNeedTurn ? "D:/精度验证/动态" : "D:/精度验证/静态";
+            await Run(path, Times, Interval, IsNeedTurn);
         }
 
-        public void Run(string path, int times, int interval, bool isTurn)
+        public Task Run(string path, int times, int interval, bool isTurn)
         {
-            Task.Run(async () =>
+            return Task.Run(async () =>
             {
                 string locateLabel = "转台.".Build("转台状态.", "终定位完成");
                 var turnPos = _motion.GetCurrentPositionAsync((int)EAxisName.Turntable);
@@ -84,10 +72,10 @@ namespace IModule.FDLPT.ViewModel
                 double pos = ori;
 
                 int i = 0;
-                List<CameraId> camId = [CameraId.Camera1, CameraId.Camera3, CameraId.Camera7, CameraId.Camera9];
-                List<ICamera<HImage>> cams = new List<ICamera<HImage>>();
-                List<double> pars = new List<double>();
-                Dictionary<CameraId, List<HPointRC>> result = new();
+                List<CameraId> camId = [.. CommonInfo.MarkCamIdGroup];
+                List<ICamera<HImage>> cams = [];
+                List<double> pars = [];
+                Dictionary<CameraId, List<HPointRC>> result = [];
                 foreach (var id in camId)
                 {
                     result[id] = new List<HPointRC>();

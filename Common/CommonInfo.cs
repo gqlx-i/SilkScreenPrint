@@ -46,5 +46,8 @@ namespace IModule.FDLPT.Common
         public static string NGImageDirectory { get; set; } = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Splinters");
 
         public static Dictionary<CameraId, List<HPointXY>> WorldPoint { get; set; }
+
+        public static CameraId[] MarkCamIdGroup { get; } = [CameraId.Camera1, CameraId.Camera3, CameraId.Camera7, CameraId.Camera9];
+        public static CameraId[] TopCamIdGroup { get; } = [CameraId.Camera1, CameraId.Camera3, CameraId.Camera5, CameraId.Camera7, CameraId.Camera9];
     }
 }

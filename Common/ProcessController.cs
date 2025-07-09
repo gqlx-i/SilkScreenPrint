@@ -175,7 +175,7 @@ namespace IModule.FDLPT.Common
                 }
                 #endregion
 
-                List<CameraId> cams = [CameraId.Camera1, CameraId.Camera3, CameraId.Camera7, CameraId.Camera9];
+                List<CameraId> cams = [.. CommonInfo.MarkCamIdGroup];
                 HPointRC[] curRCs = cams.Select(_ => new HPointRC()).ToArray();
 
                 // 使用带取消令牌的任务集合

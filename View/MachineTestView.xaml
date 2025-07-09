@@ -11,30 +11,22 @@
     <UserControl.DataContext>
         <vm:MachineTestViewModel/>
     </UserControl.DataContext>
-    <TabControl SelectedIndex="{Binding SelectedIndex1}">
+    <TabControl SelectedIndex="{Binding SelectedIndex}">
         <TabItem Header="精度验证">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition/>
                     <RowDefinition/>
                 </Grid.RowDefinitions>
-                <TabControl SelectedIndex="{Binding SelectedIndex2}">
-                    <TabItem Header="静态拍照">
-                        <StackPanel>
-                            <TextBox Text="{Binding StaticTimes}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照次数" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
-                            <TextBox Text="{Binding StaticInterval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
-                        </StackPanel>
-                    </TabItem>
-                    <TabItem Header="动态拍照">
-                        <StackPanel>
-                            <TextBox Text="{Binding DynamicTimes}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照次数" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
-                            <TextBox Text="{Binding DynamicInterval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
-                        </StackPanel>
-                    </TabItem>
-                </TabControl>
-                <StackPanel Grid.Row="1" Orientation="Horizontal">
-                    <Button Content="开始" Width="100" Height="40" Command="{Binding StartCommand}"/>
-                    <Button Content="停止" Width="100" Height="40" Command="{Binding StopCommand}"/>
+                
+                <StackPanel>
+                    <TextBox Text="{Binding Times}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照次数" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
+                    <TextBox Text="{Binding Interval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
+                    <CheckBox Content="是否旋转" IsChecked="{Binding IsNeedTurn}" Height="40" Width="100" Margin="10" />
+                    <UniformGrid Columns="2">
+                        <Button Content="开始" Width="100" Height="40" Command="{Binding StartCommand}"/>
+                        <Button Content="停止" Width="100" Height="40" Command="{Binding StopCommand}"/>
+                    </UniformGrid>
                 </StackPanel>
             </Grid>
         </TabItem>
