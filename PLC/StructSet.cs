@@ -16,14 +16,11 @@ using System.Windows.Controls;
 
 namespace IModule.FDLPT.PLC
 {
-    public class PLCModelSet : IDataTransfer
+    public class CorrectionParam : IDataTransfer
     {
-        public float InnerAxisRadius { get; set; }
-        public float OuterAxisRadius { get; set; }
-        public bool IsPintPos {  get; set; }
-        public bool IsOutSheetPos {  get; set; }
-        public bool IsReadyPos {  get; set; }
-        public bool IsInSheetPos {  get; set; }
+        public short LayoutCamExposureTimeDelay { get; set; }
+        public short MarkCamExposureTimeDelay { get; set; }
+        public short MarkCamLightOpenDelay {  get; set; }
 
         public ushort ReadCount { get; set; } = 1;
 
@@ -33,19 +30,45 @@ namespace IModule.FDLPT.PLC
             {
                 return;
             }
-            Debug.WriteLine(bytes.ToJsonString());
             ByteReader reader = new ByteReader(bytes);
-            InnerAxisRadius = reader.Read<float>();
-            OuterAxisRadius = reader.Read<float>();
-            IsPintPos = reader.Read<bool>(0);
-            IsOutSheetPos = reader.Read<bool>(1);
-            IsReadyPos = reader.Read<bool>(2);
-            IsInSheetPos = reader.Read<bool>(3);
+            LayoutCamExposureTimeDelay = reader.Read<short>();
+            MarkCamExposureTimeDelay = reader.Read<short>();
+            MarkCamLightOpenDelay = reader.Read<short>();
         }
 
         public byte[] ToSource()
         {
-            return null;
+            ByteWriter writer = new ByteWriter(6);
+            writer.Write(LayoutCamExposureTimeDelay);
+            writer.Write(MarkCamExposureTimeDelay);
+            writer.Write(MarkCamLightOpenDelay);
+            return writer.GetBytes();
+        }
+    }
+
+    public class AxisParam : IDataTransfer
+    {
+        public float Speed { get; set; }
+        public float Position { get; set; }
+        public float Compensation { get; set; }
+
+        public ushort ReadCount => 1;
+
+        public void ParseSource(byte[] Content)
+        {
+            ByteReader reader = new ByteReader(Content);
+            Speed = reader.Read<float>();
+            Position = reader.Read<float>();
+            Compensation = reader.Read<float>();
+        }
+
+        public byte[] ToSource()
+        {
+            ByteWriter writer = new ByteWriter(12);  
+            writer.Write(Speed);
+            writer.Write(Position);
+            writer.Write(Compensation);
+            return writer.GetBytes();
         }
     }
 
@@ -129,11 +152,14 @@ namespace IModule.FDLPT.PLC
         }
     }
 
-    public class IOItem : IDataTransfer
+    public partial class IOItem : ObservableObject, IDataTransfer
     {
-        public string Name { get; set; }
-        public List<LabelData<bool>> Input { get; set; }
-        public List<LabelData<bool>> Output { get; set; }
+        [ObservableProperty]
+        private string _name;
+        [ObservableProperty]
+        private List<LabelData<bool>> _input;
+        [ObservableProperty]
+        private List<LabelData<bool>> _output;
 
         public ushort ReadCount => 1;
 
@@ -165,15 +191,65 @@ namespace IModule.FDLPT.PLC
         }
     }
 
-    public class IOStatus
+    public class IOStatus : ObservableObject
     {
-        public List<IOItem> IOItems { get; set; }
-        //public IOItem System { get; set; }
-        //public IOItem Safety { get; set; }
-        //public IOItem InSheet { get; set; }
-        //public IOItem OutSheet { get; set; }
-        //public IOItem Print { get; set; }
-        //public IOItem Correction { get; set; }
-        //public IOItem Turntable { get; set; }
+        private List<IOItem> _ioItems;
+        public List<IOItem> IOItems
+        {
+            get => _ioItems;
+            set => SetProperty(ref _ioItems, value);
+        }
+    }
+
+    public partial class TurntableStatus : ObservableObject, IDataTransfer
+    {
+        /// <summary>
+        /// ct时间
+        /// </summary>
+        [ObservableProperty]
+        private float _cTTime;
+        /// <summary>
+        /// 初定位时间
+        /// </summary>
+        [ObservableProperty]
+        private float _startAlignTime;
+        /// <summary>
+        /// 终定位时间
+        /// </summary>
+        [ObservableProperty]
+        private float _endAlignTime;
+        /// <summary>
+        /// 初定位完成
+        /// </summary>
+        [ObservableProperty]
+        private bool _isStartAlignFinish;
+        /// <summary>
+        /// 终定位完成
+        /// </summary>
+        [ObservableProperty]
+        private bool _isEndAlignFinish;
+        /// <summary>
+        /// 状态旋转中
+        /// </summary>
+        [ObservableProperty]
+        private bool _isTurntableRunning;
+
+        public ushort ReadCount => 1;
+
+        public void ParseSource(byte[] Content)
+        {
+            ByteReader reader = new ByteReader(Content);
+            CTTime = reader.Read<float>();
+            StartAlignTime = reader.Read<float>();
+            EndAlignTime = reader.Read<float>();
+            IsStartAlignFinish = reader.Read<bool>(0);
+            IsEndAlignFinish = reader.Read<bool>(1);
+            IsTurntableRunning = reader.Read<bool>(2);
+        }
+
+        public byte[] ToSource()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

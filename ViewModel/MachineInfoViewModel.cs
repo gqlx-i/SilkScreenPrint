@@ -14,16 +14,8 @@ namespace IModule.FDLPT.ViewModel
 {
     public partial class MachineInfoViewModel : ObservableRecipient
     {
-        private IPLCOperation _plc;
-        Timer _timer;
-
-        public MachineInfoViewModel()
-        {
-            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
-            _timer = new Timer();
-            _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = CommonInfo.RefreshInterval;
-        }
+        [ObservableProperty]
+        private TurntableStatus _turntableStatus;
 
         [ObservableProperty]
         private double _inProductNumber;
@@ -50,46 +42,28 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private double _cameraReverseTime;
 
-        public void Load()
+        private IPLCOperation _plc;
+        Timer _timer;
+
+        public MachineInfoViewModel()
         {
-            _timer.Start();
+            _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
         }
 
-        private void _timer_Elapsed(object? sender, ElapsedEventArgs e)
+        public void Load()
         {
-            //刷新参数
-            try
-            {
-                var tag = new PlcTag();
-                float[] datas = _plc.Read<float>(tag.TT, 10).GetValue();
-                if (datas == null)
-                {
-                    return;
-                }
-                InProductNumber = datas[17];
-                OutProductNumber = datas[18];
-                CTTime = datas[19];
-                RunningTime = datas[20];
-                UnPrintProductNum = datas[21];
-                PrintedProductNum = datas[22];
-                PrintTime = datas[23];
-                BootTime = datas[24];
-                TurntableInProductTime = datas[25];
-                TurntableOutProductTime = datas[26];
-                TurntableActionTime = datas[27];
-
-                //CameraReverseTime = datas[28];
-                CameraReverseTime = 0;
-            }
-            catch (Exception ex)
-            {
-                IPlatformService.Default.ShowToastMessage(ex.Message);
-            }
+            //TurntableStatus = CommonData.TurntableStatus;
         }
 
         public void Unload()
         {
-            _timer.Stop();
+
+        }
+
+        [RelayCommand]
+        public async Task TimeReset()
+        {
+            (await _plc.WriteAsync<bool>(PLCLabel.System_Issue_StatisticsClear, true)).Check("清零");
         }
     }
 }

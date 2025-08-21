@@ -30,7 +30,6 @@ namespace IModule.FDLPT.MotionControl
         Task<OperateResult> AbsoluteMoveAsync(int axisId, float position, float speed, bool wait = true, int timeOut = 1000 * 10);
         Task<OperateResult> RelativeMoveAsync(int axisId, float position, float speed, bool wait = true, int timeOut = 1000 * 10);
         Task<OperateResult<bool>> IsInPositionAsync(int axisId, float position, float tolerance = 0.01f);
-        Task<OperateResult<bool>> WaitForMoveAsync(int axisId, float position, int timeout = 10000);
         Task<OperateResult> UpdateAxisStatusAsync(Axis axis);
     }
 }

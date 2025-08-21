@@ -12,17 +12,11 @@ namespace IModule.FDLPT.Model
     /// </summary>
     public enum CameraId
     {
-        [Description("Mark1")]
-        Camera1 = 1,
-        [Description("Mark2")]
-        Camera3 = 3,
-        [Description("Bottom")]
-        Camera4 = 4,
-        [Description("Check")]
-        Camera5 = 5,
-        [Description("Mark3")]
-        Camera7 = 7,
-        [Description("Mark4")]
-        Camera9 = 9
+        Mark1 = 1,
+        Mark2 = 3,
+        Bottom = 4,
+        Check = 5,
+        Mark3 = 7,
+        Mark4 = 9
     }
 }

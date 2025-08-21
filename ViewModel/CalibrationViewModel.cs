@@ -1,8 +1,12 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
+using IModule.FDLPT.Model;
+using Master.Core.Camera;
+using Master.Core.Module;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;

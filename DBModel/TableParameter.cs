@@ -60,29 +60,16 @@ namespace IModule.FDLPT.DBModel
         [Display(Name = "进一段纸距离")]
         [ObservableProperty]
         private float _inExcerptParperDistance;
-        
+        [Display(Name = "自动进纸间隔片数")]
+        [ObservableProperty]
+        private short _autoRollPaperInterval;
+
         [Display(Name = "内轴")]
         [ObservableProperty]
         private float _frontAxis;
         [Display(Name = "外轴")]
         [ObservableProperty]
         private float _rearAxis;
-
-        [Display(Name = "左侧真空打开")]
-        [ObservableProperty]
-        private bool _leftVacuumStatus;
-        [Display(Name = "右侧真空打开")]
-        [ObservableProperty]
-        private bool _rightVacuumStatus;
-        [Display(Name = "灯打开")]
-        [ObservableProperty]
-        private bool _lightStatus;
-        [Display(Name = "台盘禁用")]
-        [ObservableProperty]
-        private bool _tableStatus;
-        [Display(Name = "大小气")]
-        [ObservableProperty]
-        private bool _valveStatus;
 
         public ushort ReadCount => 1;
 
@@ -107,6 +94,7 @@ namespace IModule.FDLPT.DBModel
             SRadius = reader.Read<float>();
             TakeImageDelay = reader.Read<short>();
             InExcerptParperDistance = reader.Read<float>();
+            //AutoRollPaperInterval = reader.Read<short>();
         }
 
         public byte[] ToSource()
@@ -126,6 +114,7 @@ namespace IModule.FDLPT.DBModel
             writer.Write(SRadius);
             writer.Write(TakeImageDelay);
             writer.Write(InExcerptParperDistance);
+            //writer.Write(AutoRollPaperInterval);
             return writer.GetBytes();
         }
     }

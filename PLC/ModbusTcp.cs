@@ -23,12 +23,12 @@ namespace IModule.FDLPT.PLC
         /// <summary>
         /// 初始化ModbusTcp实例
         /// </summary>
-        public ModbusTcp(bool isNeedParse = true) : base(isNeedParse)
+        public ModbusTcp()
         {
             PLCName = "视觉通讯";
             // 配置Modbus通信参数
-            PLC.IpAddress = "127.0.0.1";//RemoteIPAddr.Value;
-            PLC.Port = 502;//Port.Value;
+            //PLC.IpAddress = "127.0.0.1";
+            //PLC.Port = 502;
             PLC.Station = 1;
             PLC.AddressStartWithZero = true;
             PLC.IsCheckMessageId = true;

@@ -18,7 +18,7 @@ namespace IModule.FDLPT.DBModel
     /// 轴
     /// </summary>
     [SugarTable(TableName = nameof(Axis))]
-    public partial class Axis : ObservableObjectWithLog, IDataTransfer
+    public partial class Axis : ObservableObject, IDataTransfer
     {
         #region Property
         private int _axisId;
@@ -110,7 +110,15 @@ namespace IModule.FDLPT.DBModel
         public float CurrentPosition
         {
             get => _currentPosition;
-            set => SetProperty(ref _currentPosition, value);
+            set 
+            { 
+                if (value != _currentPosition)
+                {
+                    _currentPosition = value;
+                    PositionChanged?.Invoke(this, value);
+                    OnPropertyChanged();
+                }            
+            }
         }
         private float _currentSpeed;
         /// <summary>
@@ -144,6 +152,15 @@ namespace IModule.FDLPT.DBModel
         {
             get => _speed;
             set => SetProperty(ref _speed, value);
+        }
+        private float _compensation;
+        /// <summary>
+        /// 原点偏移量
+        /// </summary>
+        public float Compensation
+        {
+            get => _compensation;
+            set => SetProperty(ref _compensation, value);
         }
         #endregion
 
@@ -195,6 +212,7 @@ namespace IModule.FDLPT.DBModel
             ErrorID = reader.Read<short>();
         }
 
+        public event EventHandler<float> PositionChanged;
         public byte[] ToSource()
         {
             throw new NotImplementedException();

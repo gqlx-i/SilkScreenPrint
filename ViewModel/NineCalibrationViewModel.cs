@@ -57,7 +57,7 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, true);
+                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, CommonInfo.ProcessSide);
                 if (!op.IsSuccess)
                 {
                     MessageBox.Show($"吸真空失败\n: {op.Message}");
@@ -78,7 +78,7 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, false);
+                var op = await motion.SetTableVacuumAsync(WorkPos.Pos2, CommonInfo.ProcessSide);
                 if (!op.IsSuccess)
                 {
                     MessageBox.Show($"破真空失败\n: {op.Message}");
@@ -111,6 +111,8 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
+                cts = new CancellationTokenSource();
+
                 if (CurrentNineCalibrationData == null)
                 {
                     MessageBox.Show("请先选择相机！");
@@ -162,6 +164,7 @@ namespace IModule.FDLPT.ViewModel
                                 //return;
                             }
 
+                            await Task.Delay(1000);
                             // 获取图像点和物理坐标
                             var pointRC = CaptureImagePoint(CurrentNineCalibrationData.CameraId);
                             if (pointRC == null)
@@ -199,10 +202,6 @@ namespace IModule.FDLPT.ViewModel
                         {
                             LogManager.GetInstance().Log(ELogType.Error,
                                 $"采集点失败: {ex.Message}");
-                            if (!cts.Token.IsCancellationRequested)
-                            {
-                                throw; // 如果不是因为取消导致的异常，则重新抛出
-                            }
                         }
                     }
                 }
@@ -250,7 +249,6 @@ namespace IModule.FDLPT.ViewModel
             {
                 // 创建新的CancellationTokenSource以供下次使用
                 cts.Dispose();
-                cts = new CancellationTokenSource();
             }
         }
 
@@ -287,14 +285,17 @@ namespace IModule.FDLPT.ViewModel
                 {
                     // 1. 计算单应性矩阵
                     var res = IPlatformService.Default.GetSingleton<VisionHelper>().CalculateHomMat2D(xs, ys, pixelRows, pixelColumns,
-                        _service.CameraCalibrationData.IntrinsicDatas[CameraId.Camera4].HCamParam,
-                        _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o=>o.CameraId == CameraId.Camera4)!.HPose!);
+                        _service.CameraCalibrationData.IntrinsicDatas[CameraId.Bottom].HCamParam,
+                        _service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o=>o.CameraId == CameraId.Bottom)!.HPose!);
                     if (!res.IsSuccess)
                     {
                         MessageBox.Show($"计算HomMat2D矩阵失败: {res.Message}");
                         //return;
                     }
                     _service.CameraCalibrationData.CamToTableCalibration[item].Result = res.Content;
+
+                    //测试
+                    NewCompute(xs, ys, pixelRows, pixelColumns, _service.CameraCalibrationData.IntrinsicDatas[CameraId.Bottom].HCamParam);
                 }
 
                 LogManager.GetInstance().Log(ELogType.Debug, "完成九点标定计算");
@@ -305,6 +306,13 @@ namespace IModule.FDLPT.ViewModel
                 LogManager.GetInstance().Log(ELogType.Error, $"计算失败: {ex.Message}");
             }
         }
+
+        public void NewCompute(double[] xs, double[] ys, double[] rows, double[] columns, HTuple camParam)
+        {
+            HOperatorSet.VectorToPose(xs.Select(o => o / 1000).ToArray(), ys.Select(o => o / 1000).ToArray(), null, rows, columns, camParam, "planar_analytic", "error", out var pose, out var error);
+            _service.CameraCalibrationData.CameraToAxisPose = pose;
+        }
+
         /// <summary>
         /// 清除所有数据
         /// </summary>
@@ -407,9 +415,9 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var camId = CurrentNineCalibrationData.CameraId.GetDescription();
+                var camId = CurrentNineCalibrationData.CameraId.ToString();
                 var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-                var exposure = _service.CameraParamList.FirstOrDefault(o=>o.Name == cam.Name).ExposureList[(int)EExposureType.NineCalib];//九点标定曝光值
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.NineCalib];//九点标定曝光值
                 var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (op.IsSuccess)
                 {
@@ -417,7 +425,9 @@ namespace IModule.FDLPT.ViewModel
                     HWindow.AttachBackgroundToWindow(op.Content1);
                     if (IsSave)
                     {
-                        op.Content1.WriteImage("png", 0, $"Nine_Temp_{camId}");
+                        string path = Path.Combine(CommonInfo.CalibrationImageDirectory, $"NineImageTemp");
+                        Directory.CreateDirectory(path);
+                        op.Content1.WriteImage("bmp", 0, Path.Combine(path, DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")));
                     }
                     op.Content1.Dispose();
                 }
@@ -434,7 +444,7 @@ namespace IModule.FDLPT.ViewModel
         // 辅助方法：获取图像点坐标
         private HPointRC CaptureImagePoint(CameraId cameraId)
         {
-            var camId = cameraId.GetDescription();
+            var camId = cameraId.ToString();
 
             HImage hImage;
             if (CommonInfo.Demo)
@@ -453,8 +463,11 @@ namespace IModule.FDLPT.ViewModel
                 }
                 if (IsSave)
                 {
-                    op.Content1.WriteImage("png", 0, $"Nine_{camId}_{index}");
+                    string path = Path.Combine(CommonInfo.CalibrationImageDirectory, $"NineImageSource");
+                    Directory.CreateDirectory(path);
+                    op.Content1.WriteImage("bmp", 0, Path.Combine(path, DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")));
                 }
+
                 hImage = op.Content1;
             }
             var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetNineRotateMark(hImage, HWindow);
@@ -463,8 +476,9 @@ namespace IModule.FDLPT.ViewModel
                 IPlatformService.Default.ShowToastMessage("获取Mark点失败");
                 return null;
             }
-            HalconHelper.SaveImageAsync(HWindow, $"D:/TEST_IMAGES/{camId}/Nine{DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")}");
+            HalconHelper.SaveImageAsync(HWindow, Path.Combine(CommonInfo.CalibrationImageDirectory, "NineImageHandled", DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")));
             return res.Content;
+
         }
 
         // 辅助方法：获取当前位置

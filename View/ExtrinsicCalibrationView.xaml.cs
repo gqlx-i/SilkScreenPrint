@@ -90,5 +90,10 @@ namespace IModule.FDLPT.View
                 status = !status;
             }
         }
+
+        private void UserControl_Loaded(object sender, System.Windows.RoutedEventArgs e)
+        {
+            ((ExtrinsicCalibrationViewModel)DataContext).UpdateStatus();
+        }
     }
 }

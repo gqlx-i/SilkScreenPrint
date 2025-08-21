@@ -35,7 +35,7 @@
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
-                <GroupBox Grid.Row="0" Header="{Binding CurrentRotateCalibrationData.CameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentRotateCalibrationData.CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <HalconDonNet:HSmartWindowControlWPF x:Name="HControl" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
             </Grid>
@@ -51,10 +51,11 @@
                               AutoGenerateColumns="False" Margin="5">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="序号" Width="*" Binding="{Binding Index}"/>
-                                <DataGridTextColumn Header="像素坐标Row" Width="*" Binding="{Binding PointRC.Row}"/>
-                                <DataGridTextColumn Header="像素坐标Column" Width="*" Binding="{Binding PointRC.Column}"/>
-                                <DataGridTextColumn Header="标定板坐标R" Width="*" Binding="{Binding PointXY.R}"/>
-                                <!--<DataGridTextColumn Header="标定板坐标Y" Width="*" Binding="{Binding PointXY.Y}"/>-->
+                                <DataGridTextColumn Header="像素Row" Width="*" Binding="{Binding PointRC.Row, StringFormat=F4}"/>
+                                <DataGridTextColumn Header="像素Column" Width="*" Binding="{Binding PointRC.Column, StringFormat=F4}"/>
+                                <DataGridTextColumn Header="轴X(mm)" Width="*" Binding="{Binding PointXY.X, StringFormat=F3}"/>
+                                <DataGridTextColumn Header="轴Y(mm)" Width="*" Binding="{Binding PointXY.Y, StringFormat=F3}"/>
+                                <DataGridTextColumn Header="轴T(mm)" Width="*" Binding="{Binding PointXY.R, StringFormat=F3}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </GroupBox>
@@ -62,34 +63,51 @@
                         <StackPanel>
                             <UniformGrid Columns="6" DataContext="{Binding CurrentRotateCalibrationData}">
                                 <TextBlock Text="旋转中心X(像素):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True" Text="{Binding CenterPoint.Row}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBox IsReadOnly="True" Text="{Binding CenterPoint.Row, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
                                 <TextBlock Text="旋转中心Y(像素):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True"  Text="{Binding CenterPoint.Column}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBox IsReadOnly="True"  Text="{Binding CenterPoint.Column, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
                                 <TextBlock Text="标定出的角度:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True"  Text="{Binding Angle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
-                                <TextBlock Text="旋转中心X(机械):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True"  Text="{Binding CenterPointInMotion.X}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBox IsReadOnly="True"  Text="{Binding Rad, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBlock Text="旋转中心X(机械mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                                <TextBox IsReadOnly="True"  Text="{Binding CenterPointInMotion.X, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
                                 <TextBlock Text="旋转中心Y(机械):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True"  Text="{Binding CenterPointInMotion.Y}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBox IsReadOnly="True"  Text="{Binding CenterPointInMotion.Y, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
                                 <TextBlock Text="与机械角度比值:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True"  Text="{Binding AngleRate}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBox IsReadOnly="True"  Text="{Binding RadRate, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
                             </UniformGrid>
                             <UniformGrid Columns="6">
                                 <TextBlock Text="半径:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                                <TextBox IsReadOnly="True" Text="{Binding Radius}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
+                                <TextBox IsReadOnly="True" Text="{Binding Radius, StringFormat=F4}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="90" Margin="5,2"/>
                                 <control:PopupButton ButtonText="距离" IsPopupOpen="{Binding IsOpen[0]}">
                                     <control:PopupButton.PopupContent>
-                                        <DataGrid ItemsSource="{Binding Distances}"/>
+                                        <GroupBox Style="{StaticResource GroupBoxTab.Small}" Header="{Binding DistancesStandardDeviation}" HeaderStringFormat="标准差:{0:F8}">
+                                            <DataGrid ItemsSource="{Binding Distances}">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="距离" Binding="{Binding .,StringFormat=F6}"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </GroupBox>
                                     </control:PopupButton.PopupContent>
                                 </control:PopupButton>
                                 <control:PopupButton ButtonText="角度" IsPopupOpen="{Binding IsOpen[1]}">
                                     <control:PopupButton.PopupContent>
-                                        <DataGrid ItemsSource="{Binding Angles}"/>
+                                        <GroupBox Style="{StaticResource GroupBoxTab}" Header="{Binding RadsStandardDeviation}" HeaderStringFormat="标准差:{0:F8}">
+                                            <DataGrid ItemsSource="{Binding Rads}">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="角度" Binding="{Binding ., StringFormat=F6}"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </GroupBox>
                                     </control:PopupButton.PopupContent>
                                 </control:PopupButton>
                                 <control:PopupButton ButtonText="旋转中心(标定板)" IsPopupOpen="{Binding IsOpen[2]}">
                                     <control:PopupButton.PopupContent>
-                                        <DataGrid ItemsSource="{Binding CentersInBorder}"/>
+                                        <DataGrid ItemsSource="{Binding CentersInBorder}" AutoGenerateColumns="False">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat=F6}"/>
+                                                <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat=F6}"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
                                     </control:PopupButton.PopupContent>
                                 </control:PopupButton>
                             </UniformGrid>
@@ -115,26 +133,24 @@
                         <TextBlock Grid.Column="0" Text="台盘选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource TableId}}" SelectedItem="{Binding SelectedTableId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
                     </Grid>-->
-                <StackPanel>
-                    <UniformGrid Columns="2" DataContext="{Binding CurrentRotateCalibrationData}">
-                        <TextBlock Text="StartAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding StartAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="EndAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding EndAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <!--<TextBlock Text="IntervalAngle:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding IntervalAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>-->
-                    </UniformGrid>
-                </StackPanel>
+                <UniformGrid Columns="2" DataContext="{Binding CurrentRotateCalibrationData}">
+                    <TextBlock Text="StartAngle(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding StartAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="EndAngle(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding EndAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="IntervalAngle(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding IntervalAngle}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                </UniformGrid>
                 <!--</StackPanel>-->
             </GroupBox>
-            <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
+            <!--<GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
                 <UniformGrid VerticalAlignment="Center">
                     <Button Content="吸真空" Command="{Binding OpenVacuumCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="破真空" Command="{Binding CloseVacuumCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="转台转动" Command="{Binding RotateTurntableCommand}" Width="100" Height="40" Margin="5"/>
                 </UniformGrid>
-            </GroupBox>
-            <GroupBox Grid.Row="2" Header="标定操作" Style="{StaticResource BaseStyle}">
+            </GroupBox>-->
+            <GroupBox Grid.Row="1" Header="标定操作" Style="{StaticResource BaseStyle}">
                 <UniformGrid Columns="2" VerticalAlignment="Center">
                     <Button Content="拍照" Command="{Binding ReadImageCommand}" Width="100" Height="40" Margin="5"/>
                     <CheckBox IsChecked="{Binding IsSave}" Content="保存图片" Width="100" Height="40" Margin="5"/>

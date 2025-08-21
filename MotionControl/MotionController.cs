@@ -3,23 +3,10 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
-using LiveChartsCore.Kernel.Sketches;
 using Master.Core;
 using Master.Core.Extensions;
-using Microsoft.Extensions.Logging;
-using Microsoft.IdentityModel.Logging;
-using NPOI.SS.Formula.Functions;
-using NPOI.XSSF.Streaming.Values;
-using OpenTK.Audio.OpenAL;
-using Org.BouncyCastle.Asn1.Pkcs;
-using System;
-using System.Collections;
-using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace IModule.FDLPT.MotionControl
@@ -311,6 +298,28 @@ namespace IModule.FDLPT.MotionControl
         }
 
         /// <summary>
+        /// 设置原点偏移
+        /// </summary>
+        /// <param name="axisId">轴Id</param>
+        /// <param name="speed">原点偏移</param>
+        /// <returns></returns>
+        public async Task<OperateResult> SetCompensationAsync(int axisId, float compensation)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                string label = PLCLabel.BuildLabel("Axis", "[", axisId.ToString(), "]", ".参数", ".Compensation");
+                return await _plc.WriteAsync(label, compensation);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure(ex.Message);
+                return op;
+            }
+        }
+
+        /// <summary>
         /// Jog+
         /// </summary>
         /// <param name="axisId">轴Id</param>
@@ -466,6 +475,60 @@ namespace IModule.FDLPT.MotionControl
         }
 
         /// <summary>
+        /// 更新轴参数(读取)
+        /// </summary>
+        /// <param name="axis"></param>
+        /// <returns></returns>
+        public async Task<OperateResult> UpdateAxisParamAsync(Axis axis)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                string label = PLCLabel.BuildLabel("Axis", "[", axis.AxisId.ToString(), "]", ".参数");
+                var axisParam_op = await ((CIP)_plc).ReadStructAsync<AxisParam>(label);
+                if (!axisParam_op.IsSuccess)
+                {
+                    op.SetFailure($"轴{axis.AxisId}参数读取失败");
+                    return op;
+                }
+                axis.Speed = axisParam_op.Content.Speed;
+                axis.Position = axisParam_op.Content.Position;
+                axis.Compensation = axisParam_op.Content.Compensation;
+                return op;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"更新轴状态失败\n{ex.Message}");
+                return op;
+            }
+            
+        }
+
+        /// <summary>
+        /// 更新轴参数(写入)
+        /// </summary>
+        /// <param name="axis"></param>
+        /// <param name="param">参数值</param>
+        /// <returns></returns>
+        public async Task<OperateResult> UpdateAxisParamAsync(Axis axis, AxisParam param)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                string label = PLCLabel.BuildLabel("Axis", "[", axis.AxisId.ToString(), "]", ".参数");
+                return await ((CIP)_plc).WriteStructAsync<AxisParam>(label, param);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"更新轴状态失败\n{ex.Message}");
+                return op;
+            }
+
+        }
+
+        /// <summary>
         /// 更新轴状态
         /// </summary>
         /// <param name="axis"></param>
@@ -481,80 +544,10 @@ namespace IModule.FDLPT.MotionControl
             }
             catch (Exception ex)
             {
-                op.SetFailure($"更新轴状态失败\n{ex.Message}");
+                op.SetFailure($"更新轴{axis.AxisId}状态失败\n{ex.Message}");
                 return op;
             }
-            
-        }
 
-        /// <summary>
-        /// 等待运动完成
-        /// </summary>
-        /// <param name="axisId">轴ID</param>
-        /// <param name="timeout">超时时间(毫秒)，默认2秒</param>
-        /// <returns>等待结果，true表示移动完成，false表示超时</returns>
-        public async Task<OperateResult<bool>> WaitForMoveAsync(int axisId, float position, int timeout = 2000)
-        {
-            OperateResult<bool> op = new OperateResult<bool>();
-            // 记录开始时间
-            Stopwatch sw = Stopwatch.StartNew();
-
-            try
-            {
-                // 等待直到轴停止或超时
-                while (sw.ElapsedMilliseconds < timeout)
-                {
-                    // 检查轴是否还在运动
-                    if (!IsAxisMoving(axisId))
-                    {
-                        return await IsInPositionAsync(axisId, position); // 轴已停止，移动完成
-                    }
-
-                    // 等待一段时间再检查
-                    await Task.Delay(200);
-                }
-
-                // 如果超时，可以选择停止轴
-                string info = $"轴 {axisId} 移动等待超时";
-                LogManager.GetInstance().Log(ELogType.Error, info);
-                op.SetFailure(info);
-                return op; // 超时
-            }
-            catch (Exception ex)
-            {
-                string info = $"轴 {axisId} 移动时出错";
-                LogManager.GetInstance().Log(ELogType.Error, info);
-                op.SetFailure(info);
-                return op;
-            }
-        }
-
-        /// <summary>
-        /// 检查轴是否在运动
-        /// </summary>
-        private bool IsAxisMoving(int axisId)
-        {
-            // 这里根据你的运动控制卡接口实现
-            // 示例：
-            try
-            {
-                // 返回轴的运动状态
-                var op = _plc.Read<bool>("");
-                if (op.IsSuccess)
-                {
-                    return op.Content;       
-                }
-                else
-                {
-                    LogManager.GetInstance().Log(ELogType.Error, $"检查轴 {axisId} 运动状态时出错");
-                    return false;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.GetInstance().Log(ELogType.Error, $"检查轴 {axisId} 运动状态时出错");
-                return false; // 出错时假设轴已停止
-            }
         }
         
         #region 快捷操作
@@ -569,6 +562,14 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
+                //注意转台转动中会直接返回,应自行处理
+                var busy = (await _plc.ReadAsync<bool>(PLCLabel.Turntable_Status_Busy));
+                if (busy.IsSuccess && busy.Content)
+                {
+                    op.IsSuccess = false;
+                    op.Message = "转台转动中";
+                    return op;
+                }
                 int id = 0;
                 foreach (var item in PLCLabel.TableLabels[workPos.GetDescription()])
                 {
@@ -612,6 +613,44 @@ namespace IModule.FDLPT.MotionControl
             }
         }
 
+        public async Task<OperateResult> SetTableLightAsync(TableId tableId)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var ret = await _plc.WriteAsync(PLCLabel.GetTableLabel("开台面光源", tableId), true);
+                ret.Check("设置台面光源");
+                return ret;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure("设置台面光源失败" + ex.Message);
+                return op;
+            }
+        }
+
+        public async Task<OperateResult> SetTableLightAsync(WorkPos workPos)
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                var ret = await GetTableIdByWorkPosAsync(workPos);
+                if (!ret.IsSuccess)
+                {
+                    op.SetFailure(ret.Message);
+                    return op;
+                }
+                return await SetTableLightAsync(ret.Content);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure("设置台面光源失败" + ex.Message);
+                return op;
+            }
+        }
+
         /// <summary>
         /// 开始打印
         /// </summary>
@@ -641,6 +680,21 @@ namespace IModule.FDLPT.MotionControl
             //}
         }
 
+        public async Task<OperateResult> MoveToHighMeasurePosAsync()
+        {
+            OperateResult op = new OperateResult();
+            op.IsSuccess = true;
+            try
+            {
+                return await _plc.WriteAsync(PLCLabel.BuildLabel(PLCLabel.Position_Issue_Struct, ".", "升降轴", ".", "测高位置"), true);
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"运动到测高位置失败{ex.Message}");
+                return op;
+            }
+        }
+
         /// <summary>
         /// 设置真空状态
         /// </summary>
@@ -648,7 +702,7 @@ namespace IModule.FDLPT.MotionControl
         /// <param name="status">状态</param>
         /// <param name="side">台面</param>
         /// <returns></returns>
-        public async Task<OperateResult> SetTableVacuumAsync(WorkPos workPos, bool status, TableSide side = TableSide.Right)
+        public async Task<OperateResult> SetTableVacuumAsync(WorkPos workPos, TableSide side = TableSide.Right)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
@@ -660,7 +714,7 @@ namespace IModule.FDLPT.MotionControl
                     op.SetFailure(ret.Message);
                     return op;
                 }
-                return await SetTableVacuumAsync(ret.Content, status, side);
+                return await SetTableVacuumAsync(ret.Content, side);
             }
             catch (Exception ex)
             {
@@ -676,18 +730,18 @@ namespace IModule.FDLPT.MotionControl
         /// <param name="status">状态</param>
         /// <param name="side">台面</param>
         /// <returns></returns>
-        public async Task<OperateResult> SetTableVacuumAsync(TableId id, bool status, TableSide side = TableSide.Right)
+        public async Task<OperateResult> SetTableVacuumAsync(TableId id, TableSide side)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
             {
-                string label = PLCLabel.GetVacuumLabel(id, side, status);
-                return await _plc.WriteAsync(label, status);
+                string label = PLCLabel.GetTableLabel("吸真空", id).Build("[", ((int)side + 1).ToString(), "]");
+                return await _plc.WriteAsync(label, true);
             }
             catch (Exception ex)
             {
-                op.SetFailure($"切换{side}侧真空状态\n" + ex.Message);
+                op.SetFailure($"切换{side}侧真空状态失败\n" + ex.Message);
                 return op;
             }
         }
@@ -699,44 +753,103 @@ namespace IModule.FDLPT.MotionControl
         /// <param name="status">状态</param>
         /// <param name="side">台面</param>
         /// <returns></returns>
-        public OperateResult CheckTableVacuumAysnc(TableId id, bool status, TableSide side = TableSide.Right)
+        public async Task<OperateResult<bool>> GetTableVacuumStatusAysnc(TableId id, TableSide side)
+        {
+            OperateResult<bool> op = new OperateResult<bool>();
+            op.IsSuccess = true;
+            try
+            {
+                string label = PLCLabel.GetVacuumStatusLabel(id, side);
+                return await _plc.ReadAsync<bool>(label) ;
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure("获取真空状态失败\n" + ex.Message);
+                return op;
+            }
+        }
+
+        public async Task<OperateResult> SetXYTWithOffset(TableId tableId, HPointXY offset)
         {
             OperateResult op = new OperateResult();
             op.IsSuccess = true;
             try
             {
-                MessageBox.Show("未实现");
+                string preLabel = PLCLabel.BuildLabel("纠偏.", "下发.");
+                string xLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量", "[", tableId.GetDescription(), "]");
+                string yLabel = PLCLabel.BuildLabel(preLabel, "Y轴偏移量", "[", tableId.GetDescription(), "]");
+                string tLabel = PLCLabel.BuildLabel(preLabel, "T轴偏移量", "[", tableId.GetDescription(), "]");
+
+                List<Task> tasks = [];
+                tasks.Add(_plc.WriteAsync(xLabel, (float)(offset.X ?? 0)));
+                tasks.Add(_plc.WriteAsync(yLabel, (float)(offset.Y ?? 0)));
+                tasks.Add(_plc.WriteAsync(tLabel, (float)(offset.R ?? 0)));
+                await Task.WhenAll(tasks);
                 return op;
             }
             catch (Exception ex)
             {
-                op.SetFailure("检查真空失败\n" + ex.Message);
+                op.SetFailure($"{tableId}写入偏移失败\n{ex.Message}");
                 return op;
             }
         }
 
         /// <summary>
-        /// 打开光源
+        /// 复位相机触发信号
         /// </summary>
-        /// <param name="id">1:上相机光源  2:下相机光源  3:上下相机光源 0:关闭光源</param>
+        /// <param name="tableId"></param>
         /// <returns></returns>
-        public async Task<OperateResult> SwitchLightAsync(int id)
+        public Task<OperateResult> ResetCamTriggerAsync(TableId tableId)
+        {
+            string label = PLCLabel.Align_Issue_CameraTrigger.Build("[", tableId.GetDescription(), "]");
+            return _plc.WriteAsync<bool>(label, false);
+        }
+
+        /// <summary>
+        /// 复位相机触发信号
+        /// </summary>
+        /// <param name="tableId"></param>
+        /// <returns></returns>
+        public Task<OperateResult> SetLayoutNGAsync(TableId tableId)
+        {
+            string label = PLCLabel.Align_Issue_TablePreCalibNG.Build("[", tableId.GetDescription(), "]");
+            return _plc.WriteAsync<bool>(label, true);
+        }
+
+        /// <summary>
+        /// 获取相机触发台盘
+        /// </summary>
+        /// <returns></returns>
+        public async Task<OperateResult<TableId>> GetCamTriggerTableIdAsync()
         {
             OperateResult<TableId> op = new OperateResult<TableId>();
             op.IsSuccess = true;
-            if (id < 0 || id > 3)
-            {
-                op.SetFailure("参数输入有误");
-                return op;
-            }
             try
             {
-                MessageBox.Show("未实现");
+                var table_op = await _plc.ReadAsync<bool>(PLCLabel.Align_Issue_CameraTrigger, 4);
+                if (!table_op.IsSuccess)
+                {
+                    throw new Exception($"获取台盘号失败\n{table_op.Message}");
+                }
+                int tableId;
+                for (tableId = 3; tableId > 0; tableId--)
+                {
+                    if (table_op.Content[tableId])
+                    {
+                        break;
+                    }
+                }
+                if (tableId == -1)
+                {
+                    op.SetFailure("未检测到相机触发信号,获取台盘号失败");
+                    return op;
+                }
+                op.Content = (TableId)tableId;
                 return op;
             }
             catch (Exception ex)
             {
-                op.SetFailure($"开启光源失败\n{ex.Message}");
+                op.SetFailure(ex.Message);
                 return op;
             }
         }
@@ -754,16 +867,10 @@ namespace IModule.FDLPT.MotionControl
             op.IsSuccess = true;
             try
             {
-                string preLabel = PLCLabel.BuildLabel("纠偏", ".下发", "[", tableId.GetDescription(), "]");
-                string xLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
-                string yLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
-                string tLabel = PLCLabel.BuildLabel(preLabel, "X轴偏移量");
-                string cmdLabel = PLCLabel.BuildLabel(preLabel, isCalib ? "校正触发" : "相机触发");
+                string preLabel = PLCLabel.BuildLabel("纠偏.", "下发.");
+                string cmdLabel = PLCLabel.BuildLabel(preLabel, isCalib ? "校正触发" : "相机触发", "[", tableId.GetDescription(), "]");
 
-                Task taskX = _plc.WriteAsync(xLabel, offset.X);
-                Task taskY = _plc.WriteAsync(xLabel, offset.Y);
-                Task taskT = _plc.WriteAsync(xLabel, offset.R);
-                await Task.WhenAll(taskX, taskY, taskT);
+                await SetXYTWithOffset(tableId, offset);
 
                 await _plc.WriteAsync(cmdLabel, true);
                 return op;

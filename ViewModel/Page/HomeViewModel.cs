@@ -8,19 +8,14 @@ using IModule.FDLPT.View;
 using IModule.FDLPT.Vision;
 using Master.Core;
 using Master.Core.Camera;
+using Master.Core.Extensions;
 using Master.Core.Module;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using NPOI.HPSF;
-using Opc.Ua;
-using OpenTK.Audio.OpenAL;
+using System.Collections.Concurrent;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
-using System.IO;
-using System.Net.Http;
+using System.Reflection;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Media.Media3D;
-using static MVSDK_Net.IMVDefine;
 
 namespace IModule.FDLPT.ViewModel.Page
 {
@@ -30,35 +25,48 @@ namespace IModule.FDLPT.ViewModel.Page
         private bool _isHasAlarm = false;
         [ObservableProperty]
         private bool _isDebugMode = false;
+        [ObservableProperty]
+        private bool _isNoRun = false;
 
         CancellationTokenSource cts = new CancellationTokenSource();
 
         GlobalService _service;
         AlarmManager _alarmManager;
         IPLCOperation _plc;
+        ProcessController _processController;
+        Task _dataRefreshTask;
 
-        public HomeViewModel(GlobalService service, AlarmManager alarmManager, IPLCOperation plc)
+        public HomeViewModel(GlobalService service, AlarmManager alarmManager, IPLCOperation plc, ProcessController processController)
         {
             IPlatformService.Default.ModuleActionsRegister(0, OnModuleSwitched, OnInit, OnRelease);
-            ProcessController _processController = IPlatformService.Default.GetSingleton<ProcessController>();
+            _processController = processController;
 
             _service = service;
+            _service.MachineStatusChengd += MachineStatusChengd;
             _plc = plc;
             _alarmManager = alarmManager;
             _alarmManager.AlarmOccur += AlarmOccur;
             _alarmManager.AlarmHandled += AlarmHandled;
         }
 
-        public void OnModuleSwitched(bool isSwitch)
+        private void MachineStatusChengd(object? sender, RunStatus e)
+        {
+            IsNoRun = e != RunStatus.Run;
+        }
+
+        public async void OnModuleSwitched(bool isSwitch)
         {
             if (isSwitch)
             {
-                IsDebugMode = _plc.Read<bool>(PLCLabel.System_Status_Debugging).GetValue() != true;
+                IsDebugMode = (await _plc.ReadAsync<bool>(PLCLabel.System_Status_Debugging)).GetValue();
             }
         }
 
         public void OnInit(IProgress<ISplashInfo> progress)
         {
+            //加载LiveChartsCore.SkiaSharpView.WPF.dll
+            LogManager.GetInstance().LogDebug(typeof(LiveChartsCore.SkiaSharpView.WPF.Chart).Name);
+
             //注册窗口单例
             SingletonRegistry.RegisterSingletons();
             progress.Report(ISplashInfo.CreateInstance(10, "初始化页面"));
@@ -73,8 +81,25 @@ namespace IModule.FDLPT.ViewModel.Page
             progress.Report(ISplashInfo.CreateInstance(90, "PLC加载")); 
             _plc.ConnectStatusChanged += MachineStatuChanged;
             _plc.ConnectServer();
+            ((CIP)_plc).TestConnect();
 
-            LogManager.GetInstance();
+            _dataRefreshTask = Task.Factory.StartNew(async () =>
+            {
+                await DataRefreshAsync();
+            }, cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+
+        public async Task DataRefreshAsync()
+        {
+            CommonData data = IPlatformService.Default.GetSingleton<CommonData>();
+            while (true)
+            {
+                //Debug.WriteLine("start:" + DateTime.Now.ToString("HH-mm-ss-ffff"));
+                await data.StartRefresh();
+                //Debug.WriteLine("end:" + DateTime.Now.ToString("HH-mm-ss-ffff"));
+
+                await Task.Delay(CommonInfo.RefreshInterval);
+            }
         }
 
         public void OnRelease()
@@ -83,6 +108,8 @@ namespace IModule.FDLPT.ViewModel.Page
             LogManager.GetInstance().Log(ELogType.Operation, "模块释放");
             cts.Cancel();
             cts.Dispose();
+            _dataRefreshTask.Dispose();
+            _dataRefreshTask = null;
             
             _alarmManager.AlarmOccur -= AlarmOccur;
             _alarmManager.AlarmHandled -= AlarmHandled;
@@ -93,8 +120,6 @@ namespace IModule.FDLPT.ViewModel.Page
 
             //关闭单例窗口
             HelperWindowModel.GetInstance().CloseWindow();
-
-           
         }
 
         /// <summary>
@@ -134,7 +159,7 @@ namespace IModule.FDLPT.ViewModel.Page
                 {
                     _service.Cameras[o].Tag = _service.CameraParamList[o].ParamID;
                     _service.Cameras[o].CameraStatuChanged += MachineStatuChanged;
-                    _service.Cameras[o].ImageReviced += ImageReviced; ;
+                    _service.Cameras[o].ImageReviced += ImageReviced;
                     var res = _service.Cameras[o].RegisterImageConvertor((w, h, ptr) =>
                     {
                         HImage image = new HImage();
@@ -142,8 +167,8 @@ namespace IModule.FDLPT.ViewModel.Page
                         return image.RotateImage(_service.CameraParamList[o].RotateAngle, "constant"); //添加旋转角度参数
                     }).Open($"{_service.CameraParamList[o].Name}")
                     .Then(() => _service.Cameras[o].SetTriggerMode())
-                     .Then(() => _service.Cameras[o].SetTriggerSource())
-                      .Then(() => _service.Cameras[o].SetExposure(1500))
+                     .Then(() => _service.Cameras[o].SetTriggerSource(TriggerSource.Line1))
+                      .Then(() => _service.Cameras[o].SetExposure(((float)_service.CameraParamList[o].ExposureList[(int)EExposureType.TeachingCalib])))
                       .Then(() => _service.Cameras[o].SetParameter("ReverseX", _service.CameraParamList[o].ReverseX))
                       .Then(() => _service.Cameras[o].SetParameter("ReverseY", _service.CameraParamList[o].ReverseY))
                       .Then(() => _service.Cameras[o].StartGrabbing())
@@ -177,19 +202,30 @@ namespace IModule.FDLPT.ViewModel.Page
             }
         }
 
-        //只有连续模式、SoftTriiger才会触发回调
-        private void ImageReviced(string arg1, object arg2, HImage? arg3)
+
+        //只有连续模式、SoftTriiger/硬触发才会触发回调
+        private async void ImageReviced(string arg1, object arg2, HImage? arg3)
         {
             try
             {
-                if (arg3 != null && HWindows.TryGetValue((CameraId)arg2, out var hWindow))
+                CameraId id = (CameraId)arg2;
+                if (arg3 != null && HWindows.TryGetValue(id, out var hWindow))
                 {
-                    HOperatorSet.DispImage(arg3, hWindow);
-                    arg3.Dispose();
+                    if (_service.MainTaskRunStatus == RunStatus.Run && _service.SystemConfig.IsCameraOpen)
+                    {
+                        await _processController.ProcessImageAsync(arg3, hWindow, id);
+                    }
+                    else
+                    {
+                        //显示图像到界面上
+                        HOperatorSet.DispImage(arg3, hWindow);
+                        hWindow.SetPart(0, 0, -2, -2);
+                        arg3.Dispose();
+                    }
                 }
                 else
                 {
-                    LogManager.GetInstance().LogError("相机回调图像为空");
+                    LogManager.GetInstance().LogError($"{id}相机回调图像为空");
                 }
             }
             catch (Exception ex)
@@ -276,9 +312,9 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         public void SwitchDebugMode()
         {
-            var tag = new PlcTag();
-            _plc.Write<bool>(tag.Members[12].TT, IsDebugMode).Check("切换调试模式");
-            IsDebugMode = !IsDebugMode;
+            //var tag = new PlcTag();
+            //_plc.Write<bool>(tag.Members[12].TT, IsDebugMode).Check("切换调试模式");
+            //IsDebugMode = !IsDebugMode;
         }
         /// <summary>
         /// 轴控制窗口
@@ -350,6 +386,11 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         public void OpenCalibrationWindow()
         {
+            if (_service.MainTaskRunStatus == RunStatus.Run)
+            {
+                IPlatformService.Default.ShowToastMessage("请先暂停程序");
+                return;
+            }
             HelperWindowModel.GetInstance().Show<CalibrationView>();
         }
         /// <summary>
@@ -384,6 +425,15 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             HelperWindowModel.GetInstance().Show<RunTimeView>();
         }
+        /// <summary>
+        /// 机台测试窗口
+        /// </summary>
+        [RelayCommand]
+        public void OpenMachineTestWindow()
+        {
+            HelperWindowModel.GetInstance().Show<MachineTestView>();
+        }
+
         public Dictionary<CameraId, HWindow> HWindows { get; set; } = new Dictionary<CameraId, HWindow>();
         
         /// <summary>
@@ -392,23 +442,31 @@ namespace IModule.FDLPT.ViewModel.Page
         [RelayCommand]
         public void SaveCurImage(object parameter)
         {
-            if (parameter is HSmartWindowControlWPF halconWindow)
+            try
             {
-                string name = halconWindow.Name; // 获取控件名称（如HControl1、HControl3等）
-
-                // 根据控件名称确定是哪个相机
-                int cameraIndex = 0;
-                switch (name)
+                if (parameter is HSmartWindowControlWPF halconWindow)
                 {
-                    case "HControl1": cameraIndex = 1; break;
-                    case "HControl3": cameraIndex = 3; break;
-                    case "HControl5": cameraIndex = 5; break;
-                    case "HControl7": cameraIndex = 7; break;
-                    case "HControl9": cameraIndex = 9; break;
-                }
+                    string name = halconWindow.Name; // 获取控件名称（如HControl1、HControl3等）
 
-                // 使用相机索引保存相应的图像
-                //SaveCameraImage(cameraIndex);
+                    // 根据控件名称确定是哪个相机
+                    CameraId cameraId = CameraId.Mark1;
+                    switch (name)
+                    {
+                        case "HControl1": cameraId = CameraId.Mark1; break;
+                        case "HControl3": cameraId = CameraId.Mark2; break;
+                        case "HControl5": cameraId = CameraId.Check; break;
+                        case "HControl7": cameraId = CameraId.Mark3; break;
+                        case "HControl9": cameraId = CameraId.Mark4; break;
+                    }
+
+                    HWindows[cameraId].DumpWindow("png", _service.SystemConfig.ImagePath);
+                    // 使用相机索引保存相应的图像
+                    //SaveCameraImage(cameraIndex);
+                }
+            }
+            catch (Exception ex)
+            {
+
             }
         }
     }

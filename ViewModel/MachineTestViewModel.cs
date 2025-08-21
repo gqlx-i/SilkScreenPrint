@@ -8,16 +8,9 @@ using IModule.FDLPT.Vision;
 using Master.Core.Camera;
 using Master.Core.Extensions;
 using Master.Core.Module;
-using NPOI.SS.Formula.Functions;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Shapes;
 using Path = System.IO.Path;
 
 namespace IModule.FDLPT.ViewModel
@@ -49,12 +42,13 @@ namespace IModule.FDLPT.ViewModel
         }
 
         [RelayCommand]
-        public async Task Start()
+        public async Task StartAsync()
         {
             _cts = new CancellationTokenSource();
 
-            string path = IsNeedTurn ? "D:/精度验证/动态" : "D:/精度验证/静态";
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "精度验证", IsNeedTurn ? "动态" : "静态");
             await Run(path, Times, Interval, IsNeedTurn);
+            MessageBox.Show("验证完成");
         }
 
         public Task Run(string path, int times, int interval, bool isTurn)
@@ -67,6 +61,7 @@ namespace IModule.FDLPT.ViewModel
                 if (!currentPos.IsSuccess)
                 {
                     MessageBox.Show("获取当前位置失败");
+                    return;
                 }
                 double ori = currentPos.Content;
                 double pos = ori;
@@ -81,9 +76,9 @@ namespace IModule.FDLPT.ViewModel
                     result[id] = new List<HPointRC>();
                     foreach (var par in _service.CameraParamList)
                     {
-                        if (id.GetDescription() == par.Name)
+                        if (id.ToString() == par.Name)
                         {
-                            pars.Add(par.ExposureDefault);
+                            pars.Add(par.ExposureList[(int)EExposureType.Detect]);
                         }
                     }
                     foreach (var cam in _service.Cameras)
@@ -99,19 +94,23 @@ namespace IModule.FDLPT.ViewModel
                     try
                     {
                         _cts.Token.ThrowIfCancellationRequested();
-                        Parallel.For(0, camId.Count, (i) =>
+                        Parallel.For(0, camId.Count, (k) =>
+                        //for (int k = 0; k < camId.Count; k++)
                         {
                             try
                             {
-                                var op = cams[i].GetOneFrameWithExposure((float)pars[i]);
-                                var mark_op = _vision.GetProductMark(op.Content1, _homeVM.HWindows[camId[i]]);
+                                Debug.WriteLine(camId + "拍照");
+                                var op = cams[k].GetOneFrameWithExposure((float)pars[k]);
+                                var mark_op = _vision.GetProductMark(op.Content1, _homeVM.HWindows[camId[k]], new HTuple("multi_circle", camId[k].ToString().ToLower()));
                                 if (mark_op.IsSuccess)
                                 {
-                                    result[camId[i]].Add(mark_op.Content);
+                                    result[camId[k]].Add(mark_op.Content[0]);
+                                    Debug.WriteLine(camId + "拍照完成");
                                 }
                                 else
                                 {
                                     op.Content1.WriteImage("bmp", 0, Path.Combine(path, DateTime.Now.ToString("yyyyMMddHHmmss")));
+                                    throw new Exception("未识别到Mark");
                                 }
                                 op.Content1.Dispose();
                                 op.Content1 = null;
@@ -120,25 +119,42 @@ namespace IModule.FDLPT.ViewModel
                             {
                                 LogManager.GetInstance().LogError(ex.Message);
                             }
+                        //}
                         });
+                        await Task.Delay(interval);
+                        Debug.WriteLine("等待" + interval.ToString());
+
                         if (isTurn)
                         {
-                            var turn_op = ((MotionController)_motion).RotateTableAsync();
+                            Debug.WriteLine("开始旋转");
+                            await ((MotionController)_motion).RotateTableAsync();
 
                             Stopwatch sw = new Stopwatch();
                             sw.Start();
                             while (sw.ElapsedMilliseconds < 2000 && !_cts.Token.IsCancellationRequested)
                             {
+                                //可用
                                 var locate = _plc.ReadAsync<bool>(locateLabel);
                                 var newPos = _motion.GetCurrentPositionAsync((int)EAxisName.Turntable);
                                 await Task.WhenAll(locate, newPos);
+                                await Task.Delay(10);
                                 if (Math.Abs((pos + 90) % 360 - newPos.Result.Content) < 0.0001 && locate.Result.Content)
                                 {
+                                    Debug.WriteLine($"重定位完成:{locate.Result.Content}, 上次角度{pos}, 当前角度{newPos.Result.Content}");
                                     pos = newPos.Result.Content;
                                     sw.Stop();
                                     break;
                                 }
-                                await Task.Delay(10);
+                                //待测试
+                                //var newPos = await _motion.GetCurrentPositionAsync((int)EAxisName.Turntable);
+                                //await Task.Delay(10);
+                                //if (Math.Abs((pos + 90) % 360 - newPos.Content) < 0.0001 && CommonData.TurntableStatus.IsEndAlignFinish)
+                                //{
+                                //    Debug.WriteLine($"重定位完成:{CommonData.TurntableStatus.IsEndAlignFinish}, 上次角度{pos}, 当前角度{newPos.Content}");
+                                //    pos = newPos.Content;
+                                //    sw.Stop();
+                                //    break;
+                                //}
                             }
                             await Task.Delay(10);
                             if (sw.IsRunning)
@@ -148,22 +164,26 @@ namespace IModule.FDLPT.ViewModel
                                 break;
                             }
                         }
-
-                        await Task.Delay(interval);
+                        await Task.Delay(100);
                         i++;
                     }
                     catch (OperationCanceledException)
                     {
-                        Debug.WriteLine("流程取消");
+                        MessageBox.Show("流程取消");
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message);
                         break;
                     }
                 }
 
                 foreach (var item in result)
                 {
-                    string directoryPath = Path.Combine(path, item.Key.GetDescription());
-                    string filePath = Path.Combine(directoryPath, "Result.csv");
+                    string directoryPath = Path.Combine(path, item.Key.ToString());
                     Directory.CreateDirectory(directoryPath);
+                    string filePath = Path.Combine(directoryPath, "Result.csv");
                     using (StreamWriter writer = new StreamWriter(filePath))
                     {
                         foreach (var line in item.Value)
@@ -188,6 +208,12 @@ namespace IModule.FDLPT.ViewModel
         public void Stop()
         {
             _cts.Cancel();
+        }
+
+        [RelayCommand]
+        public void Exit()
+        {
+            HelperWindowModel.GetInstance().HideWindow();
         }
     }
 }

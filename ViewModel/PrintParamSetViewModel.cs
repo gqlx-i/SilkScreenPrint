@@ -26,30 +26,31 @@ namespace IModule.FDLPT.ViewModel
         /// <summary>
         /// 从PLC中读取参数
         /// </summary>
-        public async void ReadParamFromPLC()
+        public async Task ReadParamFromPLC()
         {
-            await ((CIP)_plc).ReadStructAsync<PrintParamSet>(PLCLabel.Print_Param_Struct, PrintParamSet);
+            try
+            {
+                (await ((CIP)_plc).ReadStructAsync<PrintParamSet>(PLCLabel.Print_Param_Struct, PrintParamSet)).Check("印刷参数读取"); ;
 
-            //压缩量
-            //偏移
-
-            //保存参数
-            SqlSugarHelper.DB.Storageable<PrintParamSet>(PrintParamSet).ExecuteCommand();
+                //保存参数
+                SqlSugarHelper.DB.Storageable<PrintParamSet>(PrintParamSet).ExecuteCommand();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("印刷参数读取失败\n" + ex.Message);
+            }
         }
 
         /// <summary>
         /// 保存参数
         /// </summary>
         [RelayCommand]
-        public async void SaveParam()
+        public async Task SaveParam()
         {
-            //压缩量
-            //偏移
-
             SqlSugarHelper.DB.Storageable<PrintParamSet>(PrintParamSet).ExecuteCommand();
 
             //写入到PLC
-            await ((CIP)_plc).WriteStructAsync<PrintParamSet>(PLCLabel.Print_Param_Struct, PrintParamSet);
+            (await ((CIP)_plc).WriteStructAsync<PrintParamSet>(PLCLabel.Print_Param_Struct, PrintParamSet)).Check("印刷参数写入");
         }
 
         /// <summary>
@@ -61,9 +62,9 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void PreLoad()
+        public async void PreLoad()
         {
-            ReadParamFromPLC();
+            await ReadParamFromPLC();
         }
     }
 }

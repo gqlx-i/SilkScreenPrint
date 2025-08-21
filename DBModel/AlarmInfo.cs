@@ -18,12 +18,12 @@ namespace IModule.FDLPT.DBModel
             get => _id; 
             set => SetProperty(ref _id, value);
         }
-        private int _errorCode;
+        private uint _errorCode;
         /// <summary>
         /// 错误码
         /// </summary>
         [SugarColumn(ColumnName = nameof(ErrorCode))]
-        public int ErrorCode
+        public uint ErrorCode
         {
             get => _errorCode;
             set => SetProperty(ref _errorCode, value);

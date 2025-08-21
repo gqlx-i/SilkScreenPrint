@@ -9,6 +9,7 @@ namespace IModule.FDLPT.Common
 {
     public static class EnumExtensions
     {
-        public static List<TableId> TableIdList { get; set; } = [ TableId.A, TableId.B, TableId.C, TableId.D ];
+        public static List<TableId> TableIdList { get; } = [ TableId.A, TableId.B, TableId.C, TableId.D ];
+        public static List<WorkPos> WorkPosList { get; } = [ WorkPos.Pos1, WorkPos.Pos2, WorkPos.Pos3, WorkPos.Pos4 ];
     }
 }

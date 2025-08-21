@@ -5,6 +5,7 @@ using IModule.FDLPT.PLC;
 using IModule.FDLPT.Vision;
 using Master.Core.Camera;
 using Master.Core.Extensions;
+using Master.Core.Module;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -79,7 +80,21 @@ namespace IModule.FDLPT.Common
         /// <summary>
         /// 设备是否暂停
         /// </summary>
-        public RunStatus MainTaskRunStatus { get; set; } = default;
+        public RunStatus _mainTaskRunStatus = RunStatus.Run;
+        public RunStatus MainTaskRunStatus
+        {
+            get => _mainTaskRunStatus;
+            set
+            {
+                if (_mainTaskRunStatus != value)
+                {
+                     _mainTaskRunStatus = value;
+                    MachineStatusChengd?.Invoke(this, value);
+                }
+            }
+        }
+
+        public event EventHandler<RunStatus> MachineStatusChengd;
 
         public GlobalService()
         {

@@ -27,18 +27,18 @@
                     <UniformGrid Columns="4" Grid.Column="0">
                         <TextBlock VerticalAlignment="Center" Text="印刷速度" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding PrintSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
-                        <!--<TextBlock VerticalAlignment="Center" Text="回墨速度" HorizontalAlignment="Right" Margin="5, 2"/>
-                        <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>-->
+                        <TextBlock VerticalAlignment="Center" Text="回墨速度" HorizontalAlignment="Right" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkReturnSpeed}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="印刷高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
-                        <ha:NumericUpDown Value="{Binding PrintHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding PrintHeightOffset}" DecimalPlaces="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="印刷压力" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding PrintPressure}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="刮刀高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
-                        <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding ScraperHeightOffset}" DecimalPlaces="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="刮刀印刷延迟" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding ScraperPrintDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="墨刀高度偏移" HorizontalAlignment="Right" Margin="5, 2"/>
-                        <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
+                        <ha:NumericUpDown Value="{Binding InkBladeHeightOffset}" DecimalPlaces="2" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="墨刀回墨延迟" HorizontalAlignment="Right" Margin="5, 2"/>
                         <ha:NumericUpDown Value="{Binding InkBladeReturnDelay}" VerticalAlignment="Center" HorizontalAlignment="Left" Width="100" VerticalContentAlignment="Center" Margin="5, 2"/>
                         <TextBlock VerticalAlignment="Center" Text="印刷起始位置" HorizontalAlignment="Right" Margin="5, 2"/>
@@ -94,8 +94,8 @@
                 <UniformGrid Columns="4">
                     <Button Command="{Binding PrintOnceCommand}" Width="80" Content="单次印刷"/>
                     <Button Command="{Binding ScrapingOnceCommand}" Width="80" Content="单次刮"/>
-                    <!--<Button Command="{Binding CompressionCalibCommand}" Width="80" Content="压缩量标定"/>-->
                     <Button Command="{Binding InkReturnOnceCommand}" Width="80" Content="单次回墨"/>
+                    <Button Command="{Binding CompressionCurveCommand}" Width="80" Content="压缩量曲线"/>
                 </UniformGrid>
             </GroupBox>
             <UniformGrid Grid.Column="1" Columns="3">

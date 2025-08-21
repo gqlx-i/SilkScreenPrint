@@ -3,15 +3,8 @@ using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using Master.Core.Module;
-using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using NPOI.Util;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IModule.FDLPT.ViewModel
 {
@@ -46,7 +39,7 @@ namespace IModule.FDLPT.ViewModel
             {
                 Lists.ForEach(i => {
 
-                    var temp = od.FileNames.ToList().Find(j => Path.GetFileNameWithoutExtension(j).ToUpper() == i.CameraName.ToUpper());
+                    var temp = od.FileNames.ToList().Find(j => Path.GetFileNameWithoutExtension(j).ToUpper().Contains(i.CameraName.ToUpper()));
                     if (!string.IsNullOrWhiteSpace(temp))
                     {
                         i.ParamPath = temp;

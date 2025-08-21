@@ -1,6 +1,7 @@
 ﻿using IModule.FDLPT.Model;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,6 +23,8 @@ namespace IModule.FDLPT.Common
         public const string Position_Status_Struct = "印刷.状态.印刷头";
         // 点位下发结构体标签
         public const string Position_Issue_Struct = "印刷.下发.印刷头";
+        //纠偏参数结构体标签
+        public const string Correction_Param_Struct = "纠偏.参数";
 
         // 系统下发
         public const string System_Issue_AllowOutUnPrint = "系统.下发.未印刷允许出片";
@@ -37,11 +40,13 @@ namespace IModule.FDLPT.Common
         public const string System_Issue_DoorCheckIgnore = "系统.下发.门检忽略";
         public const string System_Issue_BeltClean = "系统.下发.皮带清洁";
         public const string System_Issue_StatisticsClear = "系统.下发.统计清零";
-        public const string System_Issue_MachineReset = "系统.下发.整机复位";
+        public const string System_Issue_MachineReset = "系统.下发.整机回原";
         public const string System_Issue_Chiller = "系统.下发.冷水机";
         public const string System_Issue_NoSheet = "系统.下发.不要片";
         public const string System_Issue_MainPower = "系统.下发.主供电";
         public const string System_Issue_Direct = "系统.下发.直通";
+        public const string System_Issue_DifferentExposureTimeDelay = "系统.下发.分开曝光";
+        public const string System_Issue_AOI = "系统.下发.AOI启用";
 
         // 系统状态
         public const string System_Status_Running = "系统.状态.运行";
@@ -59,71 +64,6 @@ namespace IModule.FDLPT.Common
         public const string System_Alarm_XBit = "系统.报警.xBit";
 
         // 转台台面状态
-        //public const string Turntable_Status_SheetInComplete1 = "转台.台面状态[1].进片完成";
-        //public const string Turntable_Status_SheetInComplete2 = "转台.台面状态[2].进片完成";
-        //public const string Turntable_Status_SheetInComplete3 = "转台.台面状态[3].进片完成";
-        //public const string Turntable_Status_SheetInComplete4 = "转台.台面状态[4].进片完成";
-
-        //public const string Turntable_Status_PhotoComplete1 = "转台.台面状态[1].拍照完成";
-        //public const string Turntable_Status_PhotoComplete2 = "转台.台面状态[2].拍照完成";
-        //public const string Turntable_Status_PhotoComplete3 = "转台.台面状态[3].拍照完成";
-        //public const string Turntable_Status_PhotoComplete4 = "转台.台面状态[4].拍照完成";
-
-        //public const string Turntable_Status_AlignComplete1 = "转台.台面状态[1].纠偏完成";
-        //public const string Turntable_Status_AlignComplete2 = "转台.台面状态[2].纠偏完成";
-        //public const string Turntable_Status_AlignComplete3 = "转台.台面状态[3].纠偏完成";
-        //public const string Turntable_Status_AlignComplete4 = "转台.台面状态[4].纠偏完成";
-
-        //public const string Turntable_Status_PrintComplete1 = "转台.台面状态[1].印刷完成";
-        //public const string Turntable_Status_PrintComplete2 = "转台.台面状态[2].印刷完成";
-        //public const string Turntable_Status_PrintComplete3 = "转台.台面状态[3].印刷完成";
-        //public const string Turntable_Status_PrintComplete4 = "转台.台面状态[4].印刷完成";
-
-        //public const string Turntable_Status_SheetOutComplete1 = "转台.台面状态[1].出片完成";
-        //public const string Turntable_Status_SheetOutComplete2 = "转台.台面状态[2].出片完成";
-        //public const string Turntable_Status_SheetOutComplete3 = "转台.台面状态[3].出片完成";
-        //public const string Turntable_Status_SheetOutComplete4 = "转台.台面状态[4].出片完成";
-
-        //public const string Turntable_Status_WaitingPrint1 = "转台.台面状态[1].等待印刷";
-        //public const string Turntable_Status_WaitingPrint2 = "转台.台面状态[2].等待印刷";
-        //public const string Turntable_Status_WaitingPrint3 = "转台.台面状态[3].等待印刷";
-        //public const string Turntable_Status_WaitingPrint4 = "转台.台面状态[4].等待印刷";
-
-        //public const string Turntable_Status_HomeComplete1 = "转台.台面状态[1].回原完成";
-        //public const string Turntable_Status_HomeComplete2 = "转台.台面状态[2].回原完成";
-        //public const string Turntable_Status_HomeComplete3 = "转台.台面状态[3].回原完成";
-        //public const string Turntable_Status_HomeComplete4 = "转台.台面状态[4].回原完成";
-
-        //public const string Turntable_Status_HasSheet1 = "转台.台面状态[1].台面有片";
-        //public const string Turntable_Status_HasSheet2 = "转台.台面状态[2].台面有片";
-        //public const string Turntable_Status_HasSheet3 = "转台.台面状态[3].台面有片";
-        //public const string Turntable_Status_HasSheet4 = "转台.台面状态[4].台面有片";
-
-        //public const string Turntable_Status_SheetInProcess1 = "转台.台面状态[1].正在进片";
-        //public const string Turntable_Status_SheetInProcess2 = "转台.台面状态[2].正在进片";
-        //public const string Turntable_Status_SheetInProcess3 = "转台.台面状态[3].正在进片";
-        //public const string Turntable_Status_SheetInProcess4 = "转台.台面状态[4].正在进片";
-
-        //public const string Turntable_Status_SheetOutProcess1 = "转台.台面状态[1].正在出片";
-        //public const string Turntable_Status_SheetOutProcess2 = "转台.台面状态[2].正在出片";
-        //public const string Turntable_Status_SheetOutProcess3 = "转台.台面状态[3].正在出片";
-        //public const string Turntable_Status_SheetOutProcess4 = "转台.台面状态[4].正在出片";
-
-        //public const string Turntable_Status_AlignProcess1 = "转台.台面状态[1].正在纠偏";
-        //public const string Turntable_Status_AlignProcess2 = "转台.台面状态[2].正在纠偏";
-        //public const string Turntable_Status_AlignProcess3 = "转台.台面状态[3].正在纠偏";
-        //public const string Turntable_Status_AlignProcess4 = "转台.台面状态[4].正在纠偏";
-
-        //public const string Turntable_Status_PrintProcess1 = "转台.台面状态[1].正在印刷";
-        //public const string Turntable_Status_PrintProcess2 = "转台.台面状态[2].正在印刷";
-        //public const string Turntable_Status_PrintProcess3 = "转台.台面状态[3].正在印刷";
-        //public const string Turntable_Status_PrintProcess4 = "转台.台面状态[4].正在印刷";
-
-        //public const string Turntable_Status_PrintAbort1 = "转台.台面状态[1].印刷终止";
-        //public const string Turntable_Status_PrintAbort2 = "转台.台面状态[2].印刷终止";
-        //public const string Turntable_Status_PrintAbort3 = "转台.台面状态[3].印刷终止";
-        //public const string Turntable_Status_PrintAbort4 = "转台.台面状态[4].印刷终止";
-
         public const string Turntable_Status_InnerRollDiameter1 = "转台.台面状态[1].内轴当前卷径";
         public const string Turntable_Status_InnerRollDiameter2 = "转台.台面状态[2].内轴当前卷径";
         public const string Turntable_Status_InnerRollDiameter3 = "转台.台面状态[3].内轴当前卷径";
@@ -209,42 +149,20 @@ namespace IModule.FDLPT.Common
         public const string Turntable_Status_CTTime = "转台.转台状态.CT时间";
         public const string Turntable_Status_InitialPositionTime = "转台.转台状态.初定位时间";
         public const string Turntable_Status_FinalPositionTime = "转台.转台状态.终定位时间";
-        public const string Turntable_Status_Busy = "转台.转台状态.Busy";
+        public const string Turntable_Status_Busy = "转台.转台状态.转台旋转中";
 
         // 转台转台下发
         public const string Turntable_Issue_Start = "转台.转台下发.转台启动";
 
         // 转台转台参数
-        public const string Turntable_Param_MotionTime = "转台.转台参数.转台运动时间";
-        public const string Turntable_Param_CTLimitTime = "转台.转台参数.CT限制时间";
+        public const string Turntable_Param_MotionTime = "转台.转台参数.转动时间";
+        public const string Turntable_Param_CTLimitTime = "转台.转台参数.限制时间";
 
         // 转台报警
         public const string Turntable_Alarm_LwWord = "转台.报警.lwWORD";
         public const string Turntable_Alarm_XBit = "转台.报警.xBit";
 
         // 印刷状态
-        public const string Print_Status_PrintHead_LiftAxis_StandbyPos = "印刷.状态.印刷头.升降轴.待机位置";
-        public const string Print_Status_PrintHead_LiftAxis_PrintReadyPos = "印刷.状态.印刷头.升降轴.印刷准备位置";
-        public const string Print_Status_PrintHead_LiftAxis_PrintPos = "印刷.状态.印刷头.升降轴.印刷位置";
-        public const string Print_Status_PrintHead_LiftAxis_ScreenCalibPos = "印刷.状态.印刷头.升降轴.丝网标定位置";
-        public const string Print_Status_PrintHead_LiftAxis_HeightMeasurePos = "印刷.状态.印刷头.升降轴.测高位置";
-
-        public const string Print_Status_PrintHead_TransAxis_StandbyPos = "印刷.状态.印刷头.平移轴.待机位置";
-        public const string Print_Status_PrintHead_TransAxis_PrintStartPos = "印刷.状态.印刷头.平移轴.印刷起始位置";
-        public const string Print_Status_PrintHead_TransAxis_PrintEndPos = "印刷.状态.印刷头.平移轴.印刷终止位置";
-        public const string Print_Status_PrintHead_TransAxis_ChangeSqueegeeInk = "印刷.状态.印刷头.平移轴.更换刮刀墨刀";
-        public const string Print_Status_PrintHead_TransAxis_ChangeScreenPos = "印刷.状态.印刷头.平移轴.更换丝网位置";
-
-        public const string Print_Status_PrintHead_SqueegeeAxis_StandbyPos = "印刷.状态.印刷头.刮刀轴.待机位置";
-        public const string Print_Status_PrintHead_SqueegeeAxis_PrintReadyPos = "印刷.状态.印刷头.刮刀轴.印刷准备位置";
-        public const string Print_Status_PrintHead_SqueegeeAxis_PrintPos = "印刷.状态.印刷头.刮刀轴.印刷位置";
-        public const string Print_Status_PrintHead_SqueegeeAxis_ChangePos = "印刷.状态.印刷头.刮刀轴.更换刮刀位置";
-
-        public const string Print_Status_PrintHead_InkAxis_StandbyPos = "印刷.状态.印刷头.墨刀轴.待机位置";
-        public const string Print_Status_PrintHead_InkAxis_ReturnReadyPos = "印刷.状态.印刷头.墨刀轴.回墨准备位置";
-        public const string Print_Status_PrintHead_InkAxis_ReturnPos = "印刷.状态.印刷头.墨刀轴.回墨位置";
-        public const string Print_Status_PrintHead_InkAxis_ChangePos = "印刷.状态.印刷头.墨刀轴.更换墨刀位置";
-
         public const string Print_Status_PrintHead_XAxis_StandbyPos = "印刷.状态.印刷头.X轴.待机位置";
         public const string Print_Status_PrintHead_XAxis_AlignPos = "印刷.状态.印刷头.X轴.定位位置";
         public const string Print_Status_PrintHead_YAxis_StandbyPos = "印刷.状态.印刷头.Y轴.待机位置";
@@ -260,28 +178,6 @@ namespace IModule.FDLPT.Common
         public const string Print_Status_SqueegeeCompression = "印刷.状态.刮刀压缩量";
 
         // 印刷下发
-        public const string Print_Issue_PrintHead_LiftAxis_StandbyPos = "印刷.下发.印刷头.升降轴.待机位置";
-        public const string Print_Issue_PrintHead_LiftAxis_PrintReadyPos = "印刷.下发.印刷头.升降轴.印刷准备位置";
-        public const string Print_Issue_PrintHead_LiftAxis_PrintPos = "印刷.下发.印刷头.升降轴.印刷位置";
-        public const string Print_Issue_PrintHead_LiftAxis_ScreenCalibPos = "印刷.下发.印刷头.升降轴.丝网标定位置";
-        public const string Print_Issue_PrintHead_LiftAxis_HeightMeasurePos = "印刷.下发.印刷头.升降轴.测高位置";
-
-        public const string Print_Issue_PrintHead_TransAxis_StandbyPos = "印刷.下发.印刷头.平移轴.待机位置";
-        public const string Print_Issue_PrintHead_TransAxis_PrintStartPos = "印刷.下发.印刷头.平移轴.印刷起始位置";
-        public const string Print_Issue_PrintHead_TransAxis_PrintEndPos = "印刷.下发.印刷头.平移轴.印刷终止位置";
-        public const string Print_Issue_PrintHead_TransAxis_ChangeSqueegeeInk = "印刷.下发.印刷头.平移轴.更换刮刀墨刀";
-        public const string Print_Issue_PrintHead_TransAxis_ChangeScreenPos = "印刷.下发.印刷头.平移轴.更换丝网位置";
-
-        public const string Print_Issue_PrintHead_SqueegeeAxis_StandbyPos = "印刷.下发.印刷头.刮刀轴.待机位置";
-        public const string Print_Issue_PrintHead_SqueegeeAxis_PrintReadyPos = "印刷.下发.印刷头.刮刀轴.印刷准备位置";
-        public const string Print_Issue_PrintHead_SqueegeeAxis_PrintPos = "印刷.下发.印刷头.刮刀轴.印刷位置";
-        public const string Print_Issue_PrintHead_SqueegeeAxis_ChangePos = "印刷.下发.印刷头.刮刀轴.更换刮刀位置";
-
-        public const string Print_Issue_PrintHead_InkAxis_StandbyPos = "印刷.下发.印刷头.墨刀轴.待机位置";
-        public const string Print_Issue_PrintHead_InkAxis_ReturnReadyPos = "印刷.下发.印刷头.墨刀轴.回墨准备位置";
-        public const string Print_Issue_PrintHead_InkAxis_ReturnPos = "印刷.下发.印刷头.墨刀轴.回墨位置";
-        public const string Print_Issue_PrintHead_InkAxis_ChangePos = "印刷.下发.印刷头.墨刀轴.更换墨刀位置";
-
         public const string Print_Issue_PrintHead_XAxis_StandbyPos = "印刷.下发.印刷头.X轴.待机位置";
         public const string Print_Issue_PrintHead_XAxis_AlignPos = "印刷.下发.印刷头.X轴.定位位置";
         public const string Print_Issue_PrintHead_YAxis_StandbyPos = "印刷.下发.印刷头.Y轴.待机位置";
@@ -318,32 +214,11 @@ namespace IModule.FDLPT.Common
         // 纠偏下发
         public const string Align_Issue_CameraTrigger = "纠偏.下发.相机触发";
         public const string Align_Issue_CorrectionTrigger = "纠偏.下发.校正触发";
-        public const string Align_Issue_TablePreCalibNG = "纠偏.下发.台面预校NG";
-        public const string Align_Issue_XAxisOffset = "纠偏.下发.X轴偏移量";
-        public const string Align_Issue_YAxisOffset = "纠偏.下发.Y轴偏移量";
-        public const string Align_Issue_TAxisOffset = "纠偏.下发.T轴偏移量";
-
-        // 纠偏参数
-        public const string Align_Param_Camera6ExposureDelay = "纠偏.参数.相机6曝光延时";
-        public const string Align_Param_Camera0145ExposureDelay = "纠偏.参数.相机0145曝光延时";
-        public const string Align_Param_Camera0145LightDelay = "纠偏.参数.相机0145光源延时";
+        public const string Align_Issue_TablePreCalibNG = "纠偏.下发.预校异常";
 
         // 纠偏报警
         public const string Align_Alarm_DwWord = "纠偏.报警.dwWORD";
         public const string Align_Alarm_XBit = "纠偏.报警.xBit";
-
-        // 进片参数
-        public const string SheetIn_Param_CVSpeed = "进片.参数.CV速度";
-        public const string SheetIn_Param_CVAccel = "进片.参数.CV加速度";
-        public const string SheetIn_Param_CVDecel = "进片.参数.CV减速度";
-        public const string SheetIn_Param_CV0SheetInDistance = "进片.参数.CV0进片距离";
-        public const string SheetIn_Param_CV0StopDistance = "进片.参数.CV0停片距离";
-        public const string SheetIn_Param_CV1SheetInDistance = "进片.参数.CV1进片距离";
-        public const string SheetIn_Param_CV1StopDistance = "进片.参数.CV1停片距离";
-        public const string SheetIn_Param_CV2SheetInDistance = "进片.参数.CV2进片距离";
-        public const string SheetIn_Param_CV2StopDistance = "进片.参数.CV2停片距离";
-        public const string SheetIn_Param_CV3SheetInDistance = "进片.参数.CV3进片距离";
-        public const string SheetIn_Param_CV3StopDistance = "进片.参数.CV3停片距离";
 
         // 进片状态
         public const string SheetIn_Status_CV3ClampPos = "进片.状态.CV3夹紧位置";
@@ -378,16 +253,13 @@ namespace IModule.FDLPT.Common
         public const string SheetOut_Issue_AOICameraTrigger = "出片.下发.AOI相机触发";
         public const string SheetOut_Issue_AOILightTrigger = "出片.下发.AOI光源触发";
 
-        // 出片参数
-        public const string SheetOut_Param_CVSpeed = "出片.参数.CV速度";
-        public const string SheetOut_Param_CVAccel = "出片.参数.CV加速度";
-        public const string SheetOut_Param_CVDecel = "出片.参数.CV减速度";
-        public const string SheetOut_Param_CVSheetOutDistance = "出片.参数.CV出片距离";
-        public const string SheetOut_Param_CVStopDistance = "出片.参数.CV停片距离";
-
         // 出片报警
         public const string SheetOut_Alarm_LwWord = "出片.报警.lwWORD";
         public const string SheetOut_Alarm_XBit = "出片.报警.xBit";
+
+        public const string IO_Status_TableVaccum = "IO显示.转台工位.输出.台面吸真空";
+        public const string IO_Status_TableLight = "IO显示.转台工位.输出.台面光源";
+        public const string IO_Status_TableValve = "IO显示.转台工位.输出.台面大小气";
 
         public static readonly Dictionary<string, string[]> TableLabels = new Dictionary<string, string[]>
         {
@@ -404,9 +276,19 @@ namespace IModule.FDLPT.Common
             { "禁用", new string[] { PLCLabel.Turntable_Issue_Disable1, PLCLabel.Turntable_Issue_Disable2, PLCLabel.Turntable_Issue_Disable3, PLCLabel.Turntable_Issue_Disable4 } },
             { "进一段纸", new string[] { PLCLabel.Turntable_Issue_FeedOnePaper1, PLCLabel.Turntable_Issue_FeedOnePaper2, PLCLabel.Turntable_Issue_FeedOnePaper3, PLCLabel.Turntable_Issue_FeedOnePaper4 } },
             { "吸真空", new string[] { PLCLabel.Turntable_Issue_SetVaccum1, PLCLabel.Turntable_Issue_SetVaccum2, PLCLabel.Turntable_Issue_SetVaccum3, PLCLabel.Turntable_Issue_SetVaccum4 } },
-            { "破真空", new string[] { PLCLabel.Turntable_Issue_ResetVaccum1, PLCLabel.Turntable_Issue_ResetVaccum2, PLCLabel.Turntable_Issue_ResetVaccum3, PLCLabel.Turntable_Issue_ResetVaccum4 } },
             { "大小气", new string[] { PLCLabel.Turntable_Issue_Valve1, PLCLabel.Turntable_Issue_Valve2, PLCLabel.Turntable_Issue_Valve3, PLCLabel.Turntable_Issue_Valve4 } },
             { "开台面光源", new string[] { PLCLabel.Turntable_Issue_Light1, PLCLabel.Turntable_Issue_Light2, PLCLabel.Turntable_Issue_Light3, PLCLabel.Turntable_Issue_Light4 } },
+            
+        };
+
+        public static readonly Dictionary<string, Tuple<ushort, string>> AlarmLabels = new()
+        {
+            { "出片", new Tuple<ushort, string>(64, PLCLabel.SheetOut_Alarm_XBit) },
+            { "进片", new Tuple<ushort, string>(64, PLCLabel.SheetIn_Alarm_XBit) },
+            { "纠偏", new Tuple<ushort, string>(32, PLCLabel.Align_Alarm_XBit) },
+            { "系统", new Tuple<ushort, string>(64, PLCLabel.System_Alarm_XBit) },
+            { "印刷", new Tuple<ushort, string>(64, PLCLabel.Print_Alarm_XBit) },
+            { "转台", new Tuple<ushort, string>(64, PLCLabel.Turntable_Alarm_XBit) },
         };
 
         public static string GetTableLabel(string info, TableId tableId)
@@ -420,18 +302,21 @@ namespace IModule.FDLPT.Common
 
         public static string BuildLabel(params string[] strs)
         {
-            StringBuilder builder = new StringBuilder();
-            foreach (var item in strs)
-            {
-                builder.Append(item);
-            }
-            return builder.ToString();
+            return "".Build(strs);
         }
 
-        public static string GetVacuumLabel(TableId tableId, TableSide side, bool flag)
+        public static string GetVacuumStatusLabel(TableId tableId, TableSide side)
         {
-            string info = flag ? "吸真空" : "破真空";
-            return BuildLabel(GetTableLabel(info, tableId), "[", ((int)side + 1).ToString(), "]");
+            string label = PLCLabel.IO_Status_TableVaccum;
+            return BuildLabel(label, "[", ((int)tableId + 1).ToString(), ",", ((int)side + 1).ToString(), "]");
+        }
+        public static string GetLightStatusLabel(TableId tableId)
+        {
+            return BuildLabel(IO_Status_TableLight, "[", ((int)tableId + 1).ToString(), "]");
+        }
+        public static string GetValveStatusLabel(TableId tableId, TableSide side)
+        {
+            return BuildLabel(IO_Status_TableValve, "[", ((int)tableId + 1).ToString(), ",", ((int)side + 1).ToString(), "]");
         }
     }
 }

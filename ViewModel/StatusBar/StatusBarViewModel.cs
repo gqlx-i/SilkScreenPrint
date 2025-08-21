@@ -1,4 +1,5 @@
 ﻿using IModule.FDLPT.Alarm;
+using IModule.FDLPT.Common;
 using IModule.FDLPT.Model;
 using Master.Core.Module;
 using System;
@@ -51,7 +52,7 @@ namespace IModule.FDLPT.ViewModel.StatusBar
         }
         public void OnInfoChanged(object obj, string info)
         {
-            //Info = info;
+            Info = "相机".Build(info, "中");
         }
 
         [RelayCommand]

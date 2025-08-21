@@ -23,6 +23,7 @@ namespace IModule.FDLPT.Instrument
 
         private static readonly Lazy<Altimeter> altimeter =
             new Lazy<Altimeter>(() => new Altimeter());
+
         public SerialPort sp = new SerialPort();
         public abstract string MachineName { get; set; }
         public abstract string SerialPort { get; set; }
@@ -30,7 +31,7 @@ namespace IModule.FDLPT.Instrument
         public abstract int DataBits { get; set; }
         public abstract Parity Parity { get; set; }
         public abstract StopBits StopBits { get; set; }
-        public abstract string TestCommand { get; set; }// = "SR,01,519,CRLF";
+        public abstract string TestCommand { get; set; }
         private bool _isConnected;
         public bool IsConnected
         {
@@ -63,7 +64,7 @@ namespace IModule.FDLPT.Instrument
                     sp.ReadExisting();
                     // 发送测试命令
                     sp.Write(Encoding.ASCII.GetBytes(TestCommand), 0, TestCommand.Length);
-                    string text = sp.ReadTo("\r").TrimEnd('\r');
+                   //string text = sp.ReadTo("\r").TrimEnd('\r');
 
                     // 等待响应
                     Thread.Sleep(100);
@@ -77,6 +78,7 @@ namespace IModule.FDLPT.Instrument
                         {
                             IsConnected = true;
                             LogManager.GetInstance().LogInfo("{0}连接成功", MachineName);
+                            Timer.Start();
                         }
                         else
                         {
@@ -92,14 +94,14 @@ namespace IModule.FDLPT.Instrument
                 IsConnected = false;
                 LogManager.GetInstance().Log(ELogType.Error, $"串口{SerialPort}连接异常: {ex.Message}");
             }
-            finally
-            {
-                // 关闭串口
-                if (sp.IsOpen)
-                {
-                    sp.Close();
-                }
-            }
+            //finally
+            //{
+            //    // 关闭串口
+            //    if (sp.IsOpen)
+            //    {
+            //        sp.Close();
+            //    }
+            //}
         }
         public virtual bool Close()
         {
@@ -107,8 +109,7 @@ namespace IModule.FDLPT.Instrument
             {
                 if (Timer != null)
                 {
-                    Timer.Dispose();
-                    Timer = null;
+                    Timer.Stop();
                 }
                 try
                 {

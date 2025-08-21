@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
@@ -55,12 +56,19 @@ namespace IModule.FDLPT.ViewModel
 
         public async void ReadParameterFromPLC()
         {
-            await ((CIP)_plc).ReadStructAsync<InSheetBeltParameter>(PLCLabel.InSheet_Param_Struct, InSheetBeltParameter);
-            await ((CIP)_plc).ReadStructAsync<OutSheetBeltParameter>(PLCLabel.OutSheet_Param_Struct, OutSheetBeltParameter);
+            try
+            {
+                (await ((CIP)_plc).ReadStructAsync<InSheetBeltParameter>(PLCLabel.InSheet_Param_Struct, InSheetBeltParameter)).Check("进片参数读取");
+                (await ((CIP)_plc).ReadStructAsync<OutSheetBeltParameter>(PLCLabel.OutSheet_Param_Struct, OutSheetBeltParameter)).Check("出片参数读取");
 
-            //存入数据库
-            SqlSugarHelper.DB.Storageable<InSheetBeltParameter>(InSheetBeltParameter).ExecuteCommand();
-            SqlSugarHelper.DB.Storageable<OutSheetBeltParameter>(OutSheetBeltParameter).ExecuteCommand();
+                //存入数据库
+                SqlSugarHelper.DB.Storageable<InSheetBeltParameter>(InSheetBeltParameter).ExecuteCommand();
+                SqlSugarHelper.DB.Storageable<OutSheetBeltParameter>(OutSheetBeltParameter).ExecuteCommand();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("读取进出片参数失败\n" + ex.Message);
+            }
         }
 
         /// <summary>
@@ -74,8 +82,8 @@ namespace IModule.FDLPT.ViewModel
             SqlSugarHelper.DB.Storageable<OutSheetBeltParameter>(OutSheetBeltParameter).ExecuteCommand();
 
             //写入PLC
-            await ((CIP)_plc).WriteStructAsync<InSheetBeltParameter>(PLCLabel.InSheet_Param_Struct, InSheetBeltParameter);
-            await ((CIP)_plc).WriteStructAsync<OutSheetBeltParameter>(PLCLabel.OutSheet_Param_Struct, OutSheetBeltParameter);
+            (await ((CIP)_plc).WriteStructAsync<InSheetBeltParameter>(PLCLabel.InSheet_Param_Struct, InSheetBeltParameter)).Check("进片参数写入");
+            (await ((CIP)_plc).WriteStructAsync<OutSheetBeltParameter>(PLCLabel.OutSheet_Param_Struct, OutSheetBeltParameter)).Check("出片参数写入");
         }
 
         /// <summary>

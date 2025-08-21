@@ -22,8 +22,6 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private bool _isSuccess;
         [ObservableProperty]
-        private bool _isSave;
-        [ObservableProperty]
         private TableId _selectedTableId;
 
         partial void OnSelectedTableIdChanged(TableId value)
@@ -37,12 +35,6 @@ namespace IModule.FDLPT.ViewModel
         private List<FileInfo> images;
         private int _index = 0;
         private int count = 0;
-        private SystemConfig _systemConfig;
-
-        public LatestSplintersViewModel()
-        {
-            _systemConfig = IPlatformService.Default.GetSingleton<GlobalService>().SystemConfig;
-        }
 
         /// <summary>
         /// 上一张
@@ -86,11 +78,6 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void Exit()
         {
-            if (_systemConfig.IsSaveNGImage != IsSave)
-            {
-                _systemConfig.IsSaveNGImage = IsSave;
-                SqlSugarHelper.DB.Storageable<SystemConfig>(_systemConfig).ExecuteCommand();
-            }
             HelperWindowModel.GetInstance().HideWindow();
         }
 

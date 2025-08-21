@@ -1,4 +1,5 @@
-﻿using IModule.FDLPT.Common;
+﻿using IModule.FDLPT.Alarm;
+using IModule.FDLPT.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,8 +16,7 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void ClearAlarm()
         {
-            //写入清除命令
-            //GlobalService.PLC.Write
+            AlarmManager.CurAlarms.Clear();
         }
     }
 }

@@ -5,18 +5,22 @@ using IModule.FDLPT.View;
 using IModule.FDLPT.ViewModel;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
+using Org.BouncyCastle.Utilities;
 using System;
 using System.Collections.Concurrent;
 using System.Threading.Channels;
+using System.Threading.Tasks;
+using System.Timers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.Log
 {
     public class LogManager
     {
-        Channel<LogInfo> channel = Channel.CreateUnbounded<LogInfo>(new UnboundedChannelOptions()
+        Channel<LogInfo> _channel = Channel.CreateUnbounded<LogInfo>(new UnboundedChannelOptions()
         {
             SingleReader = true,
         });
@@ -24,8 +28,8 @@ namespace IModule.FDLPT.Log
         private static readonly Lazy<LogManager> _instance = new Lazy<LogManager>(() => new LogManager());
         public static LogManager GetInstance() => _instance.Value;
 
-        private static readonly object _locker = new object();
-        static volatile bool _isProcessing = false;
+        private readonly int _batchSize = 300;
+        Timer _timer;
         private LogManager()
         {
             // 监控界面操作
@@ -38,25 +42,47 @@ namespace IModule.FDLPT.Log
             EventManager.RegisterClassHandler(typeof(TextBox), TextBox.LostFocusEvent, new RoutedEventHandler(TextBox_LostFocus));
             EventManager.RegisterClassHandler(typeof(Button), Button.ClickEvent, new RoutedEventHandler(Button_Click));
 
-            System.Timers.Timer timer = new System.Timers.Timer();
-            timer.Elapsed += Timer_Elapsed;
-            timer.Interval = 1000 * 3;
-            timer.Start();
+            // 启动后台任务
+            _timer = new Timer();
+            _timer.Interval = 1000 * 3;
+            _timer.Elapsed += _timer_Elapsed; ;
+            _timer.Start();
+            batch = new List<LogInfo>(_batchSize);
         }
 
-        private void Timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
+        private async void _timer_Elapsed(object? sender, ElapsedEventArgs e)
         {
-            try
+            await ProcessLogsAsync();
+        }
+
+        List<LogInfo> batch;
+
+        /// <summary>
+        /// 后台批量处理日志
+        /// </summary>
+        private async Task ProcessLogsAsync()
+        {
+            while (_channel.Reader.TryRead(out var log))
             {
-                while (channel.Reader.TryRead(out var info))
+                if (batch.Count < _batchSize)
                 {
-                    SqlSugarHelper.DB.Insertable<LogInfo>(info).ExecuteCommand();
+                    batch.Add(log);
+                }
+                else
+                {
+                    await FlushBatchAsync(batch);
+                    batch.Clear();
                 }
             }
-            catch (Exception ex)
-            {
-                LogManager.GetInstance().Log(ELogType.Error, ex.Message);
-            }
+        }
+
+        /// <summary>
+        /// 真正的批量写逻辑
+        /// </summary>
+        private Task<int> FlushBatchAsync(List<LogInfo> logs)
+        {
+            // 这里可以改成写数据库、调用API等
+            return SqlSugarHelper.DB.Storageable<LogInfo>(logs).ExecuteCommandAsync();
         }
 
         /// <summary>
@@ -67,7 +93,6 @@ namespace IModule.FDLPT.Log
         /// <param name="args"></param>
         public void Log(ELogType type, string message, params object?[] args)
         {
-
             switch (type)
             {
                 case ELogType.Info:
@@ -88,28 +113,19 @@ namespace IModule.FDLPT.Log
                 default:
                     break;
             }
-            LogInfo info = new LogInfo()
-            {
-                CreateTime = DateTime.Now,
-                Info = string.Format(message, args),
-                Type = type,
-            };
-            channel.Writer.TryWrite(info);
         }
 
         public void LogError(string message, params object?[] args)
         {
             //写入到日志控件
             IPlatformService.Default.Logger.LogError(message, args);
-            //通知状态栏显示
-            WeakReferenceMessenger.Default.Send(string.Format(message, args), "InfoChanged");
             LogInfo info = new LogInfo()
             {
                 CreateTime = DateTime.Now,
                 Info = string.Format(message, args),
                 Type = ELogType.Error,
             };
-            channel.Writer.TryWrite(info);
+            _channel.Writer.TryWrite(info);
         }
         public void LogInfo(string message, params object?[] args)
         {
@@ -121,7 +137,7 @@ namespace IModule.FDLPT.Log
                 Info = string.Format(message, args),
                 Type = ELogType.Info,
             };
-            channel.Writer.TryWrite(info);
+            _channel.Writer.TryWrite(info);
         }
         public void LogDebug(string message, params object?[] args)
         {
@@ -134,7 +150,7 @@ namespace IModule.FDLPT.Log
                 Info = string.Format(message, args),
                 Type = ELogType.Debug,
             };
-            channel.Writer.TryWrite(info);
+            _channel.Writer.TryWrite(info);
         }
         public void LogOperation(string message, params object?[] args)
         {
@@ -147,7 +163,7 @@ namespace IModule.FDLPT.Log
                 Info = string.Format(message, args),
                 Type = ELogType.Operation,
             };
-            channel.Writer.TryWrite(info);
+            _channel.Writer.TryWrite(info);
         }
         public void LogProcess(string message, params object?[] args)
         {
@@ -159,8 +175,8 @@ namespace IModule.FDLPT.Log
                 CreateTime = DateTime.Now,
                 Info = string.Format(message, args),
                 Type = ELogType.Process,
-            };
-            channel.Writer.TryWrite(info);
+            }; 
+            _channel.Writer.TryWrite(info);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

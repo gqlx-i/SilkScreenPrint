@@ -17,13 +17,23 @@ namespace IModule.FDLPT.ViewModel
     {
         [ObservableProperty]
         private bool _isNeedProduct = true;
+        [ObservableProperty]
+        private bool _isNoRun = false;
 
         private IPLCOperation _plc;
+        GlobalService _service;
         Timer _timer;
 
         public QuickOperationViewModel()
         {
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
+            _service = IPlatformService.Default.GetSingleton<GlobalService>();
+            _service.MachineStatusChengd += MachineStatusChengd;
+        }
+
+        private void MachineStatusChengd(object? sender, RunStatus e)
+        {
+            IsNoRun = e != RunStatus.Run;
         }
 
         /// <summary>
@@ -72,15 +82,15 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void NoNeedProduct()
         {
-            _plc.Write<bool>(PLCLabel.System_Issue_NoSheet, IsNeedProduct).Check("进片状态切换");
+            _plc.Write<bool>(PLCLabel.System_Issue_NoSheet, !IsNeedProduct).Check("进片状态切换");
             IsNeedProduct = !IsNeedProduct;
             //GlobalService.PLC.Write();
         }
 
-        public void Load()
+        public async void Load()
         {
             //刷新参数
-            IsNeedProduct = _plc.Read<bool>(PLCLabel.System_Issue_NoSheet).GetValue();
+            IsNeedProduct = (await _plc.ReadAsync<bool>(PLCLabel.System_Issue_NoSheet)).GetValue();
             //_timer = new Timer();
             //_timer.Elapsed += _timer_Elapsed;
             //_timer.Interval = CommonInfo.RefreshInterval;

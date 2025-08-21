@@ -16,7 +16,7 @@
              x:Name="mian"
              Height="Auto"  Width="Auto" d:Background="White">
     <UserControl.Resources>
-        <convert:Bool2TextExtensionConverter x:Key="Bool2TextExtensionConverter"/>
+        <convert:Bool2TextExtensionConverter x:Key="Bool2TextExtensionConverter" TrueValue="中" FalseValue=""/>
         <convert:Enum2EnumDescription x:Key="Enum2EnumDescription"/>
         <convert:Bool2IconExtensionConverter x:Key="Bool2IconExtensionConverter"
                                     FalseValue="M849.408 866.304H716.8c-10.24 0-18.432-8.192-18.432-18.432v-132.608c0-10.24 8.192-18.432 18.432-18.432h132.608c10.24 0 18.432 8.192 18.432 18.432v132.608c0 10.24-8.192 18.432-18.432 18.432zM491.008 103.424c-71.68 10.752-125.44 73.728-125.44 147.456v19.968h292.352V250.88c0-43.008-18.432-84.48-50.688-112.64-31.744-28.16-74.24-40.96-116.224-34.816z M644.608 854.528c-16.896-24.576-26.624-53.76-26.624-85.504a151.552 151.552 0 0 1 151.552-151.552c2.048 0 3.584 0.512 5.632 0.512V563.2h117.248c16.384 0 29.184-13.312 29.184-29.696 0-16.384-13.312-29.696-29.184-29.696h-117.248V364.032l78.848-76.8a30.208 30.208 0 0 0-11.776-50.176 28.416 28.416 0 0 0-28.672 7.168l-83.456 81.408H293.888L210.432 244.224c-7.68-7.168-18.432-10.24-28.16-7.168-10.24 3.072-17.92 11.264-19.968 21.504-2.56 10.24 0.512 20.992 8.192 28.672l78.848 76.8v139.776h-117.76c-15.872 0-29.184 13.312-29.184 29.696 0 16.384 13.312 29.696 29.184 29.696h117.248v60.416c0 49.152 13.312 95.744 35.84 135.168L169.984 870.4a30.208 30.208 0 0 0 11.776 50.176c10.24 3.072 20.992 0.512 28.672-7.168l109.568-106.496c43.008 46.592 100.352 76.288 162.816 83.456v-356.352c0-16.384 13.312-29.696 29.184-29.696 16.384 0 29.184 13.312 29.184 29.696v356.352c36.864-4.096 71.68-16.896 103.424-35.84z"
@@ -34,18 +34,19 @@
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="110"/>
+            <RowDefinition Height="130"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="270"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="4*"/>
+            <ColumnDefinition Width="auto"/>
             <ColumnDefinition Width="2*"/>
         </Grid.ColumnDefinitions>
         <TabControl Grid.Row="0" Style="{StaticResource TabControlInLine}">
             <TabItem Header="主页">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                    <Button Command="{Binding OpenPrintParameterWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenPrintParameterWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Width="55" Height="55">
@@ -63,7 +64,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Command="{Binding DataContext.OpenTableOperationWindowCommand,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding }" Height="80" Width="80">
+                                <Button Command="{Binding DataContext.OpenTableOperationWindowCommand,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=UserControl}}" CommandParameter="{Binding }" Height="100" Width="100">
                                     <Button.Content>
                                         <StackPanel>
                                             <Viewbox  Height="55" Width="55">
@@ -76,7 +77,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Button Command="{Binding OpenLogWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenLogWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox  Height="55" Width="55">
@@ -86,7 +87,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenHistoryAlarmWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenHistoryAlarmWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -96,7 +97,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenWeightingWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenWeightingWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -106,7 +107,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding ResetMachineCommand}" Height="80" Width="80">
+                    <Button Command="{Binding ResetMachineCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -120,17 +121,17 @@
             </TabItem>
             <TabItem Header="调试">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Background="LightGray">
-                    <Button Command="{Binding SwitchDebugModeCommand}" IsEnabled="False" Height="80" Width="80">
+                    <Button Command="{Binding SwitchDebugModeCommand}" IsEnabled="False" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
                                     <Path Fill="{Binding IsDebugMode, Converter={x:Static convert:Bool2ColorConverter.Instance}}" Stretch="Uniform" Data="{Binding IsDebugMode, Converter={StaticResource Bool2IconExtensionConverter}}"/>
                                 </Viewbox>
-                                <TextBlock Text="{Binding IsDebugMode, Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}{0}调试}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding IsDebugMode, Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}调试{0}}" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenAxisControlWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenAxisControlWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -140,7 +141,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenIOMonitorWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenIOMonitorWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -150,7 +151,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenHeightMeasureWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenHeightMeasureWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -160,7 +161,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenPrintParamSetWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenPrintParamSetWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -170,7 +171,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenMoveParameterWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenMoveParameterWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -180,7 +181,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenBeltParameterWindowCommand}" Height="80" Width="80" >
+                    <Button Command="{Binding OpenBeltParameterWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100" >
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -190,7 +191,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenPLCDataInteractionWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenPLCDataInteractionWindowCommand}" Visibility="Collapsed" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -200,7 +201,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenFindCameraWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenFindCameraWindowCommand}" Visibility="Collapsed" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -210,7 +211,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenCalibrationWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenCalibrationWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -220,7 +221,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenBenchmarkTeachingWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenBenchmarkTeachingWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -230,12 +231,12 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Visibility="Collapsed" Content="印刷实验" Height="80" Width="80"/>
+                    <Button Visibility="Collapsed" Content="印刷实验" Height="100" Width="100"/>
                 </StackPanel>
             </TabItem>
             <TabItem Header="高级">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Background="LightGray">
-                    <Button Command="{Binding OpenLatestSplintersWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenLatestSplintersWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -245,7 +246,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenProductionStatisticsWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenProductionStatisticsWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -255,7 +256,7 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Command="{Binding OpenRunTimeWindowCommand}" Height="80" Width="80">
+                    <Button Command="{Binding OpenRunTimeWindowCommand}" Height="100" Width="100">
                         <Button.Content>
                             <StackPanel>
                                 <Viewbox Height="55" Width="55">
@@ -265,11 +266,21 @@
                             </StackPanel>
                         </Button.Content>
                     </Button>
-                    <Button Visibility="Collapsed"  Content="辅助监控" Height="80" Width="80"/>
-                    <Button Visibility="Collapsed" Content="中文" Height="80" Width="80"/>
-                    <Button Visibility="Collapsed" Content="英文" Height="80" Width="80"/>
-                    <Button Visibility="Collapsed" Content="关于" Height="80" Width="80"/>
-                    <Button Visibility="Collapsed" Content="文档" Height="80" Width="80"/>
+                    <Button Command="{Binding OpenMachineTestWindowCommand}" IsEnabled="{Binding IsNoRun}" Height="100" Width="100">
+                        <Button.Content>
+                            <StackPanel>
+                                <Viewbox Height="55" Width="55">
+                                    <Path Fill="LightGray" Stretch="Uniform" Data="M526.506667 28.842667C393.813333 32 270.933333 83.498667 178.773333 173.568 86.485333 265.216 37.973333 385.792 39.68 511.232c0 266.922667 218.325333 484.010667 486.826667 484.010667 268.458667 0 486.826667-217.088 486.826666-484.010667C1013.333333 244.309333 794.965333 28.842667 526.506667 28.842667z m0 918.144c-242.645333 0-438.357333-196.181333-438.357334-435.754667-1.621333-114.176 42.069333-221.909333 124.586667-303.914667 82.474667-82.005333 194.048-128.64 313.770667-131.84 240.981333 0 438.314667 196.138667 438.314666 435.754667 0 241.194667-195.712 435.754667-438.314666 435.754667z M782.08 641.493333c-4.864-4.864-11.349333-8.064-16.213333-11.264l-205.397334-117.376V191.232c0-33.749333-37.205333-67.541333-77.653333-67.541333-42.026667 0-77.653333 33.792-77.653333 77.226666v353.706667c0 28.970667 25.898667 48.256 37.205333 54.698667 4.864 3.2 38.826667 24.106667 55.04 33.749333l200.533333 119.04 1.621334 1.578667c11.306667 4.821333 22.613333 8.021333 33.962666 8.021333 17.792 0 35.584-6.4 48.512-16.085333l1.621334-1.578667c14.549333-14.506667 22.613333-35.413333 24.277333-48.256 4.821333-24.106667-6.485333-46.634667-25.898667-64.298667z m-29.141333 75.52a33.152 33.152 0 0 1-30.72 3.242667l-198.954667-118.997333c-22.613333-14.464-48.512-28.928-51.754667-32.128-16.213333-11.264-16.213333-16.085333-16.213333-16.085334V199.253333c0-16.085333 12.970667-28.970667 29.141333-28.970666 16.213333 0 29.141333 14.506667 29.141334 19.328v348.928l228.010666 131.84c3.242667 1.621333 6.485333 4.821333 9.728 6.4 3.242667 3.242667 12.928 12.885333 12.928 22.528-1.621333 3.242667-4.821333 11.264-11.306666 17.706666z"/>
+                                </Viewbox>
+                                <TextBlock Text="机台测试" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Visibility="Collapsed"  Content="辅助监控" Height="100" Width="100"/>
+                    <Button Visibility="Collapsed" Content="中文" Height="100" Width="100"/>
+                    <Button Visibility="Collapsed" Content="英文" Height="100" Width="100"/>
+                    <Button Visibility="Collapsed" Content="关于" Height="100" Width="100"/>
+                    <Button Visibility="Collapsed" Content="文档" Height="100" Width="100"/>
                 </StackPanel>
             </TabItem>
         </TabControl>
@@ -289,32 +300,37 @@
                 <local:QuickOperationView/>
             </GroupBox>
         </Grid>
-        <Grid Grid.Column="1" Background="White" Grid.RowSpan="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition/>
-                <ColumnDefinition/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
-            <GroupBox Header="相机1" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Grid.Column="0" Style="{StaticResource GroupBoxTab}" Background="White">
-                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl1" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
-            </GroupBox>
-            <GroupBox Header="相机3" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Grid.Column="2" Style="{StaticResource GroupBoxTab}" Background="White">
-                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl3" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
-            </GroupBox>
-            <GroupBox Header="相机5" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="1" Grid.Column="1" Style="{StaticResource GroupBoxTab}" Background="White">
-                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl5" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
-            </GroupBox>
-            <GroupBox Header="相机7" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="2" Grid.Column="0" Style="{StaticResource GroupBoxTab}" Background="White">
-                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl7" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
-            </GroupBox>
-            <GroupBox Header="相机9" MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="2" Grid.Column="2" Style="{StaticResource GroupBoxTab}" Background="White">
-                <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" x:Name="HControl9" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
-            </GroupBox>
-        </Grid>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Width="2" Grid.RowSpan="3" Background="Black"></GridSplitter>
+        <TabControl Grid.Column="2" Grid.RowSpan="3">
+            <TabItem Header="Mark定位" x:Name="item1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <GroupBox Header="{Binding Source={x:Static model:CameraId.Mark1}}" Grid.Row="0" Grid.Column="0" MouseDoubleClick="GroupBox_MouseDoubleClick" Style="{StaticResource GroupBoxTab}" Background="White">
+                        <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" HInitWindow="HControl1_HInitWindow" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+                    </GroupBox>
+                    <GroupBox Header="{Binding Source={x:Static model:CameraId.Mark2}}" Grid.Row="0" Grid.Column="1" MouseDoubleClick="GroupBox_MouseDoubleClick" Style="{StaticResource GroupBoxTab}" Background="White">
+                        <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" HInitWindow="HControl3_HInitWindow" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+                    </GroupBox>
+                    <GroupBox Header="{Binding Source={x:Static model:CameraId.Mark3}}" Grid.Row="1" Grid.Column="0" MouseDoubleClick="GroupBox_MouseDoubleClick" Style="{StaticResource GroupBoxTab}" Background="White">
+                        <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" HInitWindow="HControl7_HInitWindow" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+                    </GroupBox>
+                    <GroupBox Header="{Binding Source={x:Static model:CameraId.Mark4}}" Grid.Row="1" Grid.Column="1" MouseDoubleClick="GroupBox_MouseDoubleClick" Style="{StaticResource GroupBoxTab}" Background="White">
+                        <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" HInitWindow="HControl9_HInitWindow" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+            <TabItem Header="轮廓检测" x:Name="item2">
+                <GroupBox Header="{Binding Source={x:Static model:CameraId.Check}}" MouseDoubleClick="GroupBox_MouseDoubleClick" Style="{StaticResource GroupBoxTab}" Background="White">
+                    <HalconDonNet:HSmartWindowControlWPF ContextMenu="{StaticResource HalconWindowMenu}" HInitWindow="HControl5_HInitWindow" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
+                </GroupBox>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>

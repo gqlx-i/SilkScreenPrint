@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace IModule.FDLPT.DBModel
 {
     [SugarTable(TableName = nameof(OutSheetBeltParameter))]
-    public class OutSheetBeltParameter : ObservableObjectWithLog, IDataTransfer
+    public class OutSheetBeltParameter : ObservableObject, IDataTransfer
     {
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int Id { get; set; }
@@ -21,7 +21,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV传送速度
         /// </summary>
-        [Display(Name = "CV传送速度")]
         public float CVTransSpeed
         {
             get => _cvTransSpeed;
@@ -31,7 +30,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV传送加速度
         /// </summary>
-        [Display(Name = "CV传送加速度")]
         public float CVTransAcceleration
         {
             get => _cvTransAcceleration;
@@ -41,7 +39,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV传送减速度
         /// </summary>
-        [Display(Name = "CV传送减速度")]
         public float CVTransDeceleration
         {
             get => _cvTransDeceleration;
@@ -51,7 +48,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV进片距离
         /// </summary>
-        [Display(Name = "CV进片距离")]
         [SugarColumn(IsJson = true)]
         public List<List<float>> InSheetDistance
         {
@@ -62,7 +58,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV停片距离
         /// </summary>
-        [Display(Name = "CV停片距离")]
         [SugarColumn(IsJson = true)]
         public List<List<float>> StopSheetDistance
         {

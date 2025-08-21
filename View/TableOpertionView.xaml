@@ -48,17 +48,19 @@
                 <TextBlock Text="更新卷纸阈值(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding ReplacePaperThreshold}" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="大径(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
-                <ha:NumericUpDown Value="{Binding LRadius}" VerticalAlignment="Center" Margin="5,0"/>
+                <ha:NumericUpDown Value="{Binding LRadius}" DecimalPlaces="2" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="小径(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
-                <ha:NumericUpDown Value="{Binding SRadius}" VerticalAlignment="Center" Margin="5,0"/>
+                <ha:NumericUpDown Value="{Binding SRadius}" DecimalPlaces="2" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="拍照延时(ms):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding TakeImageDelay}" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="进段纸距离(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
                 <ha:NumericUpDown Value="{Binding InExcerptParperDistance}" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="内轴(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
-                <ha:NumericUpDown Value="{Binding FrontAxis}" VerticalAlignment="Center" Margin="5,0"/>
+                <ha:NumericUpDown Value="{Binding FrontAxis}" DecimalPlaces="2" VerticalAlignment="Center" Margin="5,0"/>
                 <TextBlock Text="外轴(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
-                <ha:NumericUpDown Value="{Binding RearAxis}" VerticalAlignment="Center" Margin="5,0"/>
+                <ha:NumericUpDown Value="{Binding RearAxis}" DecimalPlaces="2" VerticalAlignment="Center" Margin="5,0"/>
+                <TextBlock Text="自动卷纸间隔(片数):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,0"/>
+                <ha:NumericUpDown Value="{Binding AutoRollPaperInterval}" VerticalAlignment="Center" Margin="5, 0"/>
             </UniformGrid>
         </GroupBox>
         <GroupBox Grid.Row="1" Grid.Column="0" Header="卷纸操作" Style="{StaticResource GroupBoxTab}" Background="White">
@@ -72,31 +74,12 @@
         </GroupBox>
         <GroupBox Grid.Row="1" Grid.Column="1" Header="台面操作" Style="{StaticResource GroupBoxTab}" Background="White">
             <UniformGrid Columns="2">
-                <Button Command="{Binding SwitchLeftVacuumCommand}" Width="100" Background="{Binding TableParameter.LeftVacuumStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
-                    <Button.Content>
-                        <Run Text="{Binding TableParameter.LeftVacuumStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}A侧真空{0}}"/>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding SwitchRightVacuumCommand}" Width="100" Background="{Binding TableParameter.RightVacuumStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
-                    <Button.Content>
-                        <Run Text="{Binding TableParameter.RightVacuumStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}B侧真空{0}}"/>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding SwitchLightCommand}" Width="100" Background="{Binding TableParameter.LightStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
-                    <Button.Content>
-                        <Run Text="{Binding TableParameter.LightStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}灯{0}}"/>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding SwitchTableCommand}" Width="100" Background="{Binding TableParameter.TableStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
-                    <Button.Content>
-                        <Run Text="{Binding TableParameter.TableStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}台面禁用{0}}"/>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding SwitchValveCommand}" Width="100" Background="{Binding TableParameter.ValveStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}">
-                    <Button.Content>
-                        <Run Text="{Binding TableParameter.ValveStatus,Converter={StaticResource Bool2TextExtensionConverter}, StringFormat={}大小气{0}}"/>
-                    </Button.Content>
-                </Button>
+                <Button Content="A侧真空" Command="{Binding SwitchLeftVacuumCommand}" Width="100" Background="{Binding LeftVacuumStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}"/>
+                <Button Content="B侧真空" Command="{Binding SwitchRightVacuumCommand}" Width="100" Background="{Binding RightVacuumStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}"/>
+                <Button Content="灯" Command="{Binding SwitchLightCommand}" Width="100" Background="{Binding LightStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}"/>
+                <Button Content="台面禁用" Command="{Binding SwitchTableCommand}" Width="100" Background="{Binding TableStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}"/>
+                <Button Content="A侧大小气" Command="{Binding SwitchLeftValveCommand}" Width="100" Background="{Binding LeftValveStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}"/>
+                <Button Content="B侧大小气" Command="{Binding SwitchRightValveCommand}" Width="100" Background="{Binding RightValveStatus,Converter={x:Static convert:Bool2ColorConverter.Instance}}"/>
             </UniformGrid>
         </GroupBox>
         <UniformGrid Grid.Row="2" Grid.Column="1" Columns="3">

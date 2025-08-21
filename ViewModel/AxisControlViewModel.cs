@@ -45,13 +45,13 @@ namespace IModule.FDLPT.ViewModel
         {
             Axes = IPlatformService.Default.GetSingleton<GlobalService>().Axes;
             _timer = new Timer();
-            _timer.Interval = CommonInfo.RefreshInterval;
+            _timer.Interval = CommonInfo.RefreshInterval * 2;
             _timer.Elapsed += _timer_Elapsed;
         }
 
         #region Command Binding
         [RelayCommand]
-        public async void Enable()
+        public async Task EnableAsync()
         {
             if (SelectedAxis == null)
             {
@@ -61,7 +61,7 @@ namespace IModule.FDLPT.ViewModel
             await _motionController.EnableAsync(SelectedAxis.AxisId);
         }
         [RelayCommand]
-        public async void Disable()
+        public async Task DisableAsync()
         {
             if (SelectedAxis == null)
             {
@@ -71,7 +71,7 @@ namespace IModule.FDLPT.ViewModel
             await _motionController.DisableAsync(SelectedAxis.AxisId);
         }
         [RelayCommand]
-        public async void Home()
+        public async Task HomeAsync()
         {
             if (SelectedAxis == null)
             {
@@ -81,7 +81,7 @@ namespace IModule.FDLPT.ViewModel
             await _motionController.HomeAsync(SelectedAxis.AxisId); 
         }
         [RelayCommand]
-        public async void Reset()
+        public async Task ResetAsync()
         {
             if (SelectedAxis == null)
             {
@@ -91,7 +91,7 @@ namespace IModule.FDLPT.ViewModel
             await _motionController.ResetAsync(SelectedAxis.AxisId);
         }
         [RelayCommand]
-        public async void Stop()
+        public async Task StopAsync()
         {
             if (SelectedAxis == null)
             {
@@ -99,6 +99,21 @@ namespace IModule.FDLPT.ViewModel
                 return;
             }
             await _motionController.StopAsync(SelectedAxis.AxisId);
+        }
+        [RelayCommand]
+        public async Task SetAxisParam()
+        {
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
+            AxisParam param = new AxisParam();
+            param.Speed = SelectedAxis.Speed;
+            param.Position = SelectedAxis.Position;
+            param.Compensation = SelectedAxis.Compensation;
+
+            await _motionController.UpdateAxisParamAsync(SelectedAxis, param);
         }
         public async Task JogPositiveAsync(bool status)
         {
@@ -115,6 +130,11 @@ namespace IModule.FDLPT.ViewModel
         }
         public async Task JogNegativeAsync(bool status)
         {
+            if (SelectedAxis == null)
+            {
+                MessageBox.Show("请先选中轴");
+                return;
+            }
             if (status)
             {
                 await _motionController.SetSpeedAsync(SelectedAxis.AxisId, SelectedAxis.Speed);
@@ -153,8 +173,14 @@ namespace IModule.FDLPT.ViewModel
             HelperWindowModel.GetInstance().HideWindow();
         }
 
-        public void PreLoad()
+        public async void PreLoad()
         {
+            List<Task> tasks = new List<Task>();
+            foreach (var axis in Axes)
+            {
+                tasks.Add(_motionController.UpdateAxisParamAsync(axis));
+            }
+            await Task.WhenAll(tasks);
             _timer.Start();
         }
 
@@ -165,9 +191,9 @@ namespace IModule.FDLPT.ViewModel
                 List<Task> tasks = new List<Task>();
                 //Stopwatch sw = new Stopwatch();
                 //sw.Start();
-                foreach (var item in Axes)
+                foreach (var axis in Axes)
                 {
-                    tasks.Add(_motionController.UpdateAxisStatusAsync(item));
+                    tasks.Add(_motionController.UpdateAxisStatusAsync(axis));
                 }
                 await Task.WhenAll(tasks);
                 //Debug.WriteLine(sw.ElapsedMilliseconds);

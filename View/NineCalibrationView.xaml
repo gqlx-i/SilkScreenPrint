@@ -34,7 +34,7 @@
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
-                <GroupBox Grid.Row="0" Header="{Binding CurrentNineCalibrationData.CameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+                <GroupBox Grid.Row="0" Header="{Binding CurrentNineCalibrationData.CameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
                     <HalconDonNet:HSmartWindowControlWPF x:Name="HControl" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
                 </GroupBox>
             </Grid>
@@ -50,10 +50,10 @@
                                   AutoGenerateColumns="False" Margin="5">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="序号" Width="*" Binding="{Binding Index}"/>
-                                <DataGridTextColumn Header="像素坐标Row" Width="*" Binding="{Binding PointRC.Row}"/>
-                                <DataGridTextColumn Header="像素坐标Column" Width="*" Binding="{Binding PointRC.Column}"/>
-                                <DataGridTextColumn Header="机械坐标X" Width="*" Binding="{Binding PointXY.X}"/>
-                                <DataGridTextColumn Header="机械坐标Y" Width="*" Binding="{Binding PointXY.Y}"/>
+                                <DataGridTextColumn Header="像素Row" Width="*" Binding="{Binding PointRC.Row, StringFormat=F4}"/>
+                                <DataGridTextColumn Header="像素Column" Width="*" Binding="{Binding PointRC.Column, StringFormat=F4}"/>
+                                <DataGridTextColumn Header="机械X(mm)" Width="*" Binding="{Binding PointXY.X, StringFormat=F3}"/>
+                                <DataGridTextColumn Header="机械Y(mm)" Width="*" Binding="{Binding PointXY.Y, StringFormat=F3}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </GroupBox>
@@ -88,30 +88,30 @@
                         <TextBlock Grid.Column="0" Text="台盘选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource TableId}}" SelectedItem="{Binding SelectedTableId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
                     </Grid>-->
-                    <UniformGrid Grid.Row="0" Columns="4" DataContext="{Binding CurrentNineCalibrationData}">
-                        <TextBlock Text="StartX:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding StartX}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="StartY:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding StartY}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="EndX:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding EndX}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="EndY:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding EndY}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="IntervalX:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding IntervalX}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                        <TextBlock Text="IntervalY:" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
-                        <TextBox Text="{Binding IntervalY}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
-                    </UniformGrid>
+                <UniformGrid Grid.Row="0" Columns="4" DataContext="{Binding CurrentNineCalibrationData}">
+                    <TextBlock Text="StartX(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding StartX}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="StartY(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding StartY}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="EndX(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding EndX}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="EndY(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding EndY}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="IntervalX(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding IntervalX}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                    <TextBlock Text="IntervalY(mm):" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="5,2"/>
+                    <TextBox Text="{Binding IntervalY}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="60" Margin="5,2"/>
+                </UniformGrid>
                 <!--</StackPanel>-->
             </GroupBox>
-            <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
+            <!--<GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
                 <UniformGrid VerticalAlignment="Center">
                     <Button Content="吸真空" Command="{Binding OpenVacuumCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="破真空" Command="{Binding CloseVacuumCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="转台转动" Command="{Binding RotateTurntableCommand}" Width="100" Height="40" Margin="5"/>
                 </UniformGrid>
-            </GroupBox>
-            <GroupBox Grid.Row="2" Header="标定操作" Style="{StaticResource BaseStyle}">
+            </GroupBox>-->
+            <GroupBox Grid.Row="1" Header="标定操作" Style="{StaticResource BaseStyle}">
                 <UniformGrid Columns="2" VerticalAlignment="Center">
                     <Button Content="拍照" Command="{Binding ReadImageCommand}" Width="100" Height="40" Margin="5"/>
                     <CheckBox IsChecked="{Binding IsSave}" Content="保存图片" Width="100" Height="40" Margin="5"/>

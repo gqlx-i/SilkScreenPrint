@@ -6,16 +6,18 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
+using Master.Core;
 using Master.Core.Extensions;
 using Master.Core.Module;
 using System.Drawing;
 using System.IO;
 using System.Reflection.PortableExecutable;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace IModule.FDLPT.ViewModel
 {
-    public partial class HeightMeasureViewModel : ObservableRecipient
+    public partial class HeightMeasureViewModel : ObservableRecipient, ILoad
     {
         private string path = Path.Combine(CommonInfo.ParameterFileDirectory, "Height.txt");
         private GlobalService _service = IPlatformService.Default.GetSingleton<GlobalService>();
@@ -27,42 +29,36 @@ namespace IModule.FDLPT.ViewModel
         {
             if (value == 1) //台面标定
             {
-                IsShowNext = true;
-                Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
-                //machine.Open();
-                machine.ValueChaned += HeightValueChaned;
-                //测高高度
-                AxisZPos = _service.PrintParamSet.SilkHeightDetectPos;
-                UpdateParam();
+                Check(SelectedTableId);
             }
             else
             {
                 IsShowNext = false;
-                Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
-                //machine.Close();
-                machine.ValueChaned -= HeightValueChaned;
-            }
-
-            if(value == 2) //轴标定
-            {
-                _timer.Start();
-            }
-            else
-            {
-                _timer?.Stop();
             }
         }
 
         private async void _timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
         {
-            var task1 = _motion.GetCurrentPositionAsync((int)EAxisName.PrintH);
-            var task2 = _motion.GetCurrentPositionAsync((int)EAxisName.Scraper);
-            var task3 = _motion.GetCurrentPositionAsync((int)EAxisName.Ink);
-            await Task.WhenAll(task1, task2, task3);
+            List<Task<OperateResult<float>>> tasks = [];
+            if (SelectedTabIndex == 1)
+            {
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.LeftPrintV));
 
-            AxisPrintActPos = task1.Result.GetValue();
-            AxisScraperActPos = task2.Result.GetValue();
-            AxisInkActPos = task3.Result.GetValue();
+                await Task.WhenAll(tasks);
+                AxisZPos = (double)tasks[0].Result.GetValue();
+            }
+            else if (SelectedTabIndex == 2)
+            {
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.PrintH));
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.Scraper));
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.Ink));
+
+                await Task.WhenAll(tasks);
+
+                AxisPrintActPos = tasks[0].Result.GetValue();
+                AxisScraperActPos = tasks[1].Result.GetValue();
+                AxisInkActPos = tasks[2].Result.GetValue();
+            }
         }
 
         #region 台面标定
@@ -71,18 +67,7 @@ namespace IModule.FDLPT.ViewModel
 
         partial void OnSelectedTableIdChanged(TableId value)
         {
-            if (value != CurrentTableId)
-            {
-                Step = -1;
-                IsShowNext = false;
-                Message = "台面与所选台面不一致，请旋转转台或重新选择";
-            }
-            else
-            {
-                Step = 0;
-                IsShowNext = true;
-                Message = "";
-            }
+            Check(value);
             UpdateParam();
         }
 
@@ -169,7 +154,7 @@ namespace IModule.FDLPT.ViewModel
         {
             _timer = new System.Timers.Timer();
             _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = CommonInfo.RefreshInterval;
+            _timer.Interval = CommonInfo.RefreshInterval * 2    ;
             SelectedInkSpeed = Speeds[0];
             SelectedScraperSpeed = Speeds[0];
             SelectedPrintSpeed = Speeds[0];
@@ -232,12 +217,35 @@ namespace IModule.FDLPT.ViewModel
         public void SetHightTempValue() => HeightTempValue = HeightValue;
 
         /// <summary>
-        /// 设置台面零点
+        /// 运动到测高位
         /// </summary>
         [RelayCommand]
-        public async Task MoveToHighMeasurePos()
+        public async Task MoveToHighMeasurePosAsync()
         {
-            //await _motion.MoveToAxisPostion(EAxisName.PrintV.GetDescription(), "测高位置");
+            try
+            {
+                await _plc.WriteAsync(PLCLabel.BuildLabel(PLCLabel.Position_Issue_Struct, ".", "升降轴", ".", "测高位置"), true);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().LogError($"运动到测高位置失败{ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 升降轴复位
+        /// </summary>
+        [RelayCommand]
+        public async Task LeftPrintVResetAsync()
+        {
+            try
+            {
+                await _plc.WriteAsync(PLCLabel.BuildLabel(PLCLabel.Position_Issue_Struct, ".", "升降轴", ".", "待机位置"), true);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().LogError($"运动到待机位置失败{ex.Message}");
+            }
         }
 
         /// <summary>
@@ -246,31 +254,9 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public void SetTableZero()
         {
-            Thread.Sleep(200);
-            
             //写入到PLC
-            var tag = new PlcTag();
             int tableId = (int)SelectedTableId;
-            int index = 14 + tableId;
-            _plc.Write(tag.Members[index].TT, TableZero);
-
-            //保存到数据库
-            switch (SelectedTableId)
-            {
-                case TableId.A:
-                    _printParam.SilkPrintHeight_A = (float)TableZero;
-                    break;
-                case TableId.B:
-                    _printParam.SilkPrintHeight_B = (float)TableZero;
-                    break;
-                case TableId.C:
-                    _printParam.SilkPrintHeight_C = (float)TableZero;
-                    break;
-                case TableId.D:
-                    _printParam.SilkPrintHeight_D = (float)TableZero;
-                    break;
-            }
-            SqlSugarHelper.DB.Storageable(_printParam).ExecuteCommand();
+            _plc.Write<float>(PLCLabel.Print_Param_Struct.Build(".", "升降轴", ".", "印刷高度", "[", SelectedTableId.GetDescription(), "]"), (float)TableZero);
 
             ((LabelData<string>)CalibrateResults[tableId][0]).Data = SelectedTableId.ToString();
             ((LabelData<double>)CalibrateResults[tableId][1]).Data = TableZero;
@@ -314,6 +300,8 @@ namespace IModule.FDLPT.ViewModel
         [RelayCommand]
         public async Task TurntableActionAsync()
         {
+            CurrentTableId = (TableId)((((int)CurrentTableId) + 1) % 4);
+            Check(SelectedTableId);
             await _motion.RotateTableAsync();
         }
 
@@ -321,6 +309,11 @@ namespace IModule.FDLPT.ViewModel
         public void NextStep()
         {
             Step += 1;
+            if (Step > 2)
+            {
+                TableZero = HeightValue - HeightTempValue + _printParam.SilkHeightDetectPos;
+                Message = $"{CurrentTableId.GetDescription()}台面0点:{TableZero}";
+            }
         }
         #endregion
 
@@ -439,11 +432,48 @@ namespace IModule.FDLPT.ViewModel
         public void Exit()
         {
             //关闭计时器
-            _timer?.Stop();
+            _timer.Stop();
             Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
-            //关闭串口
-            //machine.Close();
+            machine.Close();
+            machine.ValueChaned -= HeightValueChaned;
             HelperWindowModel.GetInstance().HideWindow();
+        }
+
+        public async void PreLoad()
+        {
+            _timer.Start();
+            Altimeter machine = MachineBase.GetMachine<Altimeter>() as Altimeter;
+            machine.Open();
+            machine.ValueChaned += HeightValueChaned;
+            //测高高度
+            HighMeasurePos = _service.PrintParamSet.SilkHeightDetectPos;
+            UpdateParam();
+            var table_op = await _motion.GetTableIdByWorkPosAsync();
+            if (!table_op.IsSuccess)
+            {
+                MessageBox.Show("当前台盘读取失败");
+            }
+            else
+            {
+                CurrentTableId = table_op.Content;
+            }
+            Check(SelectedTableId);
+        }
+
+        public void Check(TableId tableId)
+        {
+            if (tableId != CurrentTableId)
+            {
+                Step = -1;
+                IsShowNext = false;
+                Message = "台面与所选台面不一致，请旋转转台或重新选择";
+            }
+            else
+            {
+                Step = 0;
+                IsShowNext = true;
+                Message = "";
+            }
         }
     }
 }

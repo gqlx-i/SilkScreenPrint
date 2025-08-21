@@ -11,6 +11,7 @@
              xmlns:model="clr-namespace:IModule.FDLPT.Model"
              xmlns:convert="clr-namespace:IModule.FDLPT.Converter"
              xmlns:HalconDonNet="http://schemas.mvtec.com/halcondotnet"
+             Loaded="UserControl_Loaded"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
@@ -26,6 +27,7 @@
         </ObjectDataProvider>
 
         <convert:Enum2EnumDescription x:Key="Enum2EnumDescription"/>
+        <convert:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:ExtrinsicCalibrationViewModel/>
@@ -39,7 +41,7 @@
         <Grid.RowDefinitions>
             <RowDefinition/>
         </Grid.RowDefinitions>
-        <GroupBox MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Header="{Binding SelectedCameraId, Converter={StaticResource Enum2EnumDescription}}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
+        <GroupBox MouseDoubleClick="GroupBox_MouseDoubleClick" Grid.Row="0" Header="{Binding SelectedCameraId}" Margin="5" Style="{StaticResource GroupBoxTab}" Background="White">
             <HalconDonNet:HSmartWindowControlWPF x:Name="HControl" HColored="6" HDisableAutoResize="False" HDoubleClickToFitContent="True" HDraw="margin"/>
         </GroupBox>
         <Grid Grid.Column="1">
@@ -52,10 +54,10 @@
                 <DataGrid Grid.Row="1" Background="White" ItemsSource="{Binding CurrentExtrinsicData.CalibrationPoints}" AutoGenerateColumns="False" Margin="5">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="序号" Width="*" Binding="{Binding Index}"/>
-                        <DataGridTextColumn Header="像素坐标Row" Width="3*" Binding="{Binding PointRC.Row}"/>
-                        <DataGridTextColumn Header="像素坐标Column" Width="3*" Binding="{Binding PointRC.Column}"/>
-                        <DataGridTextColumn Header="标定板坐标X" Width="2*" Binding="{Binding PointXY.X}"/>
-                        <DataGridTextColumn Header="标定板坐标Y" Width="2*" Binding="{Binding PointXY.Y}"/>
+                        <DataGridTextColumn Header="像素Row" Width="3*" Binding="{Binding PointRC.Row, StringFormat=F3}"/>
+                        <DataGridTextColumn Header="像素Column" Width="3*" Binding="{Binding PointRC.Column, StringFormat=F3}"/>
+                        <DataGridTextColumn Header="标定板X(mm)" Width="2*" Binding="{Binding PointXY.X, StringFormat=F3}"/>
+                        <DataGridTextColumn Header="标定板Y(mm)" Width="2*" Binding="{Binding PointXY.Y, StringFormat=F3}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </GroupBox>
@@ -105,7 +107,7 @@
                             <ColumnDefinition Width="3*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="台盘选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource TableId}}" SelectedItem="{Binding SelectedTableId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource TableId},Converter={StaticResource Enum2EnumDescription}}" SelectedItem="{Binding SelectedTableId, Converter={StaticResource Enum2EnumDescription}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
                     </Grid>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -113,15 +115,16 @@
                             <ColumnDefinition Width="3*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="相机选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource CameraId}, Converter={StaticResource Enum2EnumDescription}}" SelectedItem="{Binding SelectedCameraId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource Enum2EnumDescription}}" Margin="5"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Source={StaticResource CameraId}}" SelectedItem="{Binding SelectedCameraId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="5"/>
                     </Grid>
                 </StackPanel>
             </GroupBox>
             <GroupBox Grid.Row="1" Header="运动控制" Style="{StaticResource BaseStyle}">
                 <UniformGrid VerticalAlignment="Center">
-                    <Button Content="吸真空" Command="{Binding OpenVacuumCommand}" Width="100" Height="40" Margin="5"/>
-                    <Button Content="破真空" Width="100" Command="{Binding CloseVacuumCommand}" Height="40" Margin="5"/>
-                    <Button Content="转台转动" Width="100" Height="40" Margin="5"/>
+                    <Button Content="真空" Command="{Binding OpenVacuumCommand}" Background="{Binding IsVacuumOn,Converter={StaticResource Bool2ColorConverter}}" Width="100" Height="40" Margin="5"/>
+                    <!--<Button Content="破真空" Width="100" Command="{Binding CloseVacuumCommand}" Height="40" Margin="5"/>-->
+                    <Button Content="转台转动" Command="{Binding RotateTurntableCommand}" Width="100" Height="40" Margin="5"/>
+                    <Button Content="开灯" Command="{Binding OpenLightCommand}" Background="{Binding IsLightOn,Converter={StaticResource Bool2ColorConverter}}" Width="100" Height="40" Margin="5"/>
                 </UniformGrid>
             </GroupBox>
             <GroupBox Grid.Row="2" Header="标定操作" Style="{StaticResource BaseStyle}">
@@ -129,11 +132,11 @@
                     <Button Content="拍照" Command="{Binding ReadImageCommand}" Width="100" Height="40" Margin="5"/>
                     <CheckBox IsChecked="{Binding IsSave}" Content="保存图片" Width="100" Height="40" Margin="5"/>
                     <Button Content="开始采集" Command="{Binding StartCaptureCommand}" Width="100" Height="40" Margin="5"/>
-                    <Button Content="停止采集" Command="{Binding StopCaptureCommand}" Width="100" Height="40" Margin="5"/>
-                    <Button Content="计算" Command="{Binding ComputeCommand}" Width="100" Height="40" Margin="5"/>
+                    <!--<Button Content="停止采集" Command="{Binding StopCaptureCommand}" Width="100" Height="40" Margin="5"/>-->
                     <Button Content="清除数据" Command="{Binding ClearDataCommand}" Width="100" Height="40" Margin="5"/>
-                    <Button Content="保存数据" Command="{Binding SaveCommand}" Width="100" Height="40" Margin="5"/>
+                    <Button Content="计算" Command="{Binding ComputeCommand}" Width="100" Height="40" Margin="5"/>
                     <Button Content="加载数据" Command="{Binding LoadCommand}" Width="100" Height="40" Margin="5"/>
+                    <Button Content="保存数据" Command="{Binding SaveCommand}" Width="100" Height="40" Margin="5"/>
                     <!--<Button Content="导出结果" Command="{Binding ExportCommand}" Width="100" Height="40" Margin="5"/>-->
                 </UniformGrid>
             </GroupBox>

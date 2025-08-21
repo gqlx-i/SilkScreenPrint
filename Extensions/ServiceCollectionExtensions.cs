@@ -21,6 +21,7 @@ using Master.Core.Module;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using System.Diagnostics;
+using System.Text;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -42,8 +43,7 @@ public static class ServiceCollectionExtensions
     /// <returns></returns>
     public static IServiceCollection AddProjectServices(this IServiceCollection services)
     {
-        //加载LiveChartsCore.SkiaSharpView.WPF.dll
-        Debug.WriteLine(typeof(LiveChartsCore.SkiaSharpView.WPF.Chart).Name);
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
         services.AddSingleton<GlobalService>();
         services.AddSingleton<IPLCOperation, CIP>();
@@ -52,6 +52,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<VisionHelper>();
         services.AddSingleton<IMotionController, MotionController>();
         services.AddSingleton<ProcessController>();
+        services.AddSingleton<CommonData>();
 
         //注册页面
         services.AddSingleton<HomeView>();

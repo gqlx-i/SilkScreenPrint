@@ -25,289 +25,235 @@ using HalconDotNet;
 
 namespace IModule.FDLPT
 {
-  public static class HalconSourceCode
-  {
-
-    public static void cal_calib_axis_homMat2d(
-        HTuple AxisXs,
-        HTuple AxisYs,
-        HTuple ImageRows,
-        HTuple ImageColumns,
-        HTuple CamPar,
-        HTuple Pose,
-        out HTuple HomMat2D,
-        out HTuple Message)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _cal_calib_axis_homMat2d.Value.CreateCall())
-      {
-        SetParameter(call,"AxisXs",AxisXs);
-        SetParameter(call,"AxisYs",AxisYs);
-        SetParameter(call,"ImageRows",ImageRows);
-        SetParameter(call,"ImageColumns",ImageColumns);
-        SetParameter(call,"CamPar",CamPar);
-        SetParameter(call,"Pose",Pose);
-        call.Execute();
-        HomMat2D = GetParameterHTuple(call,"HomMat2D");
-        Message = GetParameterHTuple(call,"Message");
-      }
-    }
-
-    public static void cal_camera_pose(
-        HTuple CamPar,
-        HTuple WorldXs,
-        HTuple WorldYs,
-        HTuple ImageRows,
-        HTuple ImageColumns,
-        out HTuple Pose,
-        out HTuple Error)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _cal_camera_pose.Value.CreateCall())
-      {
-        SetParameter(call,"CamPar",CamPar);
-        SetParameter(call,"WorldXs",WorldXs);
-        SetParameter(call,"WorldYs",WorldYs);
-        SetParameter(call,"ImageRows",ImageRows);
-        SetParameter(call,"ImageColumns",ImageColumns);
-        call.Execute();
-        Pose = GetParameterHTuple(call,"Pose");
-        Error = GetParameterHTuple(call,"Error");
-      }
-    }
-
-    public static void cal_offset_angle(
-        HTuple ModelRows,
-        HTuple ModelColumns,
-        HTuple CurrentRows,
-        HTuple CurrentColumns,
-        HTupleVector CamPars,
-        HTupleVector Poses,
-        HTuple RotateRow,
-        HTuple RotateColumn,
-        HTuple HomMat2D,
-        out HTuple X,
-        out HTuple Y,
-        out HTuple Angle,
-        out HTuple Message)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _cal_offset_angle.Value.CreateCall())
-      {
-        SetParameter(call,"ModelRows",ModelRows);
-        SetParameter(call,"ModelColumns",ModelColumns);
-        SetParameter(call,"CurrentRows",CurrentRows);
-        SetParameter(call,"CurrentColumns",CurrentColumns);
-        SetParameter(call,"CamPars",CamPars);
-        SetParameter(call,"Poses",Poses);
-        SetParameter(call,"RotateRow",RotateRow);
-        SetParameter(call,"RotateColumn",RotateColumn);
-        SetParameter(call,"HomMat2D",HomMat2D);
-        call.Execute();
-        X = GetParameterHTuple(call,"X");
-        Y = GetParameterHTuple(call,"Y");
-        Angle = GetParameterHTuple(call,"Angle");
-        Message = GetParameterHTuple(call,"Message");
-      }
-    }
-
-    public static void cal_rotate_center(
-        HTuple Rows,
-        HTuple Columns,
-        out HTuple RotateRow,
-        out HTuple RotateColumn,
-        out HTuple RotateRadius,
-        out HTuple Distances,
-        out HTuple Angles)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _cal_rotate_center.Value.CreateCall())
-      {
-        SetParameter(call,"Rows",Rows);
-        SetParameter(call,"Columns",Columns);
-        call.Execute();
-        RotateRow = GetParameterHTuple(call,"RotateRow");
-        RotateColumn = GetParameterHTuple(call,"RotateColumn");
-        RotateRadius = GetParameterHTuple(call,"RotateRadius");
-        Distances = GetParameterHTuple(call,"Distances");
-        Angles = GetParameterHTuple(call,"Angles");
-      }
-    }
-
-    public static void get_calib_mark(
-        HObject Image,
-        HTuple WindowHandle,
-        out HTuple Rows,
-        out HTuple Columns)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _get_calib_mark.Value.CreateCall())
-      {
-        SetParameter(call,"Image",Image);
-        SetParameter(call,"WindowHandle",WindowHandle);
-        call.Execute();
-        Rows = GetParameterHTuple(call,"Rows");
-        Columns = GetParameterHTuple(call,"Columns");
-      }
-    }
-
-    public static void get_nine_rotate_mark(
-        HObject Image,
-        HTuple WindowHandle,
-        out HTuple Row,
-        out HTuple Column)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _get_nine_rotate_mark.Value.CreateCall())
-      {
-        SetParameter(call,"Image",Image);
-        SetParameter(call,"WindowHandle",WindowHandle);
-        call.Execute();
-        Row = GetParameterHTuple(call,"Row");
-        Column = GetParameterHTuple(call,"Column");
-      }
-    }
-
-    public static void get_print_mark(
-        HObject Image,
-        HTuple WindowHandle,
-        out HTuple ModelRow,
-        out HTuple ModelColumn)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _get_print_mark.Value.CreateCall())
-      {
-        SetParameter(call,"Image",Image);
-        SetParameter(call,"WindowHandle",WindowHandle);
-        call.Execute();
-        ModelRow = GetParameterHTuple(call,"ModelRow");
-        ModelColumn = GetParameterHTuple(call,"ModelColumn");
-      }
-    }
-
-    public static void get_product_mark(
-        HObject Image,
-        HTuple WindowHandle,
-        out HTuple CurrentRow,
-        out HTuple CurrentColumn)
-    {     
-      AddResourcePathToProcedurePath();
-      using (HDevProcedureCall call = _get_product_mark.Value.CreateCall())
-      {
-        SetParameter(call,"Image",Image);
-        SetParameter(call,"WindowHandle",WindowHandle);
-        call.Execute();
-        CurrentRow = GetParameterHTuple(call,"CurrentRow");
-        CurrentColumn = GetParameterHTuple(call,"CurrentColumn");
-      }
-    }
-
-
-    /****************************************************************************
-    * ResourcePath
-    *****************************************************************************
-    * Use ResourcePath in your application to specify the location of the 
-    * HDevelop script or procedure library.
-    *****************************************************************************/
-    public static string ResourcePath
+    public static class HalconSourceCode
     {
-      get
-      {
-        return _resource_path;
-      }
-      set
-      {
-        lock(_procedure_path_lock)
+
+        public static void BrokenPieceCheck(
+            HObject Image,
+            HTuple WindowHandle,
+            out HTuple Result)
         {
-          _procedure_path_initialized = false;
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _BrokenPieceCheck.Value.CreateCall())
+            {
+                SetParameter(call, "Image", Image);
+                SetParameter(call, "WindowHandle", WindowHandle);
+                call.Execute();
+                Result = GetParameterHTuple(call, "Result");
+            }
         }
-        _resource_path = value;
-      }
-    }
 
-#region Implementation details
-
-    /* Implementation details of the wrapper class.
-     * You do not have to use these functions ever.
-     */
-
-    private static bool _procedure_path_initialized = false;
-    private static object _procedure_path_lock = new object();
-
-    private static string _resource_path = "./res_HalconSourceCode";
-
-    private static Lazy<HDevProgram> _Program
-            = new Lazy<HDevProgram>(() => new HDevProgram(Path.Combine(HalconSourceCode.ResourcePath, "print.hdev")));
-    private static Lazy<HDevProcedure> _cal_calib_axis_homMat2d
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "cal_calib_axis_homMat2d"));
-    private static Lazy<HDevProcedure> _cal_camera_pose
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "cal_camera_pose"));
-    private static Lazy<HDevProcedure> _cal_offset_angle
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "cal_offset_angle"));
-    private static Lazy<HDevProcedure> _cal_rotate_center
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "cal_rotate_center"));
-    private static Lazy<HDevProcedure> _get_calib_mark
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "get_calib_mark"));
-    private static Lazy<HDevProcedure> _get_nine_rotate_mark
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "get_nine_rotate_mark"));
-    private static Lazy<HDevProcedure> _get_print_mark
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "get_print_mark"));
-    private static Lazy<HDevProcedure> _get_product_mark
-            = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "get_product_mark"));
-        
-    private static HTuple GetParameterHTuple(HDevProcedureCall call, string name)
-    {
-      return call.GetOutputCtrlParamTuple(name);
-    }
-
-    private static HObject GetParameterHObject(HDevProcedureCall call, string name)
-    {
-      return call.GetOutputIconicParamObject(name);
-    }
-
-    private static HTupleVector GetParameterHTupleVector(HDevProcedureCall call, string name)
-    {
-      return call.GetOutputCtrlParamVector(name);
-    }
-
-    private static HObjectVector GetParameterHObjectVector(HDevProcedureCall call, string name)
-    {
-      return call.GetOutputIconicParamVector(name);
-    }
-
-    private static void SetParameter(HDevProcedureCall call, string name, HTuple tuple)
-    {
-      call.SetInputCtrlParamTuple(name,tuple);
-    }
-
-    private static void SetParameter(HDevProcedureCall call, string name, HObject obj)
-    {
-      call.SetInputIconicParamObject(name,obj);
-    }
-
-    private static void SetParameter(HDevProcedureCall call, string name, HTupleVector vector)
-    {
-      call.SetInputCtrlParamVector(name,vector);
-    }
-
-    private static void SetParameter(HDevProcedureCall call, string name, HObjectVector vector)
-    {
-      call.SetInputIconicParamVector(name,vector);
-    }
-
-    private static void AddResourcePathToProcedurePath() 
-    {
-      lock(_procedure_path_lock)
-      {
-        if(!_procedure_path_initialized)
+        public static void CalRotateCenter(
+            HTuple Rows,
+            HTuple Columns,
+            out HTuple RotateRow,
+            out HTuple RotateColumn,
+            out HTuple RotateRadius,
+            out HTuple Distances,
+            out HTuple Angles)
         {
-          new HDevEngine().AddProcedurePath(ResourcePath);
-          _procedure_path_initialized = true;
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _CalRotateCenter.Value.CreateCall())
+            {
+                SetParameter(call, "Rows", Rows);
+                SetParameter(call, "Columns", Columns);
+                call.Execute();
+                RotateRow = GetParameterHTuple(call, "RotateRow");
+                RotateColumn = GetParameterHTuple(call, "RotateColumn");
+                RotateRadius = GetParameterHTuple(call, "RotateRadius");
+                Distances = GetParameterHTuple(call, "Distances");
+                Angles = GetParameterHTuple(call, "Angles");
+            }
         }
-      }
+
+        public static void GetCalibMark(
+            HObject Image,
+            HTuple WindowHandle,
+            HTuple Type,
+            out HTuple Rows,
+            out HTuple Columns)
+        {
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _GetCalibMark.Value.CreateCall())
+            {
+                SetParameter(call, "Image", Image);
+                SetParameter(call, "WindowHandle", WindowHandle);
+                SetParameter(call, "Type", Type);
+                call.Execute();
+                Rows = GetParameterHTuple(call, "Rows");
+                Columns = GetParameterHTuple(call, "Columns");
+            }
+        }
+
+        public static void GetNineRotateMark(
+            HObject Image,
+            HTuple WindowHandle,
+            out HTuple Row,
+            out HTuple Column)
+        {
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _GetNineRotateMark.Value.CreateCall())
+            {
+                SetParameter(call, "Image", Image);
+                SetParameter(call, "WindowHandle", WindowHandle);
+                call.Execute();
+                Row = GetParameterHTuple(call, "Row");
+                Column = GetParameterHTuple(call, "Column");
+            }
+        }
+
+        public static void GetPrintMark(
+            HObject Image,
+            HTuple WindowHandle,
+            HTuple TypeMark,
+            out HTuple ModelRow,
+            out HTuple ModelColumn)
+        {
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _GetPrintMark.Value.CreateCall())
+            {
+                SetParameter(call, "Image", Image);
+                SetParameter(call, "WindowHandle", WindowHandle);
+                SetParameter(call, "TypeMark", TypeMark);
+                call.Execute();
+                ModelRow = GetParameterHTuple(call, "ModelRow");
+                ModelColumn = GetParameterHTuple(call, "ModelColumn");
+            }
+        }
+
+        public static void GetProductMark(
+            HObject Image,
+            HTuple WindowHandle,
+            HTuple TypeMark,
+            out HTuple CurrentRow,
+            out HTuple CurrentColumn)
+        {
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _GetProductMark.Value.CreateCall())
+            {
+                SetParameter(call, "Image", Image);
+                SetParameter(call, "WindowHandle", WindowHandle);
+                SetParameter(call, "TypeMark", TypeMark);
+                call.Execute();
+                CurrentRow = GetParameterHTuple(call, "CurrentRow");
+                CurrentColumn = GetParameterHTuple(call, "CurrentColumn");
+            }
+        }
+
+        public static void Init(
+        )
+        {
+            AddResourcePathToProcedurePath();
+            using (HDevProcedureCall call = _Init.Value.CreateCall())
+            {
+                call.Execute();
+            }
+        }
+
+
+        /****************************************************************************
+        * ResourcePath
+        *****************************************************************************
+        * Use ResourcePath in your application to specify the location of the 
+        * HDevelop script or procedure library.
+        *****************************************************************************/
+        public static string ResourcePath
+        {
+            get
+            {
+                return _resource_path;
+            }
+            set
+            {
+                lock (_procedure_path_lock)
+                {
+                    _procedure_path_initialized = false;
+                }
+                _resource_path = value;
+            }
+        }
+
+        #region Implementation details
+
+        /* Implementation details of the wrapper class.
+         * You do not have to use these functions ever.
+         */
+
+        private static bool _procedure_path_initialized = false;
+        private static object _procedure_path_lock = new object();
+
+        private static string _resource_path = "./res_HalconSourceCode";
+
+        private static Lazy<HDevProgram> _Program
+                = new Lazy<HDevProgram>(() => new HDevProgram(Path.Combine(HalconSourceCode.ResourcePath, "print.hdev")));
+        private static Lazy<HDevProcedure> _BrokenPieceCheck
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "BrokenPieceCheck"));
+        private static Lazy<HDevProcedure> _CalRotateCenter
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "CalRotateCenter"));
+        private static Lazy<HDevProcedure> _GetCalibMark
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "GetCalibMark"));
+        private static Lazy<HDevProcedure> _GetNineRotateMark
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "GetNineRotateMark"));
+        private static Lazy<HDevProcedure> _GetPrintMark
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "GetPrintMark"));
+        private static Lazy<HDevProcedure> _GetProductMark
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "GetProductMark"));
+        private static Lazy<HDevProcedure> _Init
+                = new Lazy<HDevProcedure>(() => new HDevProcedure(_Program.Value, "Init"));
+
+        private static HTuple GetParameterHTuple(HDevProcedureCall call, string name)
+        {
+            return call.GetOutputCtrlParamTuple(name);
+        }
+
+        private static HObject GetParameterHObject(HDevProcedureCall call, string name)
+        {
+            return call.GetOutputIconicParamObject(name);
+        }
+
+        private static HTupleVector GetParameterHTupleVector(HDevProcedureCall call, string name)
+        {
+            return call.GetOutputCtrlParamVector(name);
+        }
+
+        private static HObjectVector GetParameterHObjectVector(HDevProcedureCall call, string name)
+        {
+            return call.GetOutputIconicParamVector(name);
+        }
+
+        private static void SetParameter(HDevProcedureCall call, string name, HTuple tuple)
+        {
+            call.SetInputCtrlParamTuple(name, tuple);
+        }
+
+        private static void SetParameter(HDevProcedureCall call, string name, HObject obj)
+        {
+            call.SetInputIconicParamObject(name, obj);
+        }
+
+        private static void SetParameter(HDevProcedureCall call, string name, HTupleVector vector)
+        {
+            call.SetInputCtrlParamVector(name, vector);
+        }
+
+        private static void SetParameter(HDevProcedureCall call, string name, HObjectVector vector)
+        {
+            call.SetInputIconicParamVector(name, vector);
+        }
+
+        private static void AddResourcePathToProcedurePath()
+        {
+            lock (_procedure_path_lock)
+            {
+                if (!_procedure_path_initialized)
+                {
+                    new HDevEngine().AddProcedurePath(ResourcePath);
+                    _procedure_path_initialized = true;
+                }
+            }
+        }
+
+        #endregion
+
     }
-
-#endregion
-
-}
 }

@@ -5,6 +5,9 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:IModule.FDLPT.View.Ribbon"
     xmlns:vm="clr-namespace:IModule.FDLPT.ViewModel.Ribbon"
+    xmlns:cvtr="clr-namespace:IModule.FDLPT.Converter"
+    xmlns:com="clr-namespace:IModule.FDLPT.Common"
+    xmlns:control="clr-namespace:IModule.FDLPT.Control"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Margin="5"
     d:DesignHeight="50"
@@ -13,7 +16,7 @@
     mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
 
-        <GroupBox
+        <!--<GroupBox
             Height="60"
             Margin="0,0,10,0"
             HorizontalAlignment="Center"
@@ -45,13 +48,31 @@
                 FontWeight="Bold"
                 Foreground="White"
                 Text="2025年2月26日15点48分" />
-        </GroupBox>
+        </GroupBox>-->
+        <control:PopupButton ButtonText="工具箱" Style="{StaticResource ButtonBaseStyle}" Width="60" Height="60" Margin="10" IsEnabled="{Binding IsCanRun}">
+            <control:PopupButton.PopupContent>
+                <UniformGrid Width="500" Height="300" Columns="3" Background="LightGray">
+                    <Button Content="运行目录" Command="{Binding OpenBaseDirectoryCommand}"/>
+                    <Button Content="视觉调试模式" Background="{Binding IsDebug, Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" Command="{Binding SwitchDebugCommand}"/>
+                    <Button Content="视觉文件重载" Command="{Binding ReloadCommand}"/>
+                    <Button Content="手动触发拍照" Command="{Binding ProcessTestCommand}"/>
+                    <Button Content="界面测试" Command="{Binding ViewTestCommand}"/>
+                    <Button Content="标定测试" Command="{Binding TakeImageTestCommand}"/>
+                    <Button Content="Mark相机视频模式" Command="{Binding MarkCamVedioModeCommand}" Background="{Binding IsVedioMode, Converter={x:Static cvtr:Bool2ColorConverter.Instance}}"/>
+                    <Button Content="测试" Command="{Binding TestCommand}" Height="30" Width="80"/>
+                    <Button Content="测试1" Height="30" Width="80"/>
+                    <Button Content="测试2" Height="30" Width="80"/>
+                    <Button Content="测试3" Height="30" Width="80"/>
+                </UniformGrid>
+            </control:PopupButton.PopupContent>
+        </control:PopupButton>
         <Button
             Width="60"
             Height="60"
             Margin="0,0,10,0"
             Command="{Binding StartCommand}"
             Content="启动"
+            IsEnabled="{Binding IsCanRun}"
             Style="{StaticResource ButtonSuccess}" />
         <Button
             Width="60"
@@ -59,12 +80,14 @@
             Margin="0,0,10,0"
             Command="{Binding PauseCommand}"
             Content="暂停"
+            IsEnabled="{Binding IsCanPause}"
             Style="{StaticResource ButtonWarning}" />
         <Button
             Width="60"
             Height="60"
-            Content="停止"
             Command="{Binding StopCommand}"
+            Content="停止"
+            IsEnabled="{Binding IsCanStop}"
             Style="{StaticResource ButtonDanger}" />
     </StackPanel>
 </UserControl>

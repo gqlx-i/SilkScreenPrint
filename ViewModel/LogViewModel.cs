@@ -1,5 +1,6 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -19,7 +20,7 @@ namespace IModule.FDLPT.ViewModel
 
         partial void OnPageIndexChanged(int value)
         {
-            List<LogInfo> temp = ReadHistoryFromDB();
+            List<LogInfo> temp = ReadHistoryFromDB(SelectedType);
             HistoryLogs = new ObservableCollection<LogInfo>(temp);
         }
 
@@ -55,42 +56,51 @@ namespace IModule.FDLPT.ViewModel
 
         private List<LogInfo> ReadHistoryFromDB(ELogType type = ELogType.All)
         {
+            var list = SqlSugarHelper.DB.Queryable<LogInfo>().OrderBy(o => o.CreateTime, OrderByType.Desc);
             return (type == ELogType.All) ?
-                SqlSugarHelper.DB.Queryable<LogInfo>().ToOffsetPage(PageIndex, _pageSize) :
-                SqlSugarHelper.DB.Queryable<LogInfo>().Where(o => o.Type == SelectedType).ToList();
+                list.ToOffsetPage(PageIndex, _pageSize):
+                list.Where(o => o.Type == SelectedType).ToOffsetPage(PageIndex, _pageSize);
         }
 
         [RelayCommand]
         public void QuaryAlarmByTimeSpan()
         {
-            var list = ReadHistoryFromDB(SelectedType);
+            var list = SqlSugarHelper.DB.Queryable<LogInfo>().OrderBy(o => o.CreateTime, OrderByType.Desc);
+            if (SelectedType != ELogType.All)
+            {
+                list = list.Where(o => o.Type == SelectedType);
+            }
             bool p1 = StartDateTime.ToString() != null;
             bool p2 = EndDateTime.ToString() != null;
 
+            List<LogInfo> temp = [];
             if (!p1 && p2)
             {
-                list = list.Where((o) => o.CreateTime < EndDateTime).ToList();
+                temp = list.Where((o) => o.CreateTime < EndDateTime).ToOffsetPage(PageIndex, _pageSize);
             }
             else if (p1 && !p2)
             {
-                list = list.Where((o) => o.CreateTime > StartDateTime).ToList();
+                temp = list.Where((o) => o.CreateTime > StartDateTime).ToOffsetPage(PageIndex, _pageSize);
             }
             else if (p1 && p2)
             {
-                list = list.Where((o) => o.CreateTime > StartDateTime && o.CreateTime < EndDateTime).ToList();
+                temp = list.Where((o) => o.CreateTime > StartDateTime && o.CreateTime < EndDateTime).ToOffsetPage(PageIndex, _pageSize);
             }
-            HistoryLogs = new ObservableCollection<LogInfo>(list);
+            HistoryLogs = new ObservableCollection<LogInfo>(temp);
         }
         [RelayCommand]
         public void QuaryAlarmByKey()
         {
-            var list = ReadHistoryFromDB(SelectedType);
-
+            var list = SqlSugarHelper.DB.Queryable<LogInfo>().OrderBy(o => o.CreateTime, OrderByType.Desc);
+            if (SelectedType != ELogType.All)
+            {
+                list = list.Where(o => o.Type == SelectedType);
+            }
             if (QueryKey != null)
             {
-                list = list.Where((o) => o.Info.Contains(QueryKey)).ToList();
+                var temp = list.Where((o) => o.Info.Contains(QueryKey)).ToOffsetPage(PageIndex, _pageSize);
+                HistoryLogs = new ObservableCollection<LogInfo>(temp);
             }
-            HistoryLogs = new ObservableCollection<LogInfo>(list);
         }
 
         [RelayCommand]

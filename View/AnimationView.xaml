@@ -59,25 +59,25 @@
                     </TransformGroup>
                 </ani:Table.RenderTransform>
             </ani:Table>
-            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[1].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[1].Pos}" InfoL="{Binding TableProductInfo[1].ProductLeft}" InfoR="{Binding TableProductInfo[1].ProductRight}">
-                <ani:Table.RenderTransform>
-                    <TranslateTransform Y="20"/>
-                </ani:Table.RenderTransform>
-            </ani:Table>
-            <ani:Table Grid.Row="2" Grid.Column="0" Pos="{Binding TableProductInfo[2].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[2].Pos}" InfoL="{Binding TableProductInfo[2].ProductLeft}" InfoR="{Binding TableProductInfo[2].ProductRight}">
-                <ani:Table.RenderTransform>
-                    <TransformGroup>
-                        <RotateTransform Angle="-90" CenterX="0" CenterY="48"/>
-                        <TranslateTransform X="18"/>
-                    </TransformGroup>
-                </ani:Table.RenderTransform>
-            </ani:Table>
-            <ani:Table Grid.Row="2" Grid.Column="1" Pos="{Binding TableProductInfo[3].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[3].Pos}" InfoL="{Binding TableProductInfo[3].ProductLeft}" InfoR="{Binding TableProductInfo[3].ProductRight}">
+            <ani:Table Grid.Row="2" Grid.Column="1" Pos="{Binding TableProductInfo[1].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[1].Pos}" InfoL="{Binding TableProductInfo[1].ProductLeft}" InfoR="{Binding TableProductInfo[1].ProductRight}">
                 <ani:Table.RenderTransform>
                     <TransformGroup>
                         <RotateTransform Angle="180" CenterX="50" CenterY="50"/>
                         <TranslateTransform Y="80"/>
                     </TransformGroup>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+            <ani:Table Grid.Row="1" Grid.Column="0" Pos="{Binding TableProductInfo[2].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[2].Pos}" InfoL="{Binding TableProductInfo[2].ProductLeft}" InfoR="{Binding TableProductInfo[2].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <TransformGroup>
+                        <RotateTransform Angle="-90" CenterX="0" CenterY="48"/>
+                        <TranslateTransform X="18" Y="100"/>
+                    </TransformGroup>
+                </ani:Table.RenderTransform>
+            </ani:Table>
+            <ani:Table Grid.Row="0" Grid.Column="1" Pos="{Binding TableProductInfo[3].Pos}" Command="{Binding TableClickCommand}" CommandParameter="{Binding TableProductInfo[3].Pos}" InfoL="{Binding TableProductInfo[3].ProductLeft}" InfoR="{Binding TableProductInfo[3].ProductRight}">
+                <ani:Table.RenderTransform>
+                    <TranslateTransform Y="20"/>
                 </ani:Table.RenderTransform>
             </ani:Table>
             <Grid.RenderTransform>

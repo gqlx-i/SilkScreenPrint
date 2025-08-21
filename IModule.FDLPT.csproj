@@ -1,0 +1,150 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+	  <BaseOutputPath>..\MasterPublish</BaseOutputPath>
+    <Platforms>x64</Platforms>
+	<RestorePackagesPath>..\packages</RestorePackagesPath>
+    <AssemblyVersion>2.0.0.1</AssemblyVersion>
+    <FileVersion>1.0.0.1</FileVersion>
+	  <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	  <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+	  <OutputPath>$(BaseOutputPath)\$(Configuration)\$(RuntimeIdentifier)\$(TargetFramework.ToLowerInvariant())\</OutputPath>
+	  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+	<ItemGroup>
+		<Page Update="Properties\DesignTimeResources.xaml">
+			<Generator>MSBuild:Compile</Generator>
+			<SubType>Designer</SubType>
+			<ContainsDesignTimeResources>true</ContainsDesignTimeResources>
+		</Page>
+	</ItemGroup>
+
+	<ItemGroup>
+    <Compile Remove="bin\**" />
+    <EmbeddedResource Remove="bin\**" />
+    <None Remove="bin\**" />
+    <Page Remove="bin\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Camera\DaHuaCamera.cs" />
+    <Compile Remove="DBModel\AxisPosition.cs" />
+    <Compile Remove="PLC\CIPCompolet.cs" />
+    <Compile Remove="PLC\EIP.cs" />
+    <Compile Remove="PLC\OPC.cs" />
+    <Compile Remove="ViewModel\ModifyAxisPositionViewModel.cs" />
+    <Compile Remove="View\ModifyAxisPositionView.xaml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\Image\Adjusting.png" />
+    <None Remove="Resources\Image\BreakProduct.png" />
+    <None Remove="Resources\Image\CameraCali.png" />
+    <None Remove="Resources\Image\Change.png" />
+    <None Remove="Resources\Image\Clear.png" />
+    <None Remove="Resources\Image\IO.png" />
+    <None Remove="Resources\Image\logger.png" />
+    <None Remove="Resources\Image\MeasureHeight.png" />
+    <None Remove="Resources\Image\Motor.png" />
+    <None Remove="Resources\Image\Move.png" />
+    <None Remove="Resources\Image\MoveTime.png" />
+    <None Remove="Resources\Image\Nife.png" />
+    <None Remove="Resources\Image\PrintParam.png" />
+    <None Remove="Resources\Image\ReelingPaper.png" />
+    <None Remove="Resources\Image\Refuse.png" />
+    <None Remove="Resources\Image\Reset.png" />
+    <None Remove="Resources\Image\Roll_CW.png" />
+    <None Remove="Resources\Image\SendParam.png" />
+    <None Remove="Resources\Image\Statis.PNG" />
+    <None Remove="Resources\Image\Weight.png" />
+    <None Remove="Resources\Image\Zero.png" />
+    <None Remove="Resources\Image\调试.gif" />
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="HandyControl" Version="3.5.1" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc5.4" />
+    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.2" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua" Version="1.5.375.457" />
+    <PackageReference Include="SqlSugarCoreNoDrive" Version="5.1.4.188" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.4" />
+    <PackageReference Include="System.IO.Ports" Version="9.0.7" />
+    <PackageReference Include="System.Reactive" Version="6.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Assets\Fonts\" />
+    <Folder Include="Assets\Images\" />
+    <Folder Include="Camera\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnet">
+      <HintPath>..\Libs\halcondotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="hdevenginedotnet">
+      <HintPath>..\Libs\hdevenginedotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.Core">
+      <HintPath>..\Libs\Master.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.Core.Camera">
+      <HintPath>..\Libs\DahuaCameraLibs\Master.Core.Camera.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.Core.Camera.Dahua">
+      <HintPath>..\Libs\DahuaCameraLibs\Master.Core.Camera.Dahua.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.Core.Module">
+      <HintPath>..\Libs\Master.Core.Module.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.ProtocolHub">
+      <HintPath>..\Libs\Master.ProtocolHub.dll</HintPath>
+    </Reference>
+    <Reference Include="Master.UI.WPF.Controls">
+      <HintPath>..\Libs\Master.UI.WPF.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="MVSDK_Net">
+      <HintPath>..\Libs\DahuaCameraLibs\MVSDK_Net.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Image\Nife.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Assets\Langs\Lang.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Lang.resx</DependentUpon>
+    </Compile>
+    <Compile Update="View\QuickAccessToolBar\QuickAccessToolBarView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="View\Ribbon\RibbonView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Assets\Langs\Lang.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Lang.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="View\ModifyAxisPositionView.xaml" />
+  </ItemGroup>
+
+</Project>

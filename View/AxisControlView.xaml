@@ -72,7 +72,7 @@
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="位置" Binding="{Binding CurrentPosition, StringFormat=F3}" Width="2*"/>
                     <DataGridTextColumn Header="速度" Binding="{Binding CurrentSpeed, StringFormat=F3}" Width="2*"/>
-                    <DataGridTemplateColumn Header="正限" Width="2*">
+                    <!--<DataGridTemplateColumn Header="正限" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsPositiveLimit, Converter={x:Static converter:Bool2ColorConverter.Instance}}">
@@ -93,7 +93,7 @@
                                 </Ellipse>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
+                    </DataGridTemplateColumn>-->
                 </DataGrid.Columns>
             </DataGrid>
         </GroupBox>
@@ -121,9 +121,9 @@
                     <Button Content="复位" 
                         Command="{Binding ResetCommand}"
                         Width="80" Height="30" Margin="5"/>    
-                    <Button Content="停止" 
+                    <!--<Button Content="停止" 
                         Command="{Binding StopCommand}"
-                        Width="80" Height="30" Margin="5"/>
+                        Width="80" Height="30" Margin="5"/>-->
                 </UniformGrid>
             </GroupBox>
 
@@ -151,6 +151,7 @@
                             <TextBlock Text="到位补偿:" VerticalAlignment="Center"/>
                             <hc:NumericUpDown Value="{Binding Compensation}" Width="80" Margin="5,0"/>
                         </StackPanel>
+                        <Button Content="设置" Command="{Binding DataContext.SetAxisParamCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" Width="100" Height="30" Margin="5"/>
                     </UniformGrid>
 
                     <!-- 运动按钮 -->
@@ -163,56 +164,44 @@
                 </Grid>
             </GroupBox>
 
-            <!-- 点位列表 -->
-            <GroupBox DataContext="{Binding SelectedAxis}" Header="{Binding AxisName}" HeaderStringFormat="{}{0}点位" Grid.Row="2" Style="{StaticResource GroupBoxTab}" Background="White">
-                <Grid Margin="5">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <DataGrid ItemsSource="{Binding AxisPositions}" 
-                          Background="White"
-                          AutoGenerateColumns="False"
-                          SelectedItem="{Binding SelectedAxisPosition}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="*"/>
-                            <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*"/>
-                            <!--<DataGridTextColumn Header="位置" Binding="{Binding Position}" Width="*"/>-->
-                            <!--<DataGridTextColumn Header="速度" Binding="{Binding Velocity}" Width="*"/>-->
-                            <!--<DataGridTextColumn Header="到位误差" Binding="{Binding Tolerance}" Width="*"/>-->
-                            <DataGridTemplateColumn Header="是否在位" Width="*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding IsInPosition, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Width="Auto">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Content="移动" 
-                                            Command="{Binding DataContext.MoveToPositionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding Name}"
-                                            Width="60"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <!--<Button Content="修改" 
-                            Command="{Binding DataContext.ModifyPositionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            Width="60" Margin="5"/>
-                        <Button Content="添加" 
-                            Command="{Binding DataContext.AddPositionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            Width="60" Margin="5"/>
-                        <Button Content="删除" 
-                            Command="{Binding DataContext.DeletePositionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            Width="60" Margin="5"/>-->
-                    </StackPanel>
-                </Grid>
+            <!-- 状态信息 -->
+            <GroupBox DataContext="{Binding SelectedAxis}" Header="{Binding AxisName}" HeaderStringFormat="{}{0}状态信息" Grid.Row="2" Style="{StaticResource GroupBoxTab}" Background="White">
+                <UniformGrid Columns="4">
+                    <TextBlock Text="MainPower:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding MainPower, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Ready:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding IsReady, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="PositiveLimitInput:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding IsPositiveLimit, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="NegativeLimitInput:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding IsNegativeLimit, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Discrete:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Discrete, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Continuous:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Continuous, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Synchronized:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Synchronized, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Coordinated:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Coordinated, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Homing:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Homing, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Stopping:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Stopping, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="CSP:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding CSP, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="CSV:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding CSV, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="CST:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding CST, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="Error:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Ellipse HorizontalAlignment="Center" Width="16" Height="16" Fill="{Binding Error, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                    <TextBlock Text="CmdPos:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding CmdPos}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Text="ActTrq:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding ActTrq}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Text="ErrorID:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding ErrorID}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </UniformGrid>
             </GroupBox>
         </Grid>
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Orientation="Horizontal">

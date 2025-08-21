@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace IModule.FDLPT.Model
 {
-    public class ParamBase: ObservableObjectWithLog
+    public class ParamBase: ObservableObject
     {
         /// <summary>
         /// 产品ID

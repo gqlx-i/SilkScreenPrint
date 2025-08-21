@@ -35,7 +35,6 @@
                     <TextBox IsReadOnly="True" Text="{Binding Info}" FontSize="20" Foreground="{Binding IsSuccess, Converter={x:Static cvtr:Bool2ColorConverter.Instance}}" Margin="3"/>
                 </GroupBox>
                 <UniformGrid Grid.Row="1" Rows="1">
-                    <CheckBox Height="40" Width="100" IsChecked="{Binding IsSave}" Content="启用保存"/>
                     <ComboBox Height="40" Width="100" Style="{StaticResource ComboBoxExtend}" ha:InfoElement.Title="台面:" ha:InfoElement.TitlePlacement="Left" ha:InfoElement.VerticalAlignment="Center" ItemsSource="{x:Static com:EnumExtensions.TableIdList}" SelectedItem="{Binding SelectedTableId}"/>
                 </UniformGrid>
                 <UniformGrid Grid.Row="2" Rows="1">

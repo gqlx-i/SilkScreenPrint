@@ -4,6 +4,7 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.Vision;
 using Master.Core;
+using Master.Core.Camera;
 using Master.Core.Module;
 using Microsoft.Extensions.Logging;
 using System.DirectoryServices.ActiveDirectory;
@@ -52,7 +53,6 @@ namespace IModule.FDLPT.ViewModel.Page
                 {
                     if (value)
                     {
-                        _service.Cameras[SelectedCameraParmID].SetTriggerMode(Master.Core.Camera.TriggerMode.Off);
                         if (SetVideoMode())
                         {
                             SetProperty(ref isVideMode, value);
@@ -61,14 +61,8 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
                     else
                     {
-
-                        _service.Cameras[SelectedCameraParmID].SetTriggerMode();
-                        _service.Cameras[SelectedCameraParmID].SetTriggerSource();
-
-                        _service.Cameras[SelectedCameraParmID].SetExposure((float)_service.CameraParamList[SelectedCameraParmID].ExposureDefault);
                         SetProperty(ref isVideMode, value);
                         CanSelectCamera = !value;
-
                     }
 
                     AcquisitionImageCommand?.NotifyCanExecuteChanged();
@@ -93,6 +87,14 @@ namespace IModule.FDLPT.ViewModel.Page
             IPlatformService.Default.OnLogionChanged -= OnLogionChanged;
             IPlatformService.Default.OnLogionChanged += OnLogionChanged;
             ExposureValueList = _service.CameraParamList[SelectedCameraParmID].ExposureList.Select(i => new ValueBox<double>(i)).ToList();
+            IPlatformService.Default.ModuleActionsRegister(2, OnModuleSwitched, null, null);
+        }
+        public async void OnModuleSwitched(bool isSwitch)
+        {
+            if (!isSwitch)
+            {
+                IsVideMode = false;
+            }
         }
 
         partial void OnIsShowCorssLineChanged(bool? value)
@@ -187,11 +189,11 @@ namespace IModule.FDLPT.ViewModel.Page
         {
             if (selctedExposureIndex >= 0 && selctedExposureIndex < ExposureValueList.Count + 1)
             {
-                var exposureCurrent = -1d;
-                var op1 = _service.Cameras![SelectedCameraParmID].GetParameter("ExposureTime");
+                var exposureCurrent = -1f;
+                var op1 = _service.Cameras![SelectedCameraParmID].GetParameter<float>("ExposureTime");
                 if (op1.IsSuccess)
                 {
-                    exposureCurrent = (double)op1.Content;
+                    exposureCurrent = op1.Content;
                 }
                 //默认曝光值
                 var exposure = _service.CameraParamList[SelectedCameraParmID].ExposureDefault;
@@ -215,9 +217,8 @@ namespace IModule.FDLPT.ViewModel.Page
                 }
                 if (exposureCurrent > -1)
                 {
-                    _service.Cameras![SelectedCameraParmID].SetExposure((float)exposureCurrent);//复原曝光值
+                    _service.Cameras![SelectedCameraParmID].SetExposure(exposureCurrent);//复原曝光值
                 }
-
             }
 
 
@@ -235,6 +236,7 @@ namespace IModule.FDLPT.ViewModel.Page
                 }
                 img = _hWindow.GetWindowBackgroundImage();
                 img.WriteImage("bmp", 0, _service.SystemConfig.ImagePath.Build("/", cameraParamList[SelectedCameraParmID].Name, "_", DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss_fff")));
+                IPlatformService.Default.ShowAlertMessage("图像保存成功", AlertMessageType.Success);
             }
             catch
             {
@@ -317,6 +319,12 @@ namespace IModule.FDLPT.ViewModel.Page
             //开始采集图像
             Task.Run(() =>
             {
+                var exposureCurrent = -1f;
+                var op1 = _service.Cameras![SelectedCameraParmID].GetParameter<float>("ExposureTime");
+                if (op1.IsSuccess)
+                {
+                    exposureCurrent = op1.Content;
+                }
                 while (true)
                 {
                     if (!isVideMode)
@@ -348,6 +356,10 @@ namespace IModule.FDLPT.ViewModel.Page
                     }
 
                 }
+                if (exposureCurrent > -1)
+                {
+                    _service.Cameras![SelectedCameraParmID].SetExposure(exposureCurrent);//复原曝光值
+                }
             });
             return true;
             //}
@@ -366,7 +378,7 @@ namespace IModule.FDLPT.ViewModel.Page
             _hWindow?.AttachBackgroundToWindow(image);
             if (_isfirst)
             {
-                _hWindow?.SetPart(0, 0, -1, -1);
+                _hWindow?.SetPart(0, 0, -2, -2);
                 _isfirst = false;
             }
             image.Dispose();

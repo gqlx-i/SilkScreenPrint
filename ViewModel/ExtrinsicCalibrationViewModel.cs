@@ -54,6 +54,7 @@ namespace IModule.FDLPT.ViewModel
                 _service.CameraCalibrationData.CamToTableCalibration.Add(value, CurrentTableData);
             }
             OnSelectedCameraIdChanged(SelectedCameraId);
+            UpdateStatus();
         }
 
         partial void OnSelectedCameraIdChanged(CameraId value)
@@ -70,9 +71,13 @@ namespace IModule.FDLPT.ViewModel
         [ObservableProperty]
         private IntrinsicData _currentIntrinsicData;
         [ObservableProperty]
-        private CameraId _selectedCameraId = CameraId.Camera1;
+        private CameraId _selectedCameraId = CameraId.Mark1;
         [ObservableProperty]
         private double[] _error;
+        [ObservableProperty]
+        private bool _isVacuumOn;
+        [ObservableProperty]
+        private bool _isLightOn;
         #endregion
 
         public HWindow HWindow { get; set; }
@@ -93,46 +98,39 @@ namespace IModule.FDLPT.ViewModel
         public void InitWorldPoint()
         {
             CommonInfo.WorldPoint = new Dictionary<CameraId, List<HPointXY>>();
-            CommonInfo.WorldPoint[CameraId.Camera1] = new List<HPointXY>();
-            CommonInfo.WorldPoint[CameraId.Camera3] = new List<HPointXY>();
-            CommonInfo.WorldPoint[CameraId.Camera5] = new List<HPointXY>();
-            CommonInfo.WorldPoint[CameraId.Camera7] = new List<HPointXY>();
-            CommonInfo.WorldPoint[CameraId.Camera9] = new List<HPointXY>();
-            CommonInfo.WorldPoint[CameraId.Camera4] = new List<HPointXY>();
-            GenerateWorldPoint(CameraId.Camera1, -30.75, -64.75);
-            GenerateWorldPoint(CameraId.Camera3, -30.75, 64.75);
-            GenerateWorldPoint(CameraId.Camera7, 30.75, -64.75);
-            GenerateWorldPoint(CameraId.Camera9, 30.75, 64.75);
+            CommonInfo.WorldPoint[CameraId.Mark1] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Mark2] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Check] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Mark3] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Mark4] = new List<HPointXY>();
+            CommonInfo.WorldPoint[CameraId.Bottom] = new List<HPointXY>();
+            //Mark相机
+            GenerateWorldPoint(CameraId.Mark1, 40, 70);
+            GenerateWorldPoint(CameraId.Mark2, 40, -70);
+            GenerateWorldPoint(CameraId.Mark3, -40, 70);
+            GenerateWorldPoint(CameraId.Mark4, -40, -70);
 
             //轮廓相机
-            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera1]);
-            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera3]);
-            GenerateWorldPoint(CameraId.Camera5, 0, 0);
-            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera7]);
-            CommonInfo.WorldPoint[CameraId.Camera5].AddRange(CommonInfo.WorldPoint[CameraId.Camera9]);
+            GenerateWorldPoint(CameraId.Check, 0, 0, 49, 79);
 
             //下相机
-            GenerateWorldPoint(CameraId.Camera4, -149.1, -117.8, 3, reverse:true);
+            GenerateWorldPoint(CameraId.Bottom, 145.1, 111.8);
             //Debug.WriteLine("!!!!!!!!!!!");
             //foreach (var item in CommonInfo.WorldPoint.Values)
             //{
             //    item.ForEach((o) => Debug.WriteLine($"{o.X},{o.Y}"));
             //}
         }
-        public void GenerateWorldPoint(CameraId id, double centerX, double centerY, int length = 5, double xInterval = 5, double yInterval = 5, bool reverse = false)
+        public void GenerateWorldPoint(CameraId id, double centerX, double centerY, int xLength = 9, int yLength = 9, double xInterval = 2, double yInterval = 2)
         {
-            //if (direction == ETapeDirection.LeftInRightOut)
-            //{
-            //    startX = Math.Abs(startX) - (length - 1) * xInterval;// 反向后需要找到左上角的点
-            //}
-            int sign = reverse ? -1 : 1;
-
-            int div = (length - 1) / 2;
-            for (int row = -div; row <= div; row++)
+            int xDiv = (xLength - 1) / 2;
+            int yDiv = (yLength - 1) / 2;
+            for (int row = -xDiv; row <= xDiv; row++)
             {
-                for (int column = -div; column <= div; column++)
+                for (int column = -yDiv; column <= yDiv; column++)
                 {
-                    CommonInfo.WorldPoint[id].Add(new HPointXY((centerX - column * xInterval * sign) / 1000.0, (centerY + row * yInterval) / 1000.0));
+                    //加减与标定方向有关
+                    CommonInfo.WorldPoint[id].Add(new HPointXY((centerX - row * xInterval), (centerY - column * yInterval)));
                 }
             }
         }
@@ -146,37 +144,69 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var op = await motion.SetTableVacuumAsync(SelectedTableId, true);
+                var op = await motion.SetTableVacuumAsync(SelectedTableId, CommonInfo.ProcessSide);
                 if (!op.IsSuccess)
                 {
-                    MessageBox.Show($"吸真空失败: {op.Message}");
+                    MessageBox.Show($"真空切换失败: {op.Message}");
                     return;
                 }
-                MessageBox.Show($"吸真空成功");
+                IsVacuumOn = !IsVacuumOn;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"吸真空失败: {ex.Message}");
+                MessageBox.Show($"真空切换失败: {ex.Message}");
             }
         }
         /// <summary>
         /// 破真空
         /// </summary>
-        [RelayCommand]
-        public async Task CloseVacuum()
+        //[RelayCommand]
+        //public async Task CloseVacuum()
+        //{
+        //    try
+        //    {
+        //        var op = await motion.SetTableVacuumAsync(SelectedTableId, CommonInfo.ProcessSide);
+        //        if (!op.IsSuccess)
+        //        {
+        //            MessageBox.Show($"破真空失败\n: {op.Message}");
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MessageBox.Show($"破真空失败: {ex.Message}");
+        //    }
+        //}
+        /// <summary>
+        /// 更新真空状态
+        /// </summary>
+        public async void UpdateStatus()
         {
-            try
+            if (motion == null)
             {
-                var op = await motion.SetTableVacuumAsync(SelectedTableId, false);
-                if (!op.IsSuccess)
-                {
-                    MessageBox.Show($"破真空失败\n: {op.Message}");
-                }
-                MessageBox.Show($"破真空成功");
+                return;
             }
-            catch (Exception ex)
+            Task<OperateResult<bool>> task1 = motion.GetTableVacuumStatusAysnc(SelectedTableId, CommonInfo.ProcessSide);
+            Task<OperateResult<bool>> task2 = plc.ReadAsync<bool>(PLCLabel.GetLightStatusLabel(SelectedTableId));
+            await Task.WhenAll(task1, task2);
+            var vacuum_op = task1.Result;
+            if (!vacuum_op.IsSuccess)
             {
-                MessageBox.Show($"破真空失败: {ex.Message}");
+                MessageBox.Show("真空状态读取失败");
+                return;
+            }
+            else
+            {
+                IsVacuumOn = vacuum_op.Content;
+            }
+            var light_op = task2.Result;
+            if (!light_op.IsSuccess)
+            {
+                MessageBox.Show("光源状态读取失败");
+                return;
+            }
+            else
+            {
+                IsLightOn = light_op.Content;
             }
         }
         /// <summary>
@@ -196,6 +226,24 @@ namespace IModule.FDLPT.ViewModel
         }
 
         /// <summary>
+        /// 打开背光
+        /// </summary>
+        /// <returns></returns>
+        [RelayCommand]
+        public async Task OpenLight()
+        {
+            try
+            {
+                await motion.SetTableLightAsync(SelectedTableId);
+                IsLightOn = !IsLightOn;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"转台旋转失败: {ex}");
+            }
+        }
+
+        /// <summary>
         /// 开始采集数据
         /// </summary>
         /// <returns></returns>
@@ -205,17 +253,11 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 LogManager.GetInstance().Log(ELogType.Debug, $"开始采集");
-                if (SelectedCameraId == CameraId.Camera4)
-                {
-                    await motion.SwitchLightAsync(2);
-                }
-                else
-                {
-                    await motion.SwitchLightAsync(1);
-                }
 
                 try
                 {
+                    cts = new CancellationTokenSource();
+
                     // 检查是否取消
                     if (cts.Token.IsCancellationRequested)
                     {
@@ -236,9 +278,9 @@ namespace IModule.FDLPT.ViewModel
                     // 同时获取图像点和物理坐标
                     var pointsRC = CaptureImagePoint(SelectedCameraId);
                     var pointsXY = CommonInfo.WorldPoint[SelectedCameraId];
-                    if (pointsRC.Count != pointsXY.Count)
+                    if (pointsRC == null || pointsRC.Count != pointsXY.Count)
                     {
-                        IPlatformService.Default.ShowToastMessage("数据点数量不对");
+                        MessageBox.Show("数据点数量不对");
                         return;
                     }
 
@@ -264,8 +306,8 @@ namespace IModule.FDLPT.ViewModel
                             {
                                 cameraData.CalibrationPoints.Add(point);
                                 OnPropertyChanged(nameof(CurrentTableData));
-                                LogManager.GetInstance().Log(ELogType.Debug,
-                                    $"相机 {SelectedCameraId} 添加标定点 {point.Index} 成功");
+                                //LogManager.GetInstance().Log(ELogType.Debug,
+                                //    $"相机 {SelectedCameraId} 添加标定点 {point.Index} 成功");
                             }
                             catch (Exception ex)
                             {
@@ -285,20 +327,12 @@ namespace IModule.FDLPT.ViewModel
                 {
                     LogManager.GetInstance().Log(ELogType.Error,
                         $"相机 {SelectedCameraId} 采集失败: {ex.Message}\n{ex.StackTrace}");
-                    if (!cts.Token.IsCancellationRequested)
-                    {
-                        throw;
-                    }
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"采集数据失败: {ex.Message}");
                 LogManager.GetInstance().Log(ELogType.Error, $"采集数据失败: {ex.Message}\n{ex.StackTrace}");
-            }
-            finally
-            {
-                await motion.SwitchLightAsync(0);
             }
         }
 
@@ -325,7 +359,6 @@ namespace IModule.FDLPT.ViewModel
             {
                 // 创建新的CancellationTokenSource以供下次使用
                 cts.Dispose();
-                cts = new CancellationTokenSource();
             }
         }
 
@@ -364,8 +397,9 @@ namespace IModule.FDLPT.ViewModel
                     .ToArray();
 
                 // 计算位姿与误差
-                bool isTop = CameraId.Camera4 != SelectedCameraId;
-                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalculatePose(_service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId].HCamParam, worldXs, worldYs, pixelRows, pixelColumns, isTop, out HTuple error);
+                bool isTop = CameraId.Bottom != SelectedCameraId;
+                string method = SelectedCameraId == CameraId.Bottom || SelectedCameraId == CameraId.Check ? "planar_analytic" : "telecentric_planar";
+                var op = IPlatformService.Default.GetSingleton<VisionHelper>().CalculatePose(_service.CameraCalibrationData.IntrinsicDatas[SelectedCameraId].HCamParam, worldXs, worldYs, pixelRows, pixelColumns, isTop, method, out HTuple error);
                 if (!op.IsSuccess)
                 {
                     IPlatformService.Default.ShowToastMessage("计算位姿失败");
@@ -408,6 +442,7 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
+                HWindow.ClearWindow();
                 // 获取应用程序执行路径下的calibration文件夹
                 string calibrationPath = CommonInfo.CalibrationFileDirectory;
                 
@@ -428,6 +463,8 @@ namespace IModule.FDLPT.ViewModel
 
                 MessageBox.Show("数据保存成功！");
                 LogManager.GetInstance().Log(ELogType.Debug, $"保存标定数据到: {_calibrationFilePath}");
+
+                GC.Collect();
             }
             catch (Exception ex)
             {
@@ -533,8 +570,9 @@ namespace IModule.FDLPT.ViewModel
         {
             try
             {
-                var cam = _service.Cameras.FirstOrDefault(o => o.Name == SelectedCameraId.GetDescription());
-                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.BorderCalib];//外参标定曝光值
+                var camId = SelectedCameraId.ToString();
+                var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.BorderCalib];//九点标定曝光值
                 var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (op.IsSuccess)
                 {
@@ -542,7 +580,9 @@ namespace IModule.FDLPT.ViewModel
                     HWindow.AttachBackgroundToWindow(op.Content1);
                     if (IsSave)
                     {
-                        op.Content1.WriteImage("png", 0, $"Extri_Temp_{SelectedCameraId}");
+                        string path = Path.Combine(CommonInfo.CalibrationImageDirectory, $"ExtriImageTemp");
+                        Directory.CreateDirectory(path);
+                        op.Content1.WriteImage("bmp", 0, Path.Combine(path, DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")));
                     }
                     op.Content1.Dispose();
                 }
@@ -559,7 +599,7 @@ namespace IModule.FDLPT.ViewModel
         // 辅助方法：获取图像点坐标
         private List<HPointRC> CaptureImagePoint(CameraId cameraId)
         {
-            var camId = cameraId.GetDescription();
+            var camId = cameraId.ToString();
             HImage hImage;
             if (CommonInfo.Demo)
             {
@@ -568,26 +608,32 @@ namespace IModule.FDLPT.ViewModel
             else
             {
                 var cam = _service.Cameras.FirstOrDefault(o => o.Name == camId);
-                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.BorderCalib];//外参标定曝光值
+                var scale = SelectedTableId == TableId.D ? 1.5 : 1;
+                var exposure = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name).ExposureList[(int)EExposureType.BorderCalib] * scale;//外参标定曝光值
                 var op = cam.GetOneFrameWithExposure((float)exposure);
                 if (!op.IsSuccess)
                 {
-                    IPlatformService.Default.ShowToastMessage("取图失败");
+                    MessageBox.Show("取图失败");
                     return null;
                 }
                 if (IsSave)
                 {
-                    op.Content1.WriteImage("png", 0, $"Extri_{camId}");
+                    string path = Path.Combine(CommonInfo.CalibrationImageDirectory, $"ExtriImageSource", $"{SelectedTableId}", cameraId.GetDescription());
+                    Directory.CreateDirectory(path);
+                    op.Content1.WriteImage("bmp", 0, Path.Combine(path, DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")));
                 }
                 hImage = op.Content1;
             }
-            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(hImage, HWindow);
+            string type = cameraId == CameraId.Check ? "check" : cameraId == CameraId.Bottom ? "bottom" : "mark";
+            var res = IPlatformService.Default.GetSingleton<VisionHelper>().GetBorderMark(hImage, HWindow, type);
+            hImage.Dispose();
+            hImage = null;
             if (!res.IsSuccess)
             {
-                IPlatformService.Default.ShowToastMessage("获取Mark点失败");
+                MessageBox.Show("获取Mark点失败");
                 return null;
             }
-            HalconHelper.SaveImageAsync(HWindow, $"D:/TEST_IMAGES/{camId}/Extri_{DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")}");
+            HalconHelper.SaveImageAsync(HWindow, Path.Combine(CommonInfo.CalibrationImageDirectory, "ExtriImageHandled", $"{SelectedTableId}", cameraId.GetDescription(), DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss")));
             return res.Content;
         }
         #endregion

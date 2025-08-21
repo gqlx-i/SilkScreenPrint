@@ -1,51 +1,60 @@
-﻿using HarfBuzzSharp;
-using IModule.FDLPT.Common;
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.DBModel;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
-using Master.Core;
-using Master.Core.Module;
-using NPOI.XSSF.UserModel;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
-using NPOI.XSSF.UserModel;
-using System.Threading.Tasks;
-using NPOI.SS.Formula.Functions;
-using System.Data;
-using System.Windows;
 using IModule.FDLPT.ViewModel.Page;
-using IModule.FDLPT.Vision;
-using WindowsFormsApp3;
-using IModule.FDLPT.Tool;
-using System.Windows.Controls;
-using IModule.FDLPT.MotionControl;
-using Master.Core.Log;
-using IModule.FDLPT.Log;
-using LogManager = IModule.FDLPT.Log.LogManager;
-using IModule.FDLPT.DBModel;
+using Master.Core;
+using Master.Core.Extensions;
+using Master.Core.Module;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Timers;
+using Timer = System.Timers.Timer;
 
 namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
 {
     public partial class QuickAccessToolBarViewModel : ObservableRecipient
     {
         [ObservableProperty]
-        private bool _isDebug;
+        private float _xValue;
+        [ObservableProperty]
+        private float _yValue;
+        [ObservableProperty]
+        private float _tValue;
 
-        [RelayCommand]
-        public void OpenBaseDirectory()
+        private Timer _timer;
+        private IMotionController _motion;
+        public QuickAccessToolBarViewModel()
         {
-            // 方法1：使用 ProcessStartInfo 设置参数
-            ProcessStartInfo startInfo = new ProcessStartInfo
+            _motion = IPlatformService.Default.GetSingleton<IMotionController>();
+            _timer = new Timer();
+            _timer.Interval = CommonInfo.RefreshInterval * 5;
+            _timer.Elapsed += _timer_Elapsed;
+            _timer.Start();
+        }
+
+        private async void _timer_Elapsed(object? sender, ElapsedEventArgs e)
+        {
+            try
             {
-                FileName = "explorer.exe",
-                Arguments = AppDomain.CurrentDomain.BaseDirectory,
-                UseShellExecute = true
-            };
-            Process.Start(startInfo);
+                List<Task<OperateResult<float>>> tasks = [];
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.PrintX));
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.PrintY));
+                tasks.Add(_motion.GetCurrentPositionAsync((int)EAxisName.PrintT));
+
+                await Task.WhenAll(tasks);
+
+                XValue = tasks[0].Result.Content;
+                YValue = tasks[1].Result.Content;
+                TValue = tasks[2].Result.Content;
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetInstance().LogError("获取轴当前位置失败");
+            }
         }
 
         [RelayCommand]
@@ -65,36 +74,84 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
         {
             try
             {
-                //CameraCalibrationData data = IPlatformService.Default.GetSingleton<GlobalService>().CameraCalibrationData;
-                //double[] br = [0, 1, 2, 3];
-                //double[] bc = [0, 1, 2, 3];
-                //double[] cr = [0.1, 1.1, 2.1, 3.1];
-                //double[] cc = [0.1, 1.1, 2.1, 3.1];
-                //List<CameraId> ids = new List<CameraId>() { CameraId.Camera1, CameraId.Camera3, CameraId.Camera7, CameraId.Camera9, CameraId.Camera4 };
-                //HTupleVector pv = new HTupleVector(1);
-                //HTupleVector cv = new HTupleVector(1);
-                //int i = 0;
-                //foreach (var item in ids)
-                //{
-                //    var pose = data.CamToTableCalibration[TableId.A].CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == item).HPose;
-                //    pv[i].T = pose; 
-                //    var cam = data.IntrinsicDatas[item].HCamParam;
-                //    cv[i].T = cam;
-                //    i++;
-                //}
-                //var center = data.CamToRotateCalibration.CenterPoint;
-                //var hommat2D = data.CamToTableCalibration[TableId.A].HResult;
-                //var res = IPlatformService.Default.GetSingleton<VisionHelper>().CalOffsetAngle(br, bc, cr, cc, cv, pv, center, hommat2D);
-                //if (res.IsSuccess == false)
-                //{
-                //    MessageBox.Show(res.Message);
-                //}
-                //MessageBox.Show(res.Message);
+                HTuple x = new HTuple();
+                HTuple y = new HTuple();
+                //示教测试
+                var service = IPlatformService.Default.GetSingleton<GlobalService>();
+                
+                var cameraToAxisPose = service.CameraCalibrationData.CameraToAxisPose;
+                HOperatorSet.PoseToHomMat3d(cameraToAxisPose, out var cameraHaxis);
+                HOperatorSet.HomMat3dInvert(cameraHaxis, out var axisHcamera);
 
-                //HelperWindowModel.GetInstance().Show<TestView>("12", ECustomWindowSize.L);
-                //HelperWindowModel.GetInstance().Show<PLCDataInteractionView>();
+                foreach (var item in Enum.GetValues<TableId>())
+                {
+                    //var marks = service.CameraCalibrationData.TableBenchmarkTeachingData[item].BenchmarkTeachingDatas.Select(o => o.MultiCornerBorderMark).ToList();
+                    var cameraToCalibPose = service.CameraCalibrationData.CamToTableCalibration[item].CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == CameraId.Bottom).HPose;
 
-                var plc = IPlatformService.Default.GetSingleton<IPLCOperation, CIP>();
+                    HOperatorSet.PoseToHomMat3d(cameraToCalibPose, out var cameraHcalib);
+                    var wxB = service.CameraCalibrationData.TableBenchmarkTeachingData[item].BenchmarkTeachingDatas.Select(o => ((double)o.MultiCornerBorderMark.X) / 1000).ToArray();
+                    var wyB = service.CameraCalibrationData.TableBenchmarkTeachingData[item].BenchmarkTeachingDatas.Select(o => (double)o.MultiCornerBorderMark.Y / 1000).ToArray();
+                    HOperatorSet.AffineTransPoint3d(cameraHcalib, wxB, wyB, new HTuple(0.0, 0, 0, 0), out var qx, out var qy, out var qz);
+                    HOperatorSet.AffineTransPoint3d(axisHcamera, qx, qy, qz, out var qx1, out var qy1, out var qz1);
+                    var concat = qx1.TupleConcat(qy1, qz1)*1000;
+                    ;
+                    //HOperatorSet.AffineTransPoint2d(service.CameraCalibrationData.CamToTableCalibration[item].HResult, marks.Select(o => (double)o.X).ToArray(), marks.Select(o => (double)o.Y).ToArray(), out var qx, out var qy);
+                    //x.Append(qx);
+                    //y.Append(qy);
+
+                    //HOperatorSet.HomMat2dInvert(service.CameraCalibrationData.CamToTableCalibration[item].HResult, out var homMat2DInvert);
+                    //HOperatorSet.AffineTransPoint2d(homMat2DInvert, qx, qy, out var qxB, out var qyB);
+                    //var wxB = service.CameraCalibrationData.TableBenchmarkTeachingData[item].BenchmarkTeachingDatas.Select(o => (double)o.MultiCornerBorderMark.X).ToArray();
+                    //var wyB = service.CameraCalibrationData.TableBenchmarkTeachingData[item].BenchmarkTeachingDatas.Select(o => (double)o.MultiCornerBorderMark.Y).ToArray();
+                    //var diffx = new HTuple(wxB) - qxB;
+                    //var diffy = new HTuple(wyB) - qyB;
+                }
+
+                
+
+                //曝光测试
+                //foreach (var id in CommonInfo.TopCamIdGroup)
+                //{
+                //    try
+                //    {
+                //        var cam = _service.Cameras.FirstOrDefault(i => i.Name == id.ToString())
+                //               ?? throw new InvalidOperationException($"未找到相机 {id.ToString()}");
+                //        var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == cam.Name)
+                //            ?? throw new InvalidOperationException($"未找到相机参数 {cam.Name}");
+
+                //        var exposure = camParam.ExposureList[(int)EExposureType.Detect];
+                //        //cam.SetExposure(((float)exposure));
+                //        await Task.Delay(300);
+                //        Debug.WriteLine(cam.GetParameter<float>("ExposureTime").Content);
+                //    }
+                //    catch (Exception ex)
+                //    {
+                //        LogManager.GetInstance().LogError("相机曝光设置失败");
+                //    }
+                //}
+
+                //var plc = IPlatformService.Default.GetSingleton<IPLCOperation, CIP>();
+                //var motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
+                //var op = await motion.GetTableIdByWorkPosAsync(WorkPos.Pos1);
+                //Debug.WriteLine(op.IsSuccess + "\t" + op.Content.ToString());
+                //var win = IPlatformService.Default.GetSingleton<HomeViewModel>().HWindows[CameraId.Camera5];
+                //var image = win.DumpWindowImage();
+                //var cam = IPlatformService.Default.GetSingleton<GlobalService>().Cameras.FirstOrDefault(o => o.Name == CameraId.Camera5.GetDescription());
+                ////var image = new HImage("D:\\程序\\MasterPublish\\Debug\\net8.0-windows7.0\\Calibration\\BaseTeachImageSource\\D\\Check\\2025_07_16_19_03_10.bmp");
+                //var p = IPlatformService.Default.GetSingleton<ProcessController>().ProcessImageAsync(image, win, CameraId.Camera5);
+
+                //var param = IPlatformService.Default.GetSingleton<GlobalService>().CameraCalibrationData.CamToTableCalibration[TableId.D].CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == CameraId.Camera4).CalibrationPoints;
+
+                //param.se
+                //foreach (var item in param)
+                //{
+                //    item.PointXY = CommonInfo.WorldPoint[CameraId.Camera4].
+                //}
+                //外参保存
+                //var x = IPlatformService.Default.GetSingleton<GlobalService>().CameraCalibrationData.CamToTableCalibration[TableId.D].CameraExtrinsicDatas.FirstOrDefault(o => o.CameraId == CameraId.Bottom).HPose;
+                //HOperatorSet.WritePose(x, "D:\\hpc\\SilkScreenPrint\\text.pos");
+
+                //结构体读取测试
                 //test obj = new test()
                 //{
                 //    InDis = [1, 2, 3, 4],
@@ -113,7 +170,6 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 //    APaper = 29f
                 //};
 
-
                 //Stopwatch sw = Stopwatch.StartNew();
                 //var op = await plc.ReadStructAsync<test>("转台.台面参数");
                 //Debug.WriteLine(sw.ElapsedMilliseconds);
@@ -127,8 +183,30 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 //var op3 = await plc.WriteStructAsync<test>("转台.台面参数", obj);
                 //Debug.WriteLine(sw.ElapsedMilliseconds);
 
-                HelperWindowModel.GetInstance().Show<MachineTestView>();
+                //动画测试
+                //for (int i = 0; i < 20; i++)
+                //{
+                //    plc.Write(PLCLabel.GetTableLabel("进片位置", (TableId)(i % 4)), true);
+                //    plc.Write(PLCLabel.GetTableLabel("进片位置", (TableId)((i + 1) % 4)), false);
+                //    plc.Write(PLCLabel.GetTableLabel("进片位置", (TableId)((i + 2) % 4)), false);
+                //    plc.Write(PLCLabel.GetTableLabel("进片位置", (TableId)((i + 3) % 4)), false);
+                //    await Task.Delay(1000);
+                //}
 
+                //界面显示测试
+                //HelperWindowModel.GetInstance().Show<CalibCheckView>();
+
+                //报警读取测试
+                //Stopwatch sw = Stopwatch.StartNew();
+                //var a1 = await plc.ReadAsync<bool>("出片.报警.xBit", 64);
+                //sw.Stop();
+                //Debug.Write(sw.ElapsedMilliseconds + "\t" + a1.Content + "\n");
+                //sw.Restart();
+                //var a2 = await plc.ReadAsync<long>("出片.报警.lwWORD");
+                //sw.Stop();
+                //Debug.Write(sw.ElapsedMilliseconds + "\t" + a2.Content + "\n");
+
+                //图像旋转测试
                 //sw.Restart();
                 //Debug.WriteLine(op.IsFailure);
                 //Stopwatch sw = new Stopwatch();
@@ -137,35 +215,11 @@ namespace IModule.FDLPT.ViewModel.QuickAccessToolBar
                 //HOperatorSet.RotateImage(image, out HObject imageRotate, 90, "constant");
                 //image = new HImage(imageRotate);
                 //sw.Stop();
-                //HWindow window = IPlatformService.Default.GetSingleton<HomeViewModel>().HWindows[CameraId.Camera5];
+                //HWindow window = IPlatformService.Default.GetSingleton<HomeViewModel>().HWindows[CameraId.Check];
                 //window.AttachBackgroundToWindow(image);
                 //window.SetPart(0, 0, -2, -2);
                 //Debug.WriteLine(sw.ElapsedMilliseconds);
                 //HalconSourceCode.get_calib_mark(image, window, out HTuple x, out HTuple y);
-            }
-            catch (Exception ex)
-            {
-
-            }
-            //var x = ((EIP)IPlatformService.Default.GetSingleton<IPLCOperation>()).ReadStruct("application__GVL10__STTest");
-            //double[] y = ((LabelData<double[]>)x.Content[3]).Data;
-            //HelperWindowModel.GetInstance().Show<BenchmarkTeachingView>("ass", ECustomWindowSize.L);
-        }
-
-  
-
-        [RelayCommand]
-        public void SwitchDebug()
-        {
-            IsDebug = !IsDebug;
-            HDevEngineHelpers.SetDebugMode(IsDebug);
-        }
-        [RelayCommand]
-        public void Reload()
-        {
-            try
-            {
-                HDevEngineHelpers.ReloadHalconProceduresAndPrograms(typeof(HalconSourceCode));
             }
             catch (Exception ex)
             {

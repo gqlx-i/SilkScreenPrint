@@ -22,6 +22,8 @@ using IModule.FDLPT.Log;
 using IModule.FDLPT.DBModel;
 using System.Windows;
 using Master.ProtocolHub.Core;
+using Master.Core.Camera;
+using Newtonsoft.Json.Linq;
 
 namespace IModule.FDLPT.Common
 {
@@ -1420,11 +1422,18 @@ namespace IModule.FDLPT.Common
             return op.Content;
         }
         //检测操作结果
-        public static void Check(this OperateResult op, string message = "操作成功")
+        public static void Check(this OperateResult op, string message = "操作成功", bool isMessageBox = true)
         {
             if (!op.IsSuccess)
             {
-                IPlatformService.Default.ShowToastMessage(message + "操作失败\n" + op.Message);
+                if (isMessageBox)
+                {
+                    MessageBox.Show(message + "操作失败\n" + op.Message);
+                }
+                else
+                {
+                    IPlatformService.Default.ShowToastMessage(message + "操作失败\n" + op.Message);
+                }
                 return;
             }
             IPlatformService.Default.ShowToastMessage(message + "操作成功");
@@ -1528,6 +1537,124 @@ namespace IModule.FDLPT.Common
                 builder.Append(item ?? "");
             }
             return builder.ToString();
+        }
+
+        public static void SetTriggerSourceCorrect(this ICamera<HImage> obj, TriggerSource source)
+        {
+            obj.StopGrabbing();
+            obj.SetTriggerSource(source);
+            obj.StartGrabbing();
+        }
+
+        public static void SetTriggerSourceCorrect(this List<ICamera<HImage>> obj, TriggerSource source)
+        {
+            Parallel.ForEach(obj, item =>
+            {
+                item.SetTriggerSourceCorrect(source);
+            });
+        }
+
+        public static T WithTiming<T>(this Func<T> func, string name = null)
+        {
+            var sw = Stopwatch.StartNew();
+            T result = func();
+            sw.Stop();
+            Debug.WriteLine($"{name ?? func.Method.Name} 耗时: {sw.ElapsedMilliseconds}ms");
+            return result;
+        }
+
+        public static void WithTiming(this Action action, string name = null)
+        {
+            var sw = Stopwatch.StartNew();
+            action();
+            sw.Stop();
+            Debug.WriteLine($"{name ?? action.Method.Name} 耗时: {sw.ElapsedMilliseconds}ms");
+        }
+
+        public static OperateResult<T> GetParamter<T>(this ProductPrimaryParam obj, string name)
+        {
+            OperateResult<T> op = new OperateResult<T>();
+            op.IsSuccess = true;
+            try
+            {
+                var param = obj.ProductParams.FirstOrDefault(o => o.ParamName == name);
+                if (param == null)
+                {
+                    op.SetFailure("参数为空");
+                    return op;
+                }
+                else
+                {
+                    string strVal = Encoding.Unicode.GetString(param.ParamValue);
+                    if (typeof(T) == typeof(string))
+                    {
+                        op.Content = (T)(object)strVal;
+                    }
+                    else if (typeof(T) == typeof(int))
+                    {
+                        if (int.TryParse(strVal, out int val))
+                        {
+                            op.Content = (T)(object)val;
+                        }
+                    }
+                    else if (typeof(T) == typeof(double))
+                    {
+                        if (double.TryParse(strVal, out double val))
+                        {
+                            op.Content = (T)(object)val;
+                        }
+                    }
+                    else if (typeof(T) == typeof(float))
+                    {
+                        if (float.TryParse(strVal, out float val))
+                        {
+                            op.Content = (T)(object)val;
+                        }
+                    }
+                    else if (typeof(T) == typeof(bool))
+                    {
+                        if (bool.TryParse(strVal, out bool val))
+                        {
+                            op.Content = (T)(object)val;
+                        }
+                    }
+                    else
+                    {
+                        throw new Exception("未实现该类型转换");
+                    }
+                    return op;
+                }
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"获取参数失败\n{ex.Message}");
+                return op;
+            }
+        }
+
+        public static OperateResult<T> GetDataByLabel<T>(this IEnumerable<LabelData<T>> sources, string label)
+        {
+            OperateResult<T> op = new OperateResult<T>();
+            op.IsSuccess = true;
+            try
+            {
+                var data = sources.FirstOrDefault(o => o.Label == label);
+                if (data != null)
+                {
+                    op.Content = (T)(object)data.Data;
+                    return op;
+                }
+                else
+                {
+                    op.SetFailure("未找到该标签");
+                    return op;
+                }
+            }
+            catch (Exception ex)
+            {
+                op.SetFailure($"获取值失败\n{ex.Message}");
+                return op;
+            }
         }
     }
 }

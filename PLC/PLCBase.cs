@@ -54,17 +54,16 @@ namespace IModule.FDLPT.PLC
         public Dictionary<string, List<PlcTag>> PLCHashTable { get; set; }
         public Dictionary<string, List<string>> BitDescriptionHashTable { get; set; }
 
-        public PLCBase(bool isNeedParse = true)
+        public PLCBase()
         {
-            if (isNeedParse)
-            {
-                PLCHashTable = new Dictionary<string, List<PlcTag>>();
-                BitDescriptionHashTable = new Dictionary<string, List<string>>();
-                //解析PLC文件
-                //ParsePLCFile();
-                //解析位描述文件
-                //ParseDescriptionFile();
-            }
+           
+            //PLCHashTable = new Dictionary<string, List<PlcTag>>();
+            //BitDescriptionHashTable = new Dictionary<string, List<string>>();
+            //解析PLC文件
+            //ParsePLCFile();
+            //解析位描述文件
+            //ParseDescriptionFile();
+           
         }
 
         /// <summary>

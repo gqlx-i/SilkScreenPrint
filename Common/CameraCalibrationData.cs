@@ -2,31 +2,20 @@
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.Vision;
+using Master.Core.Extensions;
 using Master.Core.Module;
-using MathNet.Numerics;
 using MathNet.Numerics.Interpolation;
-using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using NPOI.SS.Formula.Functions;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
-using System.Linq;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media.Imaging;
-using System.Windows.Media.Media3D;
-using System.Xml.Serialization;
 
 namespace IModule.FDLPT.Common
 {
     public partial class CameraCalibrationData : ObservableObject
     {
+        public HTuple CameraToAxisPose { get; set; }
+
         public Dictionary<CameraId, IntrinsicData> IntrinsicDatas { get; set; }
 
         // 旋转中心标定（仅相机4）
@@ -49,8 +38,13 @@ namespace IModule.FDLPT.Common
         {
             //InitializeSystem();
             IntrinsicDatas = LoadParameter<Dictionary<CameraId, IntrinsicData>>("IntrinsicCalibrationData.json") ?? new Dictionary<CameraId, IntrinsicData>();
-            CamToRotateCalibration = LoadParameter<RotateCalibrationData>("RotateCalibrationData.json") ?? new RotateCalibrationData() { CameraId = CameraId.Camera4 };
-            CamToNineCalibration = LoadParameter<NineCalibrationData>("NineCalibrationData.json") ?? new NineCalibrationData() { CameraId = CameraId.Camera4 };
+            CamToRotateCalibration = LoadParameter<RotateCalibrationData>("RotateCalibrationData.json") ?? new RotateCalibrationData() { CameraId = CameraId.Bottom };
+            var op = IPlatformService.Default.GetSingleton<VisionHelper>().CreateInterpolate(CamToRotateCalibration.CalibrationPoints.Select(o => (double)o.PointRC.Row).ToArray(),
+                                                                                        CamToRotateCalibration.CalibrationPoints.Select(o => (double)o.PointRC.Column).ToArray(), 
+                                                                                        CamToRotateCalibration.CalibrationPoints.Select(o => (double)o.PointXY.R).ToArray());
+            CamToRotateCalibration.RowFit = op.Content1;
+            CamToRotateCalibration.ColumnFit = op.Content2;
+            CamToNineCalibration = LoadParameter<NineCalibrationData>("NineCalibrationData.json") ?? new NineCalibrationData() { CameraId = CameraId.Bottom };
             CamToTableCalibration = LoadParameter<Dictionary<TableId, TableData>>("ExtrinsicCalibrationData.json") ?? new Dictionary<TableId, TableData>();
             TableBenchmarkTeachingData = LoadParameter<Dictionary<TableId, TableBenchmarkTeachingData>>("BenchmarkTeachingData.json") ?? new Dictionary<TableId, TableBenchmarkTeachingData>();
         }
@@ -61,7 +55,7 @@ namespace IModule.FDLPT.Common
             foreach (TableId table in Enum.GetValues<TableId>())
             {
                 CamToTableCalibration[table] = new TableData(table);
-                TableBenchmarkTeachingData[table] = new TableBenchmarkTeachingData(table);
+                TableBenchmarkTeachingData[table] = new TableBenchmarkTeachingData();
             }
             foreach(var cam in Enum.GetValues<CameraId>())
             {
@@ -114,22 +108,16 @@ namespace IModule.FDLPT.Common
         public CameraId CameraId { get; set; }
 
         /// <summary>
-        /// 旋转方向
-        /// </summary>
-        [ObservableProperty]
-        private int _rotateDirection;
-
-        /// <summary>
         /// 旋转角度补偿的比值
         /// </summary>
-        public double? AngleRate
+        public double? RadRate
         {
-            get => hAngleRate?.D;
+            get => hRadRate?.D;
 
             set
             {
-                hAngleRate?.Dispose();
-                SetProperty(ref hAngleRate, value);
+                hRadRate?.Dispose();
+                SetProperty(ref hRadRate, value);
             }
         }
 
@@ -137,35 +125,31 @@ namespace IModule.FDLPT.Common
         /// 旋转角度补偿的比值(Halcon格式)
         /// </summary>
         [JsonIgnore]
-        public HTuple? HAngleRate
+        public HTuple? HRadRate
         {
-            get => hAngleRate;
-            private set => AngleRate = value;
+            get => hRadRate;
+            private set => RadRate = value;
         }
-        HTuple? hAngleRate;
-        /// <summary>
-        /// 标定出来的角度与Motion
-        /// </summary>
-        public double? Angle
+        HTuple? hRadRate;
+        
+        public double? Rad
         {
-            get => hAngle?.D;
+            get => hRad?.D;
             set
             {
-                hAngle?.Dispose();
-                SetProperty(ref hAngle, value);
+                hRad?.Dispose();
+                SetProperty(ref hRad, value);
             }
 
         }
-        /// <summary>
-        /// 标定出来的角度与Motion(Halcon格式)
-        /// </summary>
+       
         [JsonIgnore]
-        public HTuple? HAngle
+        public HTuple? HRad
         {
-            get => hAngle;
-            private set => Angle = value;
+            get => hRad;
+            private set => Rad = value;
         }
-        HTuple? hAngle;
+        HTuple? hRad;
 
         /// <summary>
         /// 中心点坐标
@@ -198,8 +182,10 @@ namespace IModule.FDLPT.Common
         private double _intervalAngle = 0;
 
         // 插值器
-        public double[] RowFit { get; set; }
-        public double[] ColumnFit { get; set; }
+        [JsonIgnore]
+        public IInterpolation RowFit { get; set; }
+        [JsonIgnore]
+        public IInterpolation ColumnFit { get; set; }
     }
 
     /// <summary>
@@ -307,12 +293,12 @@ namespace IModule.FDLPT.Common
         {
             TableId = tableId;
             CameraExtrinsicDatas = new ObservableCollection<ExtrinsicCalibrationData>();
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera1));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera3));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera4));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera5));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera7));
-            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Camera9));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Mark1));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Mark2));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Bottom));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Check));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Mark3));
+            CameraExtrinsicDatas.Add(new ExtrinsicCalibrationData(CameraId.Mark4));
         }
     }
 
@@ -378,32 +364,48 @@ namespace IModule.FDLPT.Common
 
     public partial class TableBenchmarkTeachingData : ObservableObject
     {
-        public TableId TableId { get; set; }
-
+        TableId id { get; set; }
         [ObservableProperty]
-        private List<BenchmarkTeachingData> _benchmarkTeachingDatas;
+        private ObservableCollection<BenchmarkTeachingData> _benchmarkTeachingDatas;
+        [ObservableProperty]
+        private HPointXY _rotateMark;
+
+        public TableBenchmarkTeachingData()
+        {
+            
+        }
 
         public TableBenchmarkTeachingData(TableId tableId)
         {
-            TableId = tableId;
-            BenchmarkTeachingDatas = new List<BenchmarkTeachingData>();
-            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera1));
-            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera3));
-            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera7));
-            BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(CameraId.Camera9));
+            BenchmarkTeachingDatas = new ObservableCollection<BenchmarkTeachingData>();
+            foreach (var id in CommonInfo.MarkCamIdGroup)
+            {
+                BenchmarkTeachingDatas.Add(new BenchmarkTeachingData(id));
+            }
+            RotateMark = new HPointXY();
         }
     }
 
     public partial class BenchmarkTeachingData : ObservableObject
     {
-        public CameraId CameraId { get; set; }
         [ObservableProperty]
-        private HPointRC _basePosition;
+        private CameraId _markId;
+        [ObservableProperty]
+        private HPointRC _printMark;
+        [ObservableProperty]
+        private HPointRC _cornerMark;
+        [ObservableProperty]
+        private HPointXY _singleCornerBorderMark;
+        [ObservableProperty]
+        private HPointXY _multiCornerBorderMark;
 
-        public BenchmarkTeachingData(CameraId cameraId)
+        public BenchmarkTeachingData(CameraId id)
         {
-            CameraId = cameraId;
-            BasePosition = new HPointRC();
+            _markId = id;
+            PrintMark = new HPointRC();
+            CornerMark = new HPointRC();
+            SingleCornerBorderMark = new HPointXY();
+            MultiCornerBorderMark = new HPointXY();
         }
     }
 
@@ -662,5 +664,6 @@ namespace IModule.FDLPT.Common
         {
 
         }
+        public static HPointXY operator + (HPointXY left, HPointXY right) => new HPointXY((double)(left.X + right.X), (double)(left.Y + right.Y)) { R = left.R + right.R };
     }
 }

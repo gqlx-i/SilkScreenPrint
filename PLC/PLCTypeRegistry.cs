@@ -52,11 +52,11 @@ namespace WpfApp2
             public OperateResult<T[]> ReadArray(string address, ushort length)
                 => ((dynamic)_readArray).Invoke(address, length);
 
-            public async Task<OperateResult<T>> ReadAsync(string address)
-                => await ((dynamic)_readAsync).Invoke(address);
+            public Task<OperateResult<T>> ReadAsync(string address)
+                => ((dynamic)_readAsync).Invoke(address);
 
-            public async Task<OperateResult<T[]>> ReadArrayAsync(string address, ushort length)
-                => await ((dynamic)_readArrayAsync).Invoke(address, length);
+            public Task<OperateResult<T[]>> ReadArrayAsync(string address, ushort length)
+                => ((dynamic)_readArrayAsync).Invoke(address, length);
 
             public OperateResult Write(string address, T value)
                 => ((dynamic)_write).Invoke(address, value);
@@ -64,11 +64,11 @@ namespace WpfApp2
             public OperateResult WriteArray(string address, T[] value)
                 => ((dynamic)_writeArray).Invoke(address, value);
 
-            public async Task<OperateResult> WriteAsync(string address, T value)
-                => await ((dynamic)_writeAsync).Invoke(address, value);
+            public Task<OperateResult> WriteAsync(string address, T value)
+                => ((dynamic)_writeAsync).Invoke(address, value);
 
-            public async Task<OperateResult> WriteArrayAsync(string address, T[] value)
-                => await ((dynamic)_writeArrayAsync).Invoke(address, value);
+            public Task<OperateResult> WriteArrayAsync(string address, T[] value)
+                => ((dynamic)_writeArrayAsync).Invoke(address, value);
         }
 
         // 存储类型操作的字典

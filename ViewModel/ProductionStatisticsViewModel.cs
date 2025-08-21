@@ -63,16 +63,16 @@ namespace IModule.FDLPT.ViewModel
         /// </summary>
         [ObservableProperty]
         private Dictionary<string, int> _productInfosChart;
-        /// <summary>
-        /// 产品集合
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<ProductInfo> _productInfos;
-        /// <summary>
-        /// 筛选后产品集合
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<ProductInfo> _filterProductInfos;
+        ///// <summary>
+        ///// 产品集合
+        ///// </summary>
+        //[ObservableProperty]
+        //private ObservableCollection<ProductInfo> _productInfos;
+        ///// <summary>
+        ///// 筛选后产品集合
+        ///// </summary>
+        //[ObservableProperty]
+        //private ObservableCollection<ProductInfo> _filterProductInfos;
 
         public ProductionStatisticsViewModel()
         {
@@ -164,8 +164,8 @@ namespace IModule.FDLPT.ViewModel
         public void Update(DateTime start, DateTime end)
         {
             CurrentShiftNumber = 0;
-            var data = SqlSugarHelper.DB.Queryable<ProductInfo>().Where(o => o.PrintTime >= start && o.PrintTime < end).ToList();
-            FilterProductInfos = new ObservableCollection<ProductInfo>(data);
+            //var data = SqlSugarHelper.DB.Queryable<ProductInfo>().Where(o => o.PrintTime >= start && o.PrintTime < end).ToList();
+            //FilterProductInfos = new ObservableCollection<ProductInfo>(data);
             ProductionStatistics = new ObservableCollection<ProductionStatistics>();
             DateTime next;
             for (DateTime i = start; i < end; i = next)

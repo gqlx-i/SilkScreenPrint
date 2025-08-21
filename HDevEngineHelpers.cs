@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
-namespace WindowsFormsApp3
+namespace IModule.FDLPT
 {
     internal static class HDevEngineHelpers
     {
@@ -43,6 +43,8 @@ namespace WindowsFormsApp3
                 });
 
             type.GetMethod("AddResourcePathToProcedurePath", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                ?.Invoke(null, null);
+            type.GetMethod("Init", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
                 ?.Invoke(null, null);
 
             hDevProcedure = null;

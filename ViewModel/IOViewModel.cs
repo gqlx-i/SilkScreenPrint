@@ -1,34 +1,23 @@
-﻿using HandyControl.Controls;
-using IModule.FDLPT.Common;
+﻿using IModule.FDLPT.Common;
+using IModule.FDLPT.Log;
 using IModule.FDLPT.Model;
 using IModule.FDLPT.PLC;
 using Master.Core.Module;
-using NPOI.SS.UserModel;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Timers;
 
 namespace IModule.FDLPT.ViewModel
 {
     public partial class IOViewModel : ObservableRecipient, ILoad
     {
-        [ObservableProperty]
-        private List<LabelData<bool>> _output = new List<LabelData<bool>>();
-        [ObservableProperty]
-        private List<LabelData<bool>> _input = new List<LabelData<bool>>();
-
         System.Timers.Timer timer;
         CIP plc;
-        private static readonly object _locker = new object();
 
         private IOStatus _ioStatus;
+        public IOStatus IOStatus
+        {
+            get => _ioStatus;
+            set => SetProperty(ref _ioStatus, value);
+        }
 
         public IOViewModel()
         {
@@ -37,6 +26,7 @@ namespace IModule.FDLPT.ViewModel
             timer.Elapsed += Timer_Elapsed;
             timer.Interval = CommonInfo.RefreshInterval;
 
+            //初始化
             _ioStatus = new IOStatus()
             {
                 IOItems =
@@ -219,9 +209,9 @@ namespace IModule.FDLPT.ViewModel
                             new ("台面3真空度B",false),
                             new ("台面4真空度A",false),
                             new ("台面4真空度B",false),
-                            new ("转台保护",false),
                             new ("进片激光A",false),
-                            new ("进片激光B",false)
+                            new ("进片激光B",false),
+                            new ("转台保护",false)
 
                         ],
                         Output =
@@ -234,6 +224,10 @@ namespace IModule.FDLPT.ViewModel
                             new ("台面3B吸真空",false),
                             new ("台面4A吸真空",false),
                             new ("台面4B吸真空",false),
+                            new ("台面1大小气",false),
+                            new ("台面2大小气",false),
+                            new ("台面3大小气",false),
+                            new ("台面4大小气",false),
                             new ("台面1A破真空",false),
                             new ("台面1B破真空",false),
                             new ("台面2A破真空",false),
@@ -242,10 +236,6 @@ namespace IModule.FDLPT.ViewModel
                             new ("台面3B破真空",false),
                             new ("台面4A破真空",false),
                             new ("台面4B破真空",false),
-                            new ("台面1大小气",false),
-                            new ("台面2大小气",false),
-                            new ("台面3大小气",false),
-                            new ("台面4大小气",false),
                             new ("台面1光源",false),
                             new ("台面2光源",false),
                             new ("台面3光源",false),
@@ -255,72 +245,6 @@ namespace IModule.FDLPT.ViewModel
                     }
                 ]
             };
-        }
-
-        /// <summary>
-        /// 切换IO状态
-        /// </summary>
-        [RelayCommand]
-        public void SwitchIOStatus(object param)
-        {
-            //找到对应的描述语句
-            if (param is LabelData<bool> ld)
-            {
-                //var index = plc.BitDescriptionHashTable["Output"].FindIndex(o => o == ld.Label);
-                //var tag = plc.GetTagInfoByGroup("Output").FirstOrDefault();
-
-                //string add = tag.Members[index / 8].TT;
-
-                //var r_op = plc.Read<byte>(add);
-                //if (r_op.IsSuccess)
-                //{
-                //    var b = (byte)(r_op.Content ^ (1 << index % 8));
-                //    var w_op = plc.Write<byte>(add, b);
-                //    if (w_op.IsSuccess)
-                //    {
-                //        IPlatformService.Default.ShowToastMessage("状态切换成功");
-                //    }
-                //    else
-                //    {
-                //        IPlatformService.Default.ShowToastMessage("状态切换失败" + w_op.Message);
-                //    }
-                //}
-                //else
-                //{
-                //    IPlatformService.Default.ShowToastMessage("状态切换失败" + r_op.Message);
-                //}
-            }
-        }
-
-        [RelayCommand]
-        public void SwitchRollPaperIOStatus(object param)
-        {
-            //找到对应的描述语句
-            if (param is LabelData<bool> ld)
-            {
-                //var index = plc.BitDescriptionHashTable["RollPaperIO"].FindIndex(o => o == ld.Label);
-                //var tag = plc.GetTagInfoByGroup("RollPaperIO").FirstOrDefault();
-
-                //var datas = ((IPLCOperation)plc).ReadArray<uint>(tag.TT).GetValue();
-
-                //if (datas != null)
-                //{
-                //    var b = (uint)(datas[index / 32] ^ (1 << index % 32));
-                //    var w_op = plc.Write<uint>(tag.Members[index / 32].TT, b);
-                //    if (w_op.IsSuccess)
-                //    {
-                //        IPlatformService.Default.ShowToastMessage("状态切换成功");
-                //    }
-                //    else
-                //    {
-                //        IPlatformService.Default.ShowToastMessage("状态切换失败" + w_op.Message);
-                //    }
-                //}
-                //else
-                //{
-                //    IPlatformService.Default.ShowToastMessage("状态切换失败" + "读取原状态失败");
-                //}
-            }
         }
 
         /// <summary>
@@ -343,20 +267,17 @@ namespace IModule.FDLPT.ViewModel
             try
             {
                 //读取IO状态
-                List<Task> tasks = new List<Task>();
+                List<Task> tasks = [];
                 for (int i = 0; i < _ioStatus.IOItems.Count; i++)
                 {
                     tasks.Add(plc.ReadStructAsync(PLCLabel.BuildLabel("IO显示.", _ioStatus.IOItems[i].Name), _ioStatus.IOItems[i]));
                 }
 
-                //刷新Input状态
-                Input = [.. _ioStatus.IOItems.SelectMany(o => o.Input)];
-                ////刷新Output状态
-                Output = [.. _ioStatus.IOItems.SelectMany(o => o.Output)];
+                await Task.WhenAll(tasks);
             }
             catch (Exception ex)
             {
-
+                LogManager.GetInstance().LogError("读取IO失败{0}", ex.Message);
             }
         }
     }

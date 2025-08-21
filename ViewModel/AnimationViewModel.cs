@@ -1,16 +1,10 @@
 ﻿using IModule.FDLPT.Common;
 using IModule.FDLPT.DBModel;
 using IModule.FDLPT.Model;
+using IModule.FDLPT.MotionControl;
 using IModule.FDLPT.PLC;
 using IModule.FDLPT.View;
 using Master.Core.Module;
-using NPOI.Util;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
 using Timer = System.Timers.Timer;
@@ -20,6 +14,7 @@ namespace IModule.FDLPT.ViewModel
     public partial class AnimationViewModel : ObservableRecipient
     {
         private IPLCOperation _plc;
+        private MotionController _motion;
         private MoveParameter _moveParameter;
         Timer _timer;
         [ObservableProperty]
@@ -37,8 +32,9 @@ namespace IModule.FDLPT.ViewModel
         {
             _timer = new Timer();
             _timer.Elapsed += _timer_Elapsed;
-            _timer.Interval = CommonInfo.RefreshInterval;
+            _timer.Interval = CommonInfo.RefreshInterval * 5;
             _plc = IPlatformService.Default.GetSingleton<IPLCOperation>();
+            _motion = IPlatformService.Default.GetSingleton<IMotionController, MotionController>();
             for (int i = 0; i < posNum; i++)
             {
                 //test
@@ -100,7 +96,7 @@ namespace IModule.FDLPT.ViewModel
             _timer.Start();
         }
 
-        private void _timer_Elapsed(object? sender, ElapsedEventArgs e)
+        private async void _timer_Elapsed(object? sender, ElapsedEventArgs e)
         {
             try
             {
@@ -114,16 +110,7 @@ namespace IModule.FDLPT.ViewModel
                 }
                 else
                 {
-                    int id = 0;
-                    foreach (var item in PLCLabel.TableLabels["进片位置"])
-                    {
-                        var op = _plc.Read<bool>(item);
-                        if (op.IsSuccess && op.Content)
-                        {
-                            break;
-                        }
-                        id++;
-                    }
+                    int id = (int)(await _motion.GetTableIdByWorkPosAsync(WorkPos.Pos1)).Content;
                     for (int k = 0; k < TableProductInfo.Count; k++)
                     {
                         TableProductInfo[k].Pos = table[(id + k) % table.Count];

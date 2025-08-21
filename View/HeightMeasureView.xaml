@@ -17,6 +17,8 @@
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
         <cvtr:Bool2TextExtensionConverter TrueValue="完成" FalseValue="未标定" x:Key="Bool2TextExtensionConverter"/>
+
+        <cvtr:Enum2EnumDescription x:Key="Enum2EnumDescription"/>
     </UserControl.Resources>
     <UserControl.DataContext>
         <vm:HeightMeasureViewModel/>
@@ -41,10 +43,11 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
-                        <ComboBox SelectedItem="{Binding SelectedTableId}" ItemsSource="{Binding Source={StaticResource ETableId}}" Margin="10" Width="120" Height="30" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="标定台面" hc:InfoElement.TitlePlacement="Left"/>
-                        <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="10" Width="120" Height="30" hc:InfoElement.Title="当前台面" hc:InfoElement.TitlePlacement="Left" Text="{Binding CurrentTableId}"/>
+                        <ComboBox SelectedItem="{Binding SelectedTableId,Converter={StaticResource Enum2EnumDescription}}" ItemsSource="{Binding Source={StaticResource ETableId},Converter={StaticResource Enum2EnumDescription}}" Margin="10" Width="120" Height="30" Style="{StaticResource ComboBoxExtend}" hc:InfoElement.Title="标定台面" hc:InfoElement.TitlePlacement="Left"/>
+                        <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="10" Width="120" Height="30" hc:InfoElement.Title="当前台面" hc:InfoElement.TitlePlacement="Left" Text="{Binding CurrentTableId,Converter={StaticResource Enum2EnumDescription}}"/>
                         <Button Content="台面转动" Command="{Binding TurntableActionCommand}" Margin="10" Width="100"/>
-                        <TextBox IsReadOnly="True" Text="{Binding Message}" Width="320" Margin="5, 2"/>
+                        <Button Content="升降轴复位" Command="{Binding LeftPrintVResetCommand}" Margin="10" Width="100"/>
+                        <TextBox IsReadOnly="True" Text="{Binding Message}" Foreground="Red" TextWrapping="Wrap" Width="200" Margin="5, 2"/>
                     </StackPanel>
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
@@ -69,7 +72,7 @@
                         <GroupBox Grid.Column="2" Header="步骤3" Style="{StaticResource BaseStyle}" IsEnabled="{Binding ActionsIsEnable[2]}">
                             <StackPanel VerticalAlignment="Center">
                                 <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="测高高度值(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding HighMeasurePos}"/>
-                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="当前z轴位置(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding AxisZPos}"/>
+                                <TextBox IsReadOnly="True" Style="{StaticResource TextBoxExtend}" Margin="2" Width="190" Height="30" hc:InfoElement.Title="当前z轴位置(mm):" hc:InfoElement.TitlePlacement="Left" Text="{Binding AxisZPos, StringFormat=F3}"/>
                                 <Button Content="运动到测高高度" Command="{Binding MoveToHighMeasurePosCommand}" Margin="2" Width="120" Height="40"/>
                             </StackPanel>
                         </GroupBox>

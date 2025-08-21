@@ -3,6 +3,7 @@ using IModule.FDLPT.Log;
 using Master.Core.Module;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO.Ports;
 using System.Linq;
 using System.Text;
@@ -32,7 +33,7 @@ namespace IModule.FDLPT.Instrument
             DataBits = (int)config.AltimeterDataBits;
             Parity = config.AltimeterParity;
             StopBits = config.AltimeterStopBits;
-            Timer = new System.Timers.Timer(100);
+            Timer = new System.Timers.Timer(500);
             Timer.Elapsed += StartGrabData;
             readBytes = Encoding.ASCII.GetBytes(TestCommand);
         }
@@ -41,10 +42,9 @@ namespace IModule.FDLPT.Instrument
         {
             try
             {
-                sp.ReadExisting();
-                sp.Write(readBytes, 0, TestCommand.Length);
-                string text = sp.ReadTo("\r").TrimEnd('\r');
-                if (text.Contains("ER"))
+                sp.Write(readBytes, 0, readBytes.Length);
+                string text = sp.ReadExisting();
+                if (text.Contains("EEE"))
                 {
                     ValueChaned?.Invoke(this, 999.999);
                     return;

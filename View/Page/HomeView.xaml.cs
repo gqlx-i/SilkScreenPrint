@@ -20,25 +20,19 @@ namespace IModule.FDLPT.View.Page
         {
             InitializeComponent();
 
-            HSystem.SetSystem("graphic_stack_size", 1);
-            HSystem.SetSystem("width", 2448);
-            HSystem.SetSystem("height", 2048);
+            //HSystem.SetSystem("graphic_stack_size", 1);
+            HSystem.SetSystem("width", 5120);
+            HSystem.SetSystem("height", 5120);
 
             DataContext = viewModel;
-
             _service = service;
-            HControl1.HInitWindow += HControl1_HInitWindow;
-            HControl3.HInitWindow += HControl3_HInitWindow;
-            HControl5.HInitWindow += HControl5_HInitWindow;
-            HControl7.HInitWindow += HControl7_HInitWindow;
-            HControl9.HInitWindow += HControl9_HInitWindow;
         }
 
         private void HControl1_HInitWindow(object sender, EventArgs e)
         {
-            CameraId id = CameraId.Camera1;
+            CameraId id = CameraId.Mark1;
             var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
-            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.ToString());
             if (camParam != null)
             {
                 camParam.HWindowHanddle = hWin;
@@ -51,9 +45,9 @@ namespace IModule.FDLPT.View.Page
         }
         private void HControl3_HInitWindow(object sender, EventArgs e)
         {
-            CameraId id = CameraId.Camera3;
+            CameraId id = CameraId.Mark2;
             var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
-            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.ToString());
             if (camParam != null)
             {
                 camParam.HWindowHanddle = hWin;
@@ -66,9 +60,9 @@ namespace IModule.FDLPT.View.Page
         }
         private void HControl5_HInitWindow(object sender, EventArgs e)
         {
-            CameraId id = CameraId.Camera5;
+            CameraId id = CameraId.Check;
             var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
-            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.ToString());
             if (camParam != null)
             {
                 camParam.HWindowHanddle = hWin;
@@ -78,12 +72,14 @@ namespace IModule.FDLPT.View.Page
                 MessageBox.Show("窗口句柄初始化失败");
             }
             ((HomeViewModel)DataContext).HWindows[id] = hWin;
+         
+            item1.IsSelected = true;
         }
         private void HControl7_HInitWindow(object sender, EventArgs e)
         {
-            CameraId id = CameraId.Camera7;
+            CameraId id = CameraId.Mark3;
             var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
-            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.ToString());
             if (camParam != null)
             {
                 camParam.HWindowHanddle = hWin;
@@ -96,9 +92,9 @@ namespace IModule.FDLPT.View.Page
         }
         private void HControl9_HInitWindow(object sender, EventArgs e)
         {
-            CameraId id = CameraId.Camera9;
+            CameraId id = CameraId.Mark4;
             var hWin = (sender as HSmartWindowControlWPF).HalconWindow;
-            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.GetDescription());
+            var camParam = _service.CameraParamList.FirstOrDefault(o => o.Name == id.ToString());
             if (camParam != null)
             {
                 camParam.HWindowHanddle = hWin;
@@ -108,6 +104,8 @@ namespace IModule.FDLPT.View.Page
                 MessageBox.Show("窗口句柄初始化失败");
             }
             ((HomeViewModel)DataContext).HWindows[id] = hWin;
+
+            item2.IsSelected = true;
         }
         int rowindex = 0;
         int colunmindex = 0;

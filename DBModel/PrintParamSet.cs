@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 namespace IModule.FDLPT.DBModel
 {
     [SugarTable(TableName = nameof(PrintParamSet))]
-    public partial class PrintParamSet : ObservableObjectWithLog, IDataTransfer
+    public partial class PrintParamSet : ObservableObject, IDataTransfer
     {
         [SugarColumn(IsPrimaryKey = true)]
         /// <summary>
@@ -30,7 +30,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷压力
         /// </summary>
-        [Display(Name = "印刷压力")]
         public short PrintPressure
         {
             get => _printPressure;
@@ -41,7 +40,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷高度偏移
         /// </summary>
-        [Display(Name = "印刷高度偏移")]
         public float PrintHeightOffset
         {
             get => _printHeightOffset;
@@ -52,7 +50,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网印刷高度A
         /// </summary>
-        [Display(Name = "丝网印刷高度A")]
         public float SilkPrintHeight_A
         {
             get => _silkPrintHeight_A;
@@ -62,7 +59,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网印刷高度B
         /// </summary>
-        [Display(Name = "丝网印刷高度B")]
         public float SilkPrintHeight_B
         {
             get => _silkPrintHeight_B;
@@ -72,7 +68,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网印刷高度C
         /// </summary>
-        [Display(Name = "丝网印刷高度C")]
         public float SilkPrintHeight_C
         {
             get => _silkPrintHeight_C;
@@ -82,7 +77,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网印刷高度D
         /// </summary>
-        [Display(Name = "丝网印刷高度D")]
         public float SilkPrintHeight_D
         {
             get => _silkPrintHeight_D;
@@ -92,7 +86,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网标定高度
         /// </summary>
-        [Display(Name = "丝网标定高度")]
         public float SilkCalibHeight
         {
             get => _silkCalibHeight;
@@ -102,7 +95,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网待机高度
         /// </summary>
-        [Display(Name = "丝网待机高度")]
         public float SilkReadyHeight
         {
             get => _silkReadyHeight;
@@ -113,7 +105,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 丝网测高高度
         /// </summary>
-        [Display(Name = "丝网测高高度")]
         public float SilkHeightDetectPos
         {
             get => _silkHeightDetectPos;
@@ -123,7 +114,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 台面零点高度
         /// </summary>
-        [Display(Name = "台面零点高度")]
         public float TableZeroHeight
         {
             get => _tableZeroHeight;
@@ -133,7 +123,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷升降高度
         /// </summary>
-        [Display(Name = "印刷升降高度")]
         public float PrintLiftHeight
         {
             get => _printLiftHeight;
@@ -143,7 +132,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 测高补偿
         /// </summary>
-        [Display(Name = "测高补偿")]
         public float MeansureHeightOffset
         {
             get => _meansureHeightOffset;
@@ -154,7 +142,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷速度
         /// </summary>
-        [Display(Name = "印刷速度")]
         public float PrintSpeed
         {
             get => _printSpeed;
@@ -164,7 +151,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀印刷延迟
         /// </summary>
-        [Display(Name = "印刷延时")]
         public short ScraperPrintDelay
         {
             get => _scraperPrintDelay;
@@ -174,7 +160,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷起始位置
         /// </summary>
-        [Display(Name = "印刷起始位置")]
         public float StartPrintPos
         {
             get => _startPrintPos;
@@ -185,7 +170,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷结束位置
         /// </summary>
-        [Display(Name = "印刷终止位置")]
         public float EndPrintPos
         {
             get => _endPrintPos;
@@ -195,7 +179,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 回墨速度
         /// </summary>
-        [Display(Name = "回墨速度")]
         public float InkReturnSpeed
         {
             get => _inkReturnSpeed;
@@ -205,7 +188,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀回墨延迟
         /// </summary>
-        [Display(Name = "回墨延时")]
         public short InkBladeReturnDelay
         {
             get => _inkBladeReturnDelay;
@@ -215,7 +197,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 更换刮刀墨刀位置
         /// </summary>
-        [Display(Name = "更换刮刀墨刀位置")]
         public float ReplaceInkBladeScraperPos
         {
             get => _replaceInkBladeScraperPos;
@@ -225,7 +206,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 提前下刀距离
         /// </summary>
-        [Display(Name = "提前下刀距离")]
         public float PreDownDistance
         {
             get => _preDownDistance;
@@ -235,7 +215,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 提前收刀距离
         /// </summary>
-        [Display(Name = "提前收刀距离")]
         public float PreUpDistance
         {
             get => _preUpDistance;
@@ -245,7 +224,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷加速度
         /// </summary>
-        [Display(Name = "印刷加速度")]
         public float PrintAcc
         {
             get => _printAcc;
@@ -255,7 +233,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 印刷减速度
         /// </summary>
-        [Display(Name = "印刷减速度")]
         public float PrintDec
         {
             get => _printDec;
@@ -265,7 +242,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 回墨加速度
         /// </summary>
-        [Display(Name = "回墨加速度")]
         public float InkReturnAcc
         {
             get => _inkReturnAcc;
@@ -275,7 +251,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 回墨减速度
         /// </summary>
-        [Display(Name = "回墨减速度")]
         public float InkReturnDec
         {
             get => _inkReturnDec;
@@ -286,7 +261,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀高度（在上面的时候） 单位：mm
         /// </summary>
-        [Display(Name = "刮刀高度（在上面的时候）")]
         public float ScraperTopHeight
         {
             get => _scraperTopHeight;
@@ -297,7 +271,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀高度（在下面的时候） 单位：mm
         /// </summary>
-        [Display(Name = "刮刀高度（在下面的时候）")]
         public float ScraperBottomHeight
         {
             get => _scraperBottomHeight;
@@ -308,7 +281,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀高度偏移
         /// </summary>
-        [Display(Name = "刮刀高度偏移")]
         public float ScraperHeightOffset
         {
             get => _scraperHeightOffset;
@@ -319,7 +291,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 更换刮刀位置
         /// </summary>
-        [Display(Name = "更换刮刀位置")]
         public float ReplaceScraperPos
         {
             get => _replaceScraperPos;
@@ -330,7 +301,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀速度
         /// </summary>
-        [Display(Name = "刮刀速度")]
         public float ScraperSpeed
         {
             get => _scraperSpeed;
@@ -340,7 +310,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀加速度
         /// </summary>
-        [Display(Name = "刮刀加速度")]
         public float ScraperAcc
         {
             get => _scraperAcc;
@@ -350,7 +319,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 刮刀减速度
         /// </summary>
-        [Display(Name = "刮刀减速度")]
         public float ScraperDec
         {
             get => _scraperDec;
@@ -361,7 +329,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀高度（在上面的时候） 单位：mm
         /// </summary>
-        [Display(Name = "墨刀高度（在上面的时候）")]
         public float InkBladeTopHeight
         {
             get => _inkBladeTopHeight;
@@ -372,7 +339,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀高度（在下面的时候） 单位：mm
         /// </summary>
-        [Display(Name = "墨刀高度（在下面的时候）")]
         public float InkBladeBottomHeight
         {
             get => _inkBladeBottomHeight;
@@ -383,7 +349,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀高度偏移
         /// </summary>
-        [Display(Name = "墨刀高度偏移")]
         public float InkBladeHeightOffset
         {
             get => _inkBladeHeightOffset;
@@ -393,7 +358,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 更换墨刀位置
         /// </summary>
-        [Display(Name = "更换墨刀位置")]
         public float ReplaceInkBladePos
         {
             get => _replaceInkBladePos;
@@ -403,7 +367,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀速度
         /// </summary>
-        [Display(Name = "墨刀速度")]
         public float InkBladeSpeed
         {
             get => _inkBladeSpeed;
@@ -413,7 +376,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀加速度
         /// </summary>
-        [Display(Name = "墨刀加速度")]
         public float InkBladeAcc
         {
             get => _inkBladeAcc;
@@ -423,7 +385,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// 墨刀减速度
         /// </summary>
-        [Display(Name = "墨刀减速度")]
         public float InkBladeDec
         {
             get => _inkBladeDec;

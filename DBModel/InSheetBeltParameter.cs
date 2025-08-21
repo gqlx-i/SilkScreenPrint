@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace IModule.FDLPT.DBModel
 {
     [SugarTable(TableName = nameof(InSheetBeltParameter))]
-    public partial class InSheetBeltParameter : ObservableObjectWithLog, IDataTransfer
+    public partial class InSheetBeltParameter : ObservableObject, IDataTransfer
     {
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
         public int Id { get; set; }
@@ -21,7 +21,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV传送速度
         /// </summary>
-        [Display(Name = "CV传送速度")]
         public float CVTransSpeed
         {
             get => _cvTransSpeed;
@@ -31,7 +30,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV传送加速度
         /// </summary>
-        [Display(Name = "CV传送加速度")]
         public float CVTransAcceleration
         {
             get => _cvTransAcceleration;
@@ -41,7 +39,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV传送减速度
         /// </summary>
-        [Display(Name = "CV传送减速度")]
         public float CVTransDeceleration
         {
             get => _cvTransDeceleration;
@@ -51,7 +48,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV进片距离
         /// </summary>
-        [Display(Name = "CV进片距离")]
         [SugarColumn(IsJson = true)]
         public List<List<float>> InSheetDistance
         {
@@ -62,7 +58,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV停片距离
         /// </summary>
-        [Display(Name = "CV停片距离")]
         [SugarColumn(IsJson = true)]
         public List<List<float>> StopSheetDistance
         {
@@ -74,7 +69,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV3松开位置
         /// </summary>
-        [Display(Name = "CV3松开位置")]
         public float CV3ReleasedPosition
         {
             get => _cv3ReleasedPosition;
@@ -84,7 +78,6 @@ namespace IModule.FDLPT.DBModel
         /// <summary>
         /// CV3夹紧位置
         /// </summary>
-        [Display(Name = "CV3夹紧位置")]
         public float CV3ClampingPosition
         {
             get => _cv3ClampingPosition;

@@ -20,7 +20,7 @@
         <vm:QuickOperationViewModel/>
     </UserControl.DataContext>
     <UniformGrid Columns="3">
-        <Button Command="{Binding ReplaceScraperInkBladeCommand}" Width="80" Height="80">
+        <Button Command="{Binding ReplaceScraperInkBladeCommand}" IsEnabled="{Binding IsNoRun}" Width="100" Height="100">
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="55" Width="55">
@@ -30,7 +30,7 @@
                 </StackPanel>
             </Button.Content>
         </Button>
-        <Button Command="{Binding ClampingWireMeshCommand}" Width="80" Height="80">
+        <Button Command="{Binding ClampingWireMeshCommand}" IsEnabled="{Binding IsNoRun}" Width="100" Height="100">
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="55" Width="55">
@@ -40,7 +40,7 @@
                 </StackPanel>
             </Button.Content>
         </Button>
-        <Button Command="{Binding TurntableActionCommand}" Width="80" Height="80">
+        <Button Command="{Binding TurntableActionCommand}" IsEnabled="{Binding IsNoRun}" Width="100" Height="100">
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="55" Width="55">
@@ -50,17 +50,17 @@
                 </StackPanel>
             </Button.Content>
         </Button>
-        <Button Command="{Binding ResetScraperInkBladeCommand}" Width="80" Height="80">
+        <Button Command="{Binding ResetScraperInkBladeCommand}" IsEnabled="{Binding IsNoRun}" Width="100" Height="100">
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="55" Width="55">
                         <Path Fill="LightGray" Stretch="Uniform" Data="M-360.2432-512H-102.4l-409.6-512-409.6 512H-703.7952C-625.152-57.1392-310.9888 0-195.8912 0-113.7664 0-48.4352-10.6496-0-31.9488c-7.168 0-19.456-5.4272-36.864-16.384-301.4656-170.3936-324.4032-390.2464-324.4032-435.712-0-8.2944.3072-17.6128 1.024-27.9552z"/>
                     </Viewbox>
-                    <TextBlock Text="刮刀墨刀回位" HorizontalAlignment="Center"/>
+                    <TextBlock Text="刮墨刀回位" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Button.Content>
         </Button>
-        <Button Command="{Binding ReplaceWireMeshCommand}" Width="80" Height="80">
+        <Button Command="{Binding ReplaceWireMeshCommand}" IsEnabled="{Binding IsNoRun}" Width="100" Height="100">
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="55" Width="55">
@@ -70,13 +70,13 @@
                 </StackPanel>
             </Button.Content>
         </Button>
-        <Button Command="{Binding NoNeedProductCommand}" Width="80" Height="80">
+        <Button Command="{Binding NoNeedProductCommand}" Width="100" Height="100">
             <Button.Content>
                 <StackPanel>
                     <Viewbox Height="55" Width="55">
                         <Path Fill="{Binding IsNeedProduct,Converter={x:Static convert:Bool2ColorConverter.Instance}}" Stretch="Uniform" Data="{Binding IsNeedProduct,Converter={StaticResource Bool2IconExtensionConverter}}"/>
                     </Viewbox>
-                    <TextBlock Text="{Binding IsNeedProduct,Converter={StaticResource Bool2TextExtensionConverter},StringFormat={}{0}进片}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="不要片" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Button.Content>
         </Button>

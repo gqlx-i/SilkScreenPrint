@@ -16,69 +16,56 @@
             <RowDefinition/>
             <RowDefinition Height="80"/>
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="4*"/>
-            <ColumnDefinition Width="5*"/>
-            <ColumnDefinition Width="5*"/>
-        </Grid.ColumnDefinitions>
-        <GroupBox Grid.Column="0" Header="Input" Style="{StaticResource GroupBoxTab}" Background="White">
-            <DataGrid ItemsSource="{Binding Input}" Background="White" AutoGenerateColumns="False">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
-                    <DataGridTemplateColumn Header="状态" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-        </GroupBox>
-        <GroupBox Grid.Column="1" Header="Output" Style="{StaticResource GroupBoxTab}" Background="White">
-            <DataGrid ItemsSource="{Binding Output}" Background="White" AutoGenerateColumns="False">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
-                    <DataGridTemplateColumn Header="状态" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <!-- 使用TemplateColumn代替TextColumn，实现Visibility绑定 -->
-                    <DataGridTemplateColumn Header="操作" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Button HorizontalAlignment="Left" Content="切换状态" IsEnabled="False" Command="{Binding DataContext.SwitchIOStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=UserControl}}" CommandParameter="{Binding }"/>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-        </GroupBox>
-        <GroupBox Grid.Column="2" Header="RollPaperIO" Style="{StaticResource GroupBoxTab}" Background="White">
-            <DataGrid ItemsSource="{Binding RollPaperIO}" Background="White" AutoGenerateColumns="False">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
-                    <DataGridTemplateColumn Header="状态" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <!-- 使用TemplateColumn代替TextColumn，实现Visibility绑定 -->
-                    <DataGridTemplateColumn Header="操作" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Button HorizontalAlignment="Left" Content="切换状态" IsEnabled="False" Visibility="{Binding IsReadOnly,Converter={StaticResource Boolean2VisibilityReConverter}}" Command="{Binding DataContext.SwitchRollPaperIOStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=UserControl}}" CommandParameter="{Binding }"/>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-        </GroupBox>
+        <TabControl ItemsSource="{Binding IOStatus.IOItems}" Style="{StaticResource TabControlInLine}">
+            <TabControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+                    <UniformGrid Columns="2">
+                        <GroupBox Style="{StaticResource BaseStyle}" Grid.Column="0" Header="Input" Background="White">
+                            <DataGrid IsReadOnly="True" ItemsSource="{Binding Input}" Background="White" AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
+                                    <DataGridTemplateColumn Header="状态" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                        <GroupBox Style="{StaticResource BaseStyle}" Grid.Column="1" Header="Output" Background="White">
+                            <DataGrid IsReadOnly="True" ItemsSource="{Binding Output}" Background="White" AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="名称" Width="2*" Binding="{Binding Label}" CanUserSort="False"/>
+                                    <DataGridTemplateColumn Header="状态" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Ellipse HorizontalAlignment="Left" Width="16" Height="16" Fill="{Binding Data, Converter={x:Static converter:Bool2ColorConverter.Instance}}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <!-- 使用TemplateColumn代替TextColumn，实现Visibility绑定 -->
+                                    <!--<DataGridTemplateColumn Header="操作" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button HorizontalAlignment="Left" Content="切换状态" Command="{Binding DataContext.SwitchIOStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=UserControl}}" CommandParameter="{Binding }"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>-->
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </UniformGrid>
+                </DataTemplate>
+            </TabControl.ContentTemplate>
+        </TabControl>
+        
         <StackPanel Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
             <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Margin="10, 5" Width="100" Height="40"/>
         </StackPanel>

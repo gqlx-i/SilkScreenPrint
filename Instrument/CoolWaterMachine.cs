@@ -43,7 +43,7 @@ namespace IModule.FDLPT.Instrument
             try
             {
                 sp.ReadExisting();
-                sp.Write(readBytes, 0, TestCommand.Length);
+                sp.Write(readBytes, 0, readBytes.Length);
                 string text = sp.ReadTo("\r").TrimEnd('\r');
                 if (text.Contains("ER"))
                 {

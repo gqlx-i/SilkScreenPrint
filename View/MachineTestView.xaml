@@ -11,24 +11,22 @@
     <UserControl.DataContext>
         <vm:MachineTestViewModel/>
     </UserControl.DataContext>
-    <TabControl SelectedIndex="{Binding SelectedIndex}">
-        <TabItem Header="精度验证">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
-                </Grid.RowDefinitions>
-                
-                <StackPanel>
-                    <TextBox Text="{Binding Times}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照次数" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
-                    <TextBox Text="{Binding Interval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
-                    <CheckBox Content="是否旋转" IsChecked="{Binding IsNeedTurn}" Height="40" Width="100" Margin="10" />
-                    <UniformGrid Columns="2">
-                        <Button Content="开始" Width="100" Height="40" Command="{Binding StartCommand}"/>
-                        <Button Content="停止" Width="100" Height="40" Command="{Binding StopCommand}"/>
-                    </UniformGrid>
-                </StackPanel>
-            </Grid>
-        </TabItem>
-    </TabControl>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="80"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBox Text="{Binding Times}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照次数" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
+            <TextBox Text="{Binding Interval}" Height="40" Width="200" Margin="10" hc:InfoElement.Title="拍照间隔(ms)" hc:InfoElement.TitlePlacement="Left" Style="{StaticResource TextBoxExtend}"/>
+            <CheckBox Content="是否旋转" IsChecked="{Binding IsNeedTurn}" Height="40" Width="100" Margin="10" />
+            <UniformGrid Columns="2">
+                <Button Content="开始" Width="100" Height="40" Command="{Binding StartCommand}"/>
+                <Button Content="停止" Width="100" Height="40" Command="{Binding StopCommand}"/>
+            </UniformGrid>
+        </StackPanel>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="退出" Command="{Binding ExitCommand}" Style="{StaticResource ButtonWarning}" Width="100"/>
+        </StackPanel>
+    </Grid>
 </UserControl>
