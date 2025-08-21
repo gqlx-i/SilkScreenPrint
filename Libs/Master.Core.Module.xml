@@ -1,0 +1,251 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Master.Core.Module</name>
+    </assembly>
+    <members>
+        <member name="P:Master.Core.Module.DependencyInjection.Ioc.Default">
+            <summary>
+            Gets the default <see cref="T:Master.Core.Module.DependencyInjection.Ioc"/> instance.
+            </summary>
+        </member>
+        <member name="F:Master.Core.Module.DependencyInjection.Ioc.serviceProvider">
+            <summary>
+            The <see cref="T:System.IServiceProvider"/> instance to use, if initialized.
+            </summary>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.GetService(System.Type)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.GetService``1">
+            <summary>
+            Tries to resolve an instance of a specified service type.
+            </summary>
+            <typeparam name="T">The type of service to resolve.</typeparam>
+            <returns>An instance of the specified service, or <see langword="null"/>.</returns>
+            <exception cref="T:System.InvalidOperationException">Thrown if the current <see cref="T:Master.Core.Module.DependencyInjection.Ioc"/> instance has not been initialized.</exception>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.GetRequiredService``1">
+            <summary>
+            Resolves an instance of a specified service type.
+            </summary>
+            <typeparam name="T">The type of service to resolve.</typeparam>
+            <returns>An instance of the specified service, or <see langword="null"/>.</returns>
+            <exception cref="T:System.InvalidOperationException">
+            Thrown if the current <see cref="T:Master.Core.Module.DependencyInjection.Ioc"/> instance has not been initialized, or if the
+            requested service type was not registered in the service provider currently in use.
+            </exception>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.ConfigureServices(System.IServiceProvider)">
+            <summary>
+            Initializes the shared <see cref="T:System.IServiceProvider"/> instance.
+            </summary>
+            <param name="serviceProvider">The input <see cref="T:System.IServiceProvider"/> instance to use.</param>
+            <exception cref="T:System.ArgumentNullException">Thrown if <paramref name="serviceProvider"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.ThrowInvalidOperationExceptionForMissingInitialization">
+            <summary>
+            Throws an <see cref="T:System.InvalidOperationException"/> when the <see cref="T:System.IServiceProvider"/> property is used before initialization.
+            </summary>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.ThrowInvalidOperationExceptionForUnregisteredType">
+            <summary>
+            Throws an <see cref="T:System.InvalidOperationException"/> when the <see cref="T:System.IServiceProvider"/> property is missing a type registration.
+            </summary>
+        </member>
+        <member name="M:Master.Core.Module.DependencyInjection.Ioc.ThrowInvalidOperationExceptionForRepeatedConfiguration">
+            <summary>
+            Throws an <see cref="T:System.InvalidOperationException"/> when a configuration is attempted more than once.
+            </summary>
+        </member>
+        <member name="T:Master.Core.Module.IPlatformConfig">
+            <summary>
+            平台配置接口
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformConfig.Title">
+            <summary>
+            主标题<br/>
+            可以用来显示项目名称等信息
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformConfig.SubTitle">
+            <summary>
+            副标题<br/>
+            可以用来显示版本号等信息
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformConfig.Slogan">
+            <summary>
+            标语/口号
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformConfig.RunningMode">
+            <summary>
+            运行模式
+            </summary>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformConfig.LoginAuthenticationAsync(Master.Core.IUserInfo)">
+            <summary>
+             第三方登录认证方法
+            </summary>
+            <param name="info">用户信息</param>
+            <returns></returns>
+        </member>
+        <member name="T:Master.Core.Module.IPlatformService">
+            <summary>
+            平台服务接口
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.Default">
+            <summary>
+            平台服务实例
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.Logger">
+            <summary>
+            日志记录器
+            </summary>
+        </member>
+        <member name="F:Master.Core.Module.IPlatformService.ConfigXmlPath">
+            <summary>
+            ConfigXml文件夹的路径
+            </summary>
+        </member>
+        <member name="F:Master.Core.Module.IPlatformService.LogsPath">
+            <summary>
+            Logs文件夹的路径
+            </summary>
+        </member>
+        <member name="E:Master.Core.Module.IPlatformService.OnLogionChanged">
+            <summary>
+            登录信息改变之后触发
+            </summary>
+        </member>
+        <member name="E:Master.Core.Module.IPlatformService.OnLanguageChanged">
+            <summary>
+            当语言改变时触发
+            </summary>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformService.ModuleActionsRegister(System.UInt16,System.Action{System.Boolean},System.Action{System.IProgress{Master.Core.ISplashInfo}},System.Action)">
+            <summary>
+            注册模块动作
+            </summary>
+            <param name="moduleIndex"><inheritdoc cref="!:IPageModule&lt;TViewBase, TFontFamily&gt;.Index"/></param>
+            <param name="OnModuleSwitchedHandler">模块间切换后执行的动作</param>
+            <param name="OnInitHandler">模块初始化的动作</param>
+            <param name="OnReleaseHandler">模块释放资源的动作</param>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformService.SetModuleVisibility(System.UInt16,System.Boolean)">
+            <summary>
+            设置模块的显示/隐藏
+            </summary>
+            <param name="moduleIndex">模块索引<seealso cref="!:IPageModule&lt;TViewBase, TFontFamily&gt;.Index"/> </param>
+            <param name="isVisibility"><see langword="true"/>显示<br/><see langword="false"/>隐藏</param>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformService.ShowAlertMessage(System.String,Master.Core.AlertMessageType)">
+            <summary>
+            显示提示信息
+            </summary>
+            <param name="message">消息内容</param>
+            <param name="messageType">消息类型</param>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformService.ShowLoadingView(System.Boolean)">
+            <summary>
+            显示加载视图
+            </summary>
+            <param name="IsShow">是否显示<br/>
+            <see langword="true"/>  显示<br/>
+            <see langword="false"/> 隐藏<br/>
+            </param>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformService.ShowLoadingViewAsync(System.Boolean)">
+            <summary>
+            显示加载视图(异步)
+            </summary>
+            <param name="IsShow"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Master.Core.Module.IPlatformService.ShowToastMessage(System.String)">
+            <summary>
+            显示吐司消息
+            </summary>
+            <param name="message">消息内容</param>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.Services">
+            <summary>
+            平台服务集合
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.Language">
+            <summary>
+            当前语言<br/>
+            zh-cn<br/>
+            en
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.EnableAutoStartup">
+            <summary>
+            开机是否自启动<br/>
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.LogLevel">
+            <summary>
+            日志等级
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.IPlatformService.CurrentLoginInfo">
+            <summary>
+            当前登录信息
+            </summary>
+        </member>
+        <member name="T:Master.Core.Module.IQuickAccessToolBarModule`1">
+            <summary>
+            快速访问工具栏视图接口
+            </summary>
+        </member>
+        <member name="T:Master.Core.Module.IRibbonModule`1">
+            <summary>
+            功能区视图接口
+            </summary>
+        </member>
+        <member name="T:Master.Core.Module.IStatusBarModule`1">
+            <summary>
+            底部状态视图接口
+            </summary>
+        </member>
+        <member name="T:Master.Core.Module.Winform.IPageModule`1">
+            <summary>
+            内容视图接口
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.Winform.IPageModule`1.IconSvg">
+            <summary>
+            字体图标对应的Unicode的16进制代码,例如：\xe675
+            </summary>
+        </member>
+        <member name="T:Master.Core.Module.WPF.IPageModule`2">
+            <summary>
+            内容视图接口
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.WPF.IPageModule`2.Iconfont">
+            <summary>
+            字体图标对应的Unicode的16进制代码,例如：\xe675
+            </summary>
+        </member>
+        <member name="P:Master.Core.Module.WPF.IPageModule`2.FontFamily">
+            <summary>
+            <see cref="P:Master.Core.Module.WPF.IPageModule`2.Iconfont"/>对应的图标字符集
+            <i><a href="https://docs.microsoft.com/zh-cn/dotnet/api/system.windows.media.fontfamily?view=windowsdesktop-6.0/">点击了解更多</a></i>
+            </summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.ServiceCollectionExtensions.AddModuleServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            添加平台配置项
+            </summary>
+            <param name="services"></param>
+            <returns></returns>
+        </member>
+    </members>
+</doc>
